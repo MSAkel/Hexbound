@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "double_shot"
 name = "Double Shot"
 icon = ExtResource("1_yk7wc")
-description = "Beverages on this Station have a 1 in 3 chance to {trigger} again"
+description = "Beverages on the cooking Station have a 1 in 3 chance to {trigger} again"

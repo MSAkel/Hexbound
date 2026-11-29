@@ -7,7 +7,7 @@ extends Button
 
 signal sell_requested(index: int)
 
-enum Placement { RIGHT, LEFT }
+enum Placement { RIGHT, LEFT, BELOW }
 
 const LABEL_FORMAT := "Sell +%d"
 
@@ -32,8 +32,13 @@ func show_for(index: int, anchor: Rect2, value: int, placement: Placement) -> vo
 	text = LABEL_FORMAT % value
 	show()
 	reset_size()
-	var x := anchor.end.x + gap if placement == Placement.RIGHT else anchor.position.x - size.x - gap
-	global_position = Vector2(x, anchor.get_center().y - size.y * 0.5)
+	match placement:
+		Placement.RIGHT:
+			global_position = Vector2(anchor.end.x + gap, anchor.get_center().y - size.y * 0.5)
+		Placement.LEFT:
+			global_position = Vector2(anchor.position.x - size.x - gap, anchor.get_center().y - size.y * 0.5)
+		Placement.BELOW:
+			global_position = Vector2(anchor.get_center().x - size.x * 0.5, anchor.end.y + gap)
 
 
 func close() -> void:

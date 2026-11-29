@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Each Kitchenware on this station sends one fire to a Kitchenware on another station per Hour.
+## Each Kitchenware on the cooking Station sends one fire to a Kitchenware on another station per Hour.
 ## Finished stations stay closed, so only stations still waiting to fire can be reached.
 
 
@@ -29,7 +29,7 @@ func _open_kitchenware_elsewhere(ctx: StaffContext) -> Array[TileCard]:
 		if hex == null:
 			continue
 		var segment_index := ctx.map.get_segment_index(hex.coordinates)
-		if segment_index == ctx.slot or ctx.map.is_segment_resolved(segment_index):
+		if segment_index == ctx.station or ctx.map.is_segment_resolved(segment_index):
 			continue
 		result.append(card)
 	return result

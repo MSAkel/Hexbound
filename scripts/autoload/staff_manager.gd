@@ -168,6 +168,8 @@ func _context_for(slot: int, map: HexTileMap = null) -> StaffContext:
 	ctx.owner = slots[slot]
 	ctx.effect = effect
 	ctx.map = map if map != null else _tile_map()
+	# Station-bound Techniques act on whichever Station cooks this Turn.
+	ctx.station = ctx.map.get_cooking_segment() if ctx.map != null else slot
 	ctx.hour_state = _hour_state[slot]
 	return ctx
 
@@ -187,24 +189,29 @@ func _contexts(map: HexTileMap = null) -> Array[StaffContext]:
 
 #region --- Engine hooks ---
 
-## Fire order reached a new station. Returns true when its staff member did something visible.
+## Fire order reached a new station. Every Technique acts on the cooking Station, seat order.
+## Returns true when one of them did something visible.
 func station_started(map: HexTileMap, segment_index: int) -> bool:
-	var ctx := _context_for(segment_index, map)
-	if ctx == null:
-		return false
-	ctx.hour_state.erase("_acted")
-	ctx.effect.on_station_started(ctx)
-	return bool(ctx.hour_state.get("_acted", false))
+	var acted := false
+	for ctx: StaffContext in _contexts(map):
+		if ctx.station != segment_index:
+			continue
+		ctx.hour_state.erase("_acted")
+		ctx.effect.on_station_started(ctx)
+		acted = bool(ctx.hour_state.get("_acted", false)) or acted
+	return acted
 
 
-## Fire order left a station, retriggers included. Returns true when its staff member did something visible.
+## Fire order left a station, retriggers included. Returns true when a Technique did something visible.
 func station_finished(map: HexTileMap, segment_index: int) -> bool:
-	var ctx := _context_for(segment_index, map)
-	if ctx == null:
-		return false
-	ctx.hour_state.erase("_acted")
-	ctx.effect.on_station_finished(ctx)
-	return bool(ctx.hour_state.get("_acted", false))
+	var acted := false
+	for ctx: StaffContext in _contexts(map):
+		if ctx.station != segment_index:
+			continue
+		ctx.hour_state.erase("_acted")
+		ctx.effect.on_station_finished(ctx)
+		acted = bool(ctx.hour_state.get("_acted", false)) or acted
+	return acted
 
 
 func after_card_activated(tile: Hex, card: TileCard) -> void:

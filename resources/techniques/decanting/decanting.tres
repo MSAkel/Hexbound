@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "decanting"
 name = "Decanting"
 icon = ExtResource("1_empkj")
-description = "At the start of each Day, the first Beverage on this Station is {garnished} twice"
+description = "At the start of each Day, the first Beverage on the cooking Station is {garnished} twice"
 rarity = 1

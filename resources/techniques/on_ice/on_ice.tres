@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "on_ice"
 name = "On Ice"
 icon = ExtResource("1_dactu")
-description = "+2 {mult} for each {garnished} Seafood on the board when this Station starts"
+description = "+2 {mult} for each {garnished} Seafood on the board when the cooking Station starts"
 rarity = 1

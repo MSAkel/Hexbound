@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "double_fry"
 name = "Double Fry"
 icon = ExtResource("1_i00jf")
-description = "The first Ingredient {following} a Deep Fryer on this Station {triggers} twice"
+description = "The first Ingredient {following} a Deep Fryer on the cooking Station {triggers} twice"

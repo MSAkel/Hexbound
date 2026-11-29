@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Garnished Ingredients on this station gain one more Garnish, once each per Hour.
+## Garnished Ingredients on the cooking Station gain one more Garnish, once each per Hour.
 ## Checked when the station starts and whenever an Ingredient here gains a Garnish.
 
 

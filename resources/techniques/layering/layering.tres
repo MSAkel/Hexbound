@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "layering"
 name = "Layering"
 icon = ExtResource("1_ctnww")
-description = "Cards on this Station can hold one more {garnish}"
+description = "Cards on the cooking Station can hold one more {garnish}"
 rarity = 2

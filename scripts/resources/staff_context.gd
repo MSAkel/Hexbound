@@ -8,8 +8,10 @@ const FLAVOUR_COLOR := Color.AQUA
 const MULT_COLOR := Color.PLUM
 const GOLD_COLOR := Color(1.0, 0.85, 0.2, 1.0)
 
-## Slot that owns this call. Equals the linked station index.
+## Seat that owns this call: credit, rolls and the Technique's own feedback.
 var slot: int = -1
+## Station this Technique acts on: the one cooking this Turn. Seats are not tied to Stations.
+var station: int = -1
 ## Card seated in the slot. Differs from effect when the slot holds a copy staff member.
 var owner: StaffCard = null
 ## Staff whose hook is running.
@@ -23,15 +25,15 @@ var hour_state: Dictionary = {}
 func is_on_station(tile: Hex) -> bool:
 	if tile == null or map == null:
 		return false
-	return map.get_segment_index(tile.coordinates) == slot
+	return map.get_segment_index(tile.coordinates) == station
 
 
-## Every card seated on this station in fire order, including ones that cannot fire.
+## Every card seated on the cooking Station in fire order, including ones that cannot fire.
 func station_cards(filter_type: Variant = null) -> Array[TileCard]:
 	if map == null or map.query == null:
 		return []
 	return map.query.cards_from_hexes(
-		map.query.hexes_in_segment(slot), filter_type, HexBoardQuery.SeatFilter.SEATED
+		map.query.hexes_in_segment(station), filter_type, HexBoardQuery.SeatFilter.SEATED
 	)
 
 
@@ -57,18 +59,16 @@ func rng(tag: String) -> RandomNumberGenerator:
 func add_flavour(amount: int) -> void:
 	if map == null or amount == 0:
 		return
-	map.add_turn_flavour_for_segment(slot, amount)
+	map.add_turn_flavour_for_segment(station, amount)
 	_float("+%d" % amount, FLAVOUR_COLOR, TileCard.ICON_FLAVOUR)
-	_flash_station()
 	pulse()
 
 
 func add_mult(amount: float) -> void:
 	if map == null or is_zero_approx(amount):
 		return
-	map.add_turn_additive_mult_for_segment(slot, amount)
+	map.add_turn_additive_mult_for_segment(station, amount)
 	_float(CountingNumber.format_additive_mult(amount), MULT_COLOR, TileCard.ICON_MULT)
-	_flash_station()
 	pulse()
 
 
@@ -76,9 +76,8 @@ func add_mult(amount: float) -> void:
 func multiply_mult(factor: float) -> void:
 	if map == null or is_equal_approx(factor, 1.0) or is_zero_approx(factor):
 		return
-	map.multiply_turn_multiplicative_mult_for_segment(slot, factor)
+	map.multiply_turn_multiplicative_mult_for_segment(station, factor)
 	_float(CountingNumber.format_multiplicative_mult(factor), MULT_COLOR, TileCard.ICON_MULT)
-	_flash_station()
 	pulse()
 
 
@@ -136,13 +135,8 @@ func pulse(target: Hex = null) -> void:
 	EventBus.staff_effect_triggered.emit(slot)
 
 
-## Brief wash over the linked row so the payout reads as belonging to that station.
-func _flash_station() -> void:
-	if map != null and not GameManager.skip_presentation:
-		map.flash_segment_highlight(slot)
-
-
 func _float(text: String, color: Color, icon: Texture2D) -> void:
 	if map == null:
 		return
-	map.create_floating_text(map.get_staff_anchor_global(slot), text, color, icon)
+	# Payout text shows at the cooking Station, not at the Technique's seat.
+	map.create_floating_text(map.get_segment_float_anchor_global(station), text, color, icon)

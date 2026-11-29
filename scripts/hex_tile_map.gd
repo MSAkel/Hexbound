@@ -89,8 +89,6 @@ const DISH_RECIPE_GOLD_MODULATE := Color(1.35, 1.05, 0.25, 1.0)
 const SEGMENT_CREDIT_FLASH_DURATION := 0.5
 ## Gap between a station's last spot and its badge, in map pixels.
 const STATION_BADGE_GAP := 18.0
-## Staff hexes sit this many board columns left of their station's first spot.
-const STAFF_COLUMN_OFFSET := 3.5
 
 # Occupied-tile inspect overlay from get_trigger_preview_coords.
 var _inspect_highlight_coords: Array[Vector2i] = []
@@ -1233,19 +1231,6 @@ func run_after_trigger_link(source_hex: Hex, callback: Callable) -> void:
 
 #region Staff column anchors
 
-## Screen rect of the staff slot for a station: same size as a spot, on the station's row.
-## Empty when the row is missing.
-func get_staff_slot_screen_rect(segment_index: int) -> Rect2:
-	var first := _layout.get_first_tile_coords_in_segment(segment_index)
-	if first == Vector2i(-1, -1) or not is_inside_tree():
-		return Rect2()
-	var column_width := float(base_layer.tile_set.tile_size.x)
-	var center_local := base_layer.map_to_local(first) - Vector2(column_width * STAFF_COLUMN_OFFSET, 0.0)
-	var canvas_xform: Transform2D = base_layer.get_global_transform_with_canvas()
-	var screen_size: Vector2 = canvas_xform.basis_xform(Vector2(HEX_TEXTURE_SIZE)).abs()
-	return Rect2(canvas_xform * center_local - screen_size * 0.5, screen_size)
-
-
 ## Screen positions of the staff hexes, pushed by the staff column UI. Empty on headless boards.
 func set_staff_screen_centers(centers: Array[Vector2]) -> void:
 	_staff_screen_centers = centers
@@ -1279,6 +1264,19 @@ func play_staff_bolt(segment_index: int, target: Hex) -> void:
 	)
 
 #endregion
+
+
+## Scene-global point where a Station's own payouts (Technique Flavour, Mult and Gold) float up:
+## its badge at the end of the row, or its first spot when badges are not built.
+func get_segment_float_anchor_global(segment_index: int) -> Vector2:
+	if segment_index >= 0 and segment_index < _station_badges.size():
+		var badge := _station_badges[segment_index]
+		if is_instance_valid(badge) and badge.visible:
+			return to_global(badge.position + badge.size * 0.5)
+	var first := _layout.get_first_tile_coords_in_segment(segment_index)
+	if first == Vector2i(-1, -1):
+		return global_position
+	return floating_text_position_for_hex(first)
 
 
 ## Scene-global center of a hex tile. Callers convert this to screen space for CanvasLayer floats.

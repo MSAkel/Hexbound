@@ -50,13 +50,13 @@ signal hour_results_changed(segment_index: int, flavour: int, mult: float, gold:
 signal hour_results_reset()
 ## Natural pass finished for this segment. Retriggers into it are now blocked.
 signal segment_resolved(segment_index: int)
-## Every trigger fired. The Hour readout merges Flavour x Mult into its score.
+## Every trigger fired. The rating panel merges Flavour x Mult into the Turn total.
 signal hour_score_presentation_requested(flavour: int, mult: float, score: int)
-## The Hour readout finished showing its merged score.
+## The rating panel finished showing the merged Turn total.
 signal hour_score_presentation_finished()
-## Send the Hour score into the Day Rating once it commits.
+## The Turn total drains into the Day target bar once it commits.
 signal round_score_commit_animation_requested(transfer_amount: int, round_score_before: int)
-## Day Rating finished counting after a turn commits.
+## The target bar finished filling after a Turn commits.
 signal round_score_count_finished()
 
 signal required_score_changed()

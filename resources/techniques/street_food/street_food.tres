@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "street_food"
 name = "Street Food"
 icon = ExtResource("1_xtd5t")
-description = "While this Station has no type: +40 {flavour} and +2 {mult} each Turn. Once it has one: +1 {mult}"
+description = "While the cooking Station has no type: +40 {flavour} and +2 {mult} each Turn. Once it has one: +1 {mult}"

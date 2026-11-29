@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://dute0qsphespe"]
 
 [ext_resource type="PackedScene" uid="uid://bj0bkesq2wj5x" path="res://scenes/ui/run_info_display/run_status/run_status.tscn" id="1_run_status"]
-[ext_resource type="PackedScene" path="res://scenes/ui/run_info_display/day_score/day_rating_panel.tscn" id="3_day_rating"]
+[ext_resource type="PackedScene" path="res://scenes/ui/run_info_display/day_score/rating_panel.tscn" id="3_rating"]
 [ext_resource type="PackedScene" uid="uid://dh8s60bf3jvak" path="res://scenes/ui/challenge_container/challenge_container.tscn" id="4_challenge"]
-[ext_resource type="PackedScene" path="res://scenes/ui/run_info_display/day_score/day_target_panel.tscn" id="5_day_target"]
-[ext_resource type="PackedScene" path="res://scenes/ui/run_info_display/hour_score_readout/hour_score_readout.tscn" id="6_hour_readout"]
+[ext_resource type="PackedScene" path="res://scenes/ui/run_info_display/day_score/day_target_bar.tscn" id="5_target_bar"]
 
 [node name="RunInfoDisplay" type="Control" unique_id=237509013]
 layout_mode = 3
@@ -41,7 +40,7 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -369.0
+offset_left = -484.0
 offset_bottom = 200.0
 grow_horizontal = 0
 mouse_filter = 2
@@ -57,12 +56,9 @@ mouse_filter = 2
 size_flags_vertical = 0
 theme_override_constants/separation = 4
 
-[node name="DayRatingPanel" parent="DayScoreColumn/DayScoreStack" unique_id=348662067 instance=ExtResource("3_day_rating")]
+[node name="RatingPanel" parent="DayScoreColumn/DayScoreStack" unique_id=348662067 node_paths=PackedStringArray("target_bar") instance=ExtResource("3_rating")]
 layout_mode = 2
+target_bar = NodePath("../DayTargetBar")
 
-[node name="DayTargetPanel" parent="DayScoreColumn/DayScoreStack" unique_id=1808778540 instance=ExtResource("5_day_target")]
+[node name="DayTargetBar" parent="DayScoreColumn/DayScoreStack" unique_id=1808778540 instance=ExtResource("5_target_bar")]
 layout_mode = 2
-
-[node name="HourScoreReadout" parent="." unique_id=405925534 node_paths=PackedStringArray("day_rating_panel") instance=ExtResource("6_hour_readout")]
-layout_mode = 1
-day_rating_panel = NodePath("../DayScoreColumn/DayScoreStack/DayRatingPanel")

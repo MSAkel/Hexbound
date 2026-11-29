@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "zero_waste"
 name = "Zero Waste"
 icon = ExtResource("1_c782t")
-description = "Gain 2 Gold whenever a card on this Station is {destroyed}"
+description = "Gain 2 Gold whenever a card on the cooking Station is {destroyed}"
 rarity = 1

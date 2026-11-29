@@ -1,9 +1,9 @@
 class_name StaffCard
 extends Card
 
-## Run-long card seated in the staff column. Each slot is linked to one station.
+## Run-long card seated in the Technique row. Seats are not tied to Stations.
 ## Staff never sit on the pass. They react through the hooks below, which StaffManager calls.
-## Station-bound staff read ctx.slot as their station. Global staff ignore it.
+## Station-bound staff act on ctx.station, the Station cooking this Turn. Global staff ignore it.
 
 const BASE_PRICE_BY_RARITY := {
 	Rarity.COMMON: 4,

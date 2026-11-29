@@ -6,7 +6,7 @@ extends Node
 const FLOATING_TEXT_SCENE: PackedScene = preload("res://scenes/animations/floating_text.tscn")
 # Pause between tile card activations during turn resolution.
 const TILE_ACTIVATION_PACE_DELAY := 0.1
-## Fallback if the Hour readout never reports its score presentation finished.
+## Fallback if the rating panel never reports its score presentation finished.
 ## Covers in-flight floats landing, the Flavour x Mult merge, and the score hold.
 const HOUR_SCORE_PRESENTATION_TIMEOUT := 5.0
 ## Extra hold on the first Hour score during the tutorial.
@@ -104,7 +104,7 @@ func _wait_for_station_choices() -> void:
 		await StationManager.choice_resolved
 
 
-## The staff member linked to this station acts before its first spot fires.
+## Techniques act on the cooking Station before its first spot fires.
 func _start_station_staff(segment_index: int) -> void:
 	if not StaffManager.station_started(map, segment_index):
 		return
@@ -112,7 +112,7 @@ func _start_station_staff(segment_index: int) -> void:
 	await _wait_between_tile_activations()
 
 
-## The staff member linked to this station acts once its last spot and retriggers are done.
+## Techniques act on the cooking Station once its last spot and retriggers are done.
 func _finish_station_staff(segment_index: int) -> void:
 	if not StaffManager.station_finished(map, segment_index):
 		return
@@ -332,7 +332,7 @@ func _wait_pace(duration: float) -> void:
 		await get_tree().process_frame
 
 
-## Hands the Hour's Flavour x Mult to the readout, then waits for its merge and hold.
+## Hands the Hour's Flavour x Mult to the rating panel, then waits for its merge and hold.
 ## Times out so a missed UI signal cannot stall the turn.
 func _present_hour_score() -> void:
 	var flavour := map.get_hour_flavour()
@@ -501,13 +501,13 @@ func create_floating_text(
 ) -> void:
 	if GameManager.skip_presentation:
 		return
-	var readout := HourScoreReadout.find_accepting(get_tree())
-	var product := HourScoreReadout.product_for_float(icon, target_icon)
-	var flies_to_score := readout != null and product != HourScoreReadout.Product.NONE
-	# A float that flies into the score shows only its number (the icon only picks the readout).
-	var floating_text := _spawn_floating_text(pos, text, color, icon, target_icon, garnished, flies_to_score)
-	if flies_to_score:
-		floating_text.play_float_and_absorb(readout, product, readout.reserve(product))
+	var panel := RatingPanel.find_accepting(get_tree())
+	var product := RatingPanel.product_for_float(icon, target_icon)
+	var feeds_score := panel != null and product != RatingPanel.Product.NONE
+	# A float that feeds the rating panel shows only its number (its color says Flavour or Mult).
+	var floating_text := _spawn_floating_text(pos, text, color, icon, target_icon, garnished, feeds_score)
+	if feeds_score:
+		floating_text.play_float_and_absorb(panel, product, panel.reserve(product))
 	else:
 		floating_text.play_float_and_free()
 

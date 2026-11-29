@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Raises the Garnish stack cap by one for cards on this station.
+## Raises the Garnish stack cap by one for cards on the cooking Station.
 const EXTRA_STACKS := 1
 
 

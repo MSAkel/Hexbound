@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "lamination"
 name = "Lamination"
 icon = ExtResource("1_krl25")
-description = "Sweets on this Station can hold one more {garnish}, and their {garnish} lasts one more Turn"
+description = "Sweets on the cooking Station can hold one more {garnish}, and their {garnish} lasts one more Turn"
 rarity = 2

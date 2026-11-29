@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Pays gold each time a card on this station is destroyed.
+## Pays gold each time a card on the cooking Station is destroyed.
 const GOLD_PER_DESTROY := 2
 
 

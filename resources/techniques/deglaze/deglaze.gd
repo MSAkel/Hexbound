@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Grows for the rest of the run each time a card on this station is destroyed.
+## Grows for the rest of the run each time a card on the cooking Station is destroyed.
 const MULT_PER_DESTROY := 1.0
 
 

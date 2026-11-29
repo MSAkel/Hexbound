@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Beverages on this station may fire a second time.
+## Beverages on the cooking Station may fire a second time.
 const REPEAT_ODDS := 3
 
 

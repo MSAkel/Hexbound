@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://krhyoo4p0gw6"]
+
+[ext_resource type="Script" uid="uid://d08vxdq47gywb" path="res://scenes/ui/run_info_display/day_score/rating_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cuwp13mssr443" path="res://assets/gui/panels/day_rating_panel.png" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://hklei4eahj68" path="res://assets/gui/collection/star.png" id="3_star"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 30.0
+content_margin_top = 80.0
+content_margin_right = 36.0
+content_margin_bottom = 26.0
+texture = ExtResource("2_panel")
+
+[sub_resource type="Gradient" id="Gradient_star"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.98, 0.8, 1, 1, 0.82, 0.3, 1, 1, 0.6, 0.15, 0)
+
+[node name="RatingPanel" type="PanelContainer" unique_id=1052627650]
+texture_filter = 1
+custom_minimum_size = Vector2(305, 140)
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+script = ExtResource("1_script")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1782839889]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Star" type="TextureRect" parent="Row" unique_id=490761267]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.8, 0.3, 1)
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StarParticles" type="CPUParticles2D" parent="Row/Star" unique_id=1858971585]
+unique_name_in_owner = true
+z_index = 2
+position = Vector2(13, 13)
+emitting = false
+amount = 22
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 6.0
+spread = 180.0
+gravity = Vector2(0, 120)
+initial_velocity_min = 70.0
+initial_velocity_max = 160.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_star")
+
+[node name="CaptionLabel" type="Label" parent="Row" unique_id=1673389997]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.78, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "RATING"
+vertical_alignment = 1
+
+[node name="ValueArea" type="Control" parent="Row" unique_id=1919865325]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ValueLabel" type="Label" parent="Row/ValueArea" unique_id=595331550]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.16, 0.09, 0.06, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 3
+theme_override_constants/shadow_outline_size = 2
+theme_override_font_sizes/font_size = 38
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Formula" type="HBoxContainer" parent="Row/ValueArea" unique_id=1977848394]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="FlavourLabel" type="Label" parent="Row/ValueArea/Formula" unique_id=1177906472]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.95, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0.07, 0.06, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "-"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimesLabel" type="Label" parent="Row/ValueArea/Formula" unique_id=714968089]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.07, 0.06, 0.05, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "x"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MultLabel" type="Label" parent="Row/ValueArea/Formula" unique_id=276176942]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.66, 1, 1)
+theme_override_colors/font_outline_color = Color(0.07, 0.06, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
