@@ -233,10 +233,11 @@ func _on_nav(step: Vector2i) -> void:
 			elif step.y != 0:
 				condiment_belt.move_controller_focus(step.y)
 		Area.STAFF:
-			if step.x > 0 and not staff_rail.is_controller_holding():
+			# The Technique row sits above the board.
+			if step.y > 0 and not staff_rail.is_controller_holding():
 				_set_area(Area.BOARD)
-			elif step.y != 0:
-				staff_rail.move_controller_focus(step.y)
+			elif step.x != 0:
+				staff_rail.move_controller_focus(step.x)
 
 
 ## Focus could not move further on the board. Cross into the area on that side.
@@ -244,7 +245,7 @@ func _leave_board_edge(step: Vector2i) -> void:
 	var target := Area.BOARD
 	if step.y > 0:
 		target = Area.HAND
-	elif step.x < 0:
+	elif step.y < 0:
 		target = Area.STAFF
 	elif step.x > 0:
 		target = Area.CONDIMENTS

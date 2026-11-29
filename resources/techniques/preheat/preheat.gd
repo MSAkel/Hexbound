@@ -1,6 +1,6 @@
 extends StaffCard
 
-## The first Kitchenware in this station's fire order fires twice more, once per Hour.
+## The first Kitchenware in the cooking Station's fire order fires twice more, once per Hour.
 const EXTRA_FIRES := 2
 
 

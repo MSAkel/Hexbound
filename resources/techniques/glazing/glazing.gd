@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Pastry Chef partner: every Sweet Garnish on this station grows it for the rest of the run.
+## Pastry Chef partner: every Sweet Garnish on the cooking Station grows it for the rest of the run.
 const MULT_PER_GARNISH := 1.0
 
 

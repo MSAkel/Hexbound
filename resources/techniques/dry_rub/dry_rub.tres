@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "dry_rub"
 name = "Dry Rub"
 icon = ExtResource("1_w3121")
-description = "+0.5 {mult} for every Seasoning {triggered} before this Station"
+description = "+0.5 {mult} for every Seasoning {triggered} before the cooking Station"
 rarity = 1

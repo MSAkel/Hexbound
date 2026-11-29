@@ -7,13 +7,11 @@ extends Node2D
 const POP_START_SCALE := 0.05
 const CHAR_POP_DURATION := 0.12
 const CHAR_STAGGER := 0.018
-const HOLD_AFTER_POP := 0.85
-const SHRINK_DURATION := 0.14
-## Score floats hold briefly, then fly into the Hour readout instead of shrinking away.
-const ABSORB_HOLD := 0.4
-const ABSORB_FLIGHT_DURATION := 0.42
-const ABSORB_END_SCALE := 0.55
-const ABSORB_FADE_FROM := 0.85
+## Floats start rising the moment they appear: this far above where they spawned, over this
+## long, fading out over the last RISE_FADE_SHARE of it. Untuned.
+const RISE_DISTANCE := 34.0
+const RISE_DURATION := 0.9
+const RISE_FADE_SHARE := 0.4
 const CARD_FONT_SIZE := 26
 const CARD_LONG_TEXT_START := 12
 const CARD_MIN_FONT_SIZE := 18
@@ -28,13 +26,14 @@ const GARNISH_BANG_REBOUND := 0.07
 const GARNISH_BANG_SETTLE := 0.12
 const GARNISH_OUTLINE_SIZE := 7
 const GARNISH_FONT_SCALE := 1.18
-## Card trigger floats that fly into the score readout show only the number, this much larger
+## Card trigger floats that feed the rating panel show only the number, this much larger
 ## than CARD_FONT_SIZE (about 25%, untuned).
 const SCORE_FLOAT_FONT_SCALE := 1.25
 const CARD_OUTLINE_SIZE := 4
 const SCORE_OUTLINE_SIZE := 5
-const GARNISH_TEXT_COLOR := Color("#E26110")
-const GARNISH_GLOW_COLOR := Color(0.42, 0.22, 0.06, 0.62)
+## Flavour and Mult payouts, garnished or not. The rating panel's numbers use the same two colors.
+const FLAVOUR_TEXT_COLOR := Color(0.56, 0.95, 0.96, 1.0)
+const MULT_TEXT_COLOR := Color(0.8, 0.66, 1.0, 1.0)
 const DEFAULT_GLOW_COLOR := Color(0.10, 0.14, 0.20, 0.48)
 const GLOW_SHADER := preload("res://scenes/animations/floating_text_glow.gdshader")
 
@@ -47,8 +46,8 @@ var _text_root: Node2D
 var _target_icon: Texture2D
 var _garnished: bool = false
 var _garnish_bang_tween: Tween
-## Hour readout waiting on this float. Cleared once it lands.
-var _absorb_readout: HourScoreReadout
+## Rating panel waiting on this float. Cleared once it lands.
+var _absorb_readout: RatingPanel
 var _absorb_product: int = -1
 var _absorb_ticket: int = -1
 
@@ -68,7 +67,8 @@ func set_text(
 ) -> void:
 	if not is_node_ready():
 		await ready
-	# Score floats: the readout they fly into already shows Flavour or Mult, so no icon.
+	var product := RatingPanel.product_for_float(icon, target_icon)
+	# Score floats: the rating panel already shows Flavour or Mult, so no icon.
 	if number_only:
 		icon = null
 		target_icon = null
@@ -78,9 +78,12 @@ func set_text(
 	label.text = text
 	# Scene preview uses 1.2 scale. Card floats stay at 1 so size matches CARD_FONT_SIZE.
 	label.scale = Vector2.ONE
-	# Normal card floats stay white. Garnished payouts use their own orange.
-	# Product icons still distinguish Flavour, Gold, and Mult.
-	var label_color := GARNISH_TEXT_COLOR if _garnished else Color.WHITE
+	# Flavour is turquoise and Mult purple, garnished or not. Other floats stay white.
+	var label_color := Color.WHITE
+	if product == RatingPanel.Product.FLAVOUR:
+		label_color = FLAVOUR_TEXT_COLOR
+	elif product == RatingPanel.Product.MULT:
+		label_color = MULT_TEXT_COLOR
 	var font_scale := GARNISH_FONT_SCALE if _garnished else 1.0
 	if number_only:
 		font_scale *= SCORE_FLOAT_FONT_SCALE
@@ -115,69 +118,42 @@ func _card_font_size_for_text(text: String) -> float:
 	return maxf(CARD_MIN_FONT_SIZE, CARD_FONT_SIZE - float(extra) * 0.4)
 
 
-## Pops each character in from a tiny scale, holds, then shrinks the whole line away.
+## Pops each character in from a tiny scale while rising a little and fading out.
 func play_float_and_free() -> void:
-	if not await _pop_and_hold(HOLD_AFTER_POP):
-		return
-
-	var shrink_tween := create_tween()
-	shrink_tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
-	shrink_tween.set_trans(Tween.TRANS_CUBIC)
-	shrink_tween.set_ease(Tween.EASE_IN)
-	shrink_tween.tween_property(_text_root, "scale", Vector2.ZERO, SHRINK_DURATION / GameManager.game_speed)
-	await shrink_tween.finished
-	if is_instance_valid(self):
-		queue_free()
+	await _pop_and_rise()
 
 
-## Pops in like a card float, then flies straight into the Hour readout and hands its ticket over on arrival.
-func play_float_and_absorb(readout: HourScoreReadout, product: int, ticket: int) -> void:
-	_absorb_readout = readout
+## Same as play_float_and_free, and hands its ticket to the rating panel as soon as it has popped.
+func play_float_and_absorb(panel: RatingPanel, product: int, ticket: int) -> void:
+	_absorb_readout = panel
 	_absorb_product = product
 	_absorb_ticket = ticket
-	if not await _pop_and_hold(ABSORB_HOLD):
-		return
-	if not is_instance_valid(_absorb_readout):
-		queue_free()
-		return
-
-	var start := global_position
-	var target := _absorb_readout.get_absorb_point(product)
-	var rest_scale := _text_root.scale
-	var flight := ABSORB_FLIGHT_DURATION / GameManager.game_speed
-
-	var fly_tween := create_tween()
-	fly_tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
-	fly_tween.tween_method(
-		func(t: float) -> void:
-			global_position = start.lerp(target, t)
-			_text_root.scale = rest_scale.lerp(rest_scale * ABSORB_END_SCALE, t)
-			var fade := clampf((t - ABSORB_FADE_FROM) / (1.0 - ABSORB_FADE_FROM), 0.0, 1.0)
-			_text_root.modulate = Color(1.0, 1.0, 1.0, 1.0 - fade),
-		0.0,
-		1.0,
-		flight
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await fly_tween.finished
-	if not is_instance_valid(self):
-		return
-	_land_absorb()
-	queue_free()
+	await _pop_and_rise(_land_absorb)
 
 
-## Shared pop and hold. Returns false if the float was freed or had nothing to show.
-func _pop_and_hold(hold: float) -> bool:
+## Rises from the first frame while the characters pop in. on_popped runs once the text is up.
+func _pop_and_rise(on_popped: Callable = Callable()) -> void:
 	_apply_card_stack_offset()
+	var duration := RISE_DURATION / GameManager.game_speed
+	var rise := create_tween()
+	rise.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
+	rise.set_parallel(true)
+	rise.tween_property(self, "position", position + Vector2(0.0, -RISE_DISTANCE), duration).set_trans(
+		Tween.TRANS_QUAD
+	).set_ease(Tween.EASE_OUT)
+	rise.tween_property(self, "modulate:a", 0.0, duration * RISE_FADE_SHARE).set_delay(
+		duration * (1.0 - RISE_FADE_SHARE)
+	).set_ease(Tween.EASE_IN)
 	if not await _play_character_pop():
 		queue_free()
-		return false
-
-	# Bang overlaps the hold so resolve pace does not stretch.
+		return
+	if on_popped.is_valid():
+		on_popped.call()
 	if _garnished:
 		_play_garnish_bang()
-
-	await GameManager.create_pauseable_timer(hold / GameManager.game_speed).timeout
-	return is_instance_valid(self)
+	await rise.finished
+	if is_instance_valid(self):
+		queue_free()
 
 
 func _land_absorb() -> void:
@@ -209,7 +185,7 @@ func _apply_card_stack_offset() -> void:
 
 func _exit_tree() -> void:
 	_active_card_floats.erase(self)
-	# Freed before landing. Release the ticket so the readout never waits on this float.
+	# Freed before landing. Release the ticket so the rating panel never waits on this float.
 	if is_instance_valid(_absorb_readout):
 		_absorb_readout.cancel(_absorb_product, _absorb_ticket)
 	_absorb_readout = null
@@ -309,7 +285,7 @@ func _make_glow_backdrop(row_size: Vector2) -> ColorRect:
 	var mat := ShaderMaterial.new()
 	mat.shader = GLOW_SHADER
 	mat.set_shader_parameter("aspect", glow.size.x / maxf(glow.size.y, 1.0))
-	mat.set_shader_parameter("ink_color", GARNISH_GLOW_COLOR if _garnished else DEFAULT_GLOW_COLOR)
+	mat.set_shader_parameter("ink_color", DEFAULT_GLOW_COLOR)
 	glow.material = mat
 	return glow
 

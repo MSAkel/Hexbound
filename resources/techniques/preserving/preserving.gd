@@ -1,6 +1,6 @@
 extends StaffCard
 
-## A Garnish on a card on this station keeps boosting for one more Hour before it is used up.
+## A Garnish on a card on the cooking Station keeps boosting for one more Hour before it is used up.
 const EXTRA_HOURS := 1
 
 

@@ -174,6 +174,14 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   `HexTileMap.cooking_segment` makes every other Station's cards inactive: they don't fire, can't be
   retriggered and don't score, and their Meals aren't served. Ending the Day early leaves the later
   Stations uncooked. Reverse Service (an event) cooks bottom to top.
+- Techniques sit in a row at the top center (`StaffRail`), in seat order, not tied to Stations.
+  Station-bound Techniques act on the cooking Station: `StaffContext.station` is the Station cooking
+  this Hour, and `ctx.slot` is only the seat (credit, rolls, its own pulse). Their payout text floats
+  at the cooking Station's badge. Day-start and Day-end hooks see the Station cooking at that moment.
+- Score HUD (top right): `RatingPanel` shows Flavour x Mult while an Hour resolves, merges it into
+  the Hour total, then counts that down while `DayTargetBar` fills. A Turn adding 20%+ of the target
+  brightens the star and the bar; 30%+ also throws star particles. Thresholds untuned. The bar's frame
+  and flag are stand-in art (`target_rating_panel.png`, `target_flag_placeholder.png`).
 - A played card is placed on the board and its deck card goes to the played pile. The board copies
   the card (`Hex.place_tile_card`), so board card and deck card are separate once played. A redraw on a
   later Day can merge onto its own board copy or go on an empty spot. Playing a different card onto a

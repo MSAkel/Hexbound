@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "basting"
 name = "Basting"
 icon = ExtResource("1_mbmus")
-description = "When an Ingredient on this Station has a {garnish}, add another {garnish} to it"
+description = "When an Ingredient on the cooking Station has a {garnish}, add another {garnish} to it"
 rarity = 1

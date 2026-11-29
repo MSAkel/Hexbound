@@ -1,6 +1,6 @@
 extends StaffCard
 
-## The first Meal served on this station each Hour has a 1 in 3 chance to pay Gold.
+## The first Meal served on the cooking Station each Hour has a 1 in 3 chance to pay Gold.
 const GOLD_ON_HIT := 2
 const ONE_IN := 3
 

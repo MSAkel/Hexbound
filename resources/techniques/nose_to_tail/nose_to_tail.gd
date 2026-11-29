@@ -22,7 +22,7 @@ func on_day_ended(ctx: StaffContext) -> void:
 
 ## The first Ingredient on the station that its setup does not need.
 func _target(ctx: StaffContext) -> TileCard:
-	var station_type := StationManager.get_station_type(ctx.slot)
+	var station_type := StationManager.get_station_type(ctx.station)
 	var all_cards := ctx.station_cards()
 	for card: TileCard in ctx.station_cards(TileCard.TileCardType.INGREDIENT):
 		if station_type != null:

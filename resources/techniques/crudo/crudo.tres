@@ -9,4 +9,4 @@ price_override = 2
 id = "crudo"
 name = "Crudo"
 icon = ExtResource("1_n1q5n")
-description = "If there is no Kitchenware on this Station, gain +100 {flavour}"
+description = "If there is no Kitchenware on the cooking Station, gain +100 {flavour}"

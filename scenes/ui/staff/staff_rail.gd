@@ -1,18 +1,14 @@
 class_name StaffRail
 extends Control
 
-## Staff column left of the pass. One square per station, sized like a spot and seated on its
-## station's row.
+## Technique row at the top center of the screen, in seat order. Slots are not tied to Station rows.
 ## Drag a staff member onto another slot to move or swap it. Click one to open its Sell button.
 ## Sits after the merchant in the tree, and takes the merchant's z_index while the shop is open,
 ## so staff are drawn on the shop's layer and stay usable there.
-## The slots and the drag ghost live in staff_rail.tscn. Their positions there are the layout
-## used when there is no board. With a board, each slot moves onto its station's row.
+## The slots, their row and the drag ghost live in staff_rail.tscn.
 
 const LOCKED_MESSAGE := GameTerms.TECHNIQUES + " are locked"
 
-## Minimum gap between the column and the left edge of the screen.
-@export var edge_margin := 24.0
 @export var fade_duration := 0.3
 
 @onready var _tile_panel: TilePanel = get_node_or_null("../TerrainTileUI")
@@ -24,8 +20,6 @@ const LOCKED_MESSAGE := GameTerms.TECHNIQUES + " are locked"
 @onready var _rest_z_index := z_index
 
 var _slots: Array[StaffSlot] = []
-# Positions from the scene, restored when there is no board to follow.
-var _authored_rects: Array[Rect2] = []
 var _tile_map: HexTileMap
 # False while a full-screen overlay such as the Day summary covers the run.
 var _shown := true
@@ -54,7 +48,6 @@ func _ready() -> void:
 		slot.clicked.connect(_on_slot_clicked)
 		slot.hover_changed.connect(_on_slot_hover_changed)
 		_slots.append(slot)
-		_authored_rects.append(Rect2(slot.position, slot.size))
 	if _slots.size() != StaffManager.SLOT_COUNT:
 		push_error("StaffRail has %d slots, StaffManager expects %d" % [_slots.size(), StaffManager.SLOT_COUNT])
 	_ghost.configure_as_ghost()
@@ -67,6 +60,7 @@ func _ready() -> void:
 	EventBus.turn_ended.connect(_on_turn_ended)
 	UiManager.active_panel_changed.connect(_on_active_panel_changed)
 	get_viewport().size_changed.connect(_layout)
+	_slot_column.sort_children.connect(_layout)
 	_refresh()
 	# Sibling HUD nodes and the map finish their own layout after this node is ready.
 	_layout.call_deferred()
@@ -112,44 +106,17 @@ func _refresh() -> void:
 
 #region --- Layout ---
 
-## One rect per station from the board, in rail space. Empty when there is no board.
-## The column is pushed right if it would come closer than edge_margin to the screen edge.
-func _board_slot_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = []
-	if _tile_map == null:
-		return rects
-	var left := INF
-	for i in _slots.size():
-		var rect := _tile_map.get_staff_slot_screen_rect(i)
-		if not rect.has_area():
-			rects.clear()
-			return rects
-		rects.append(rect)
-		left = minf(left, rect.position.x)
-	var push := maxf(0.0, edge_margin - left)
-	for i in rects.size():
-		rects[i].position.x += push
-	return rects
-
-
 func _layout() -> void:
-	# The slots may move, so a Sell button beside one would be left behind.
+	# The row may move, so a Sell button below a slot would be left behind.
 	_sell_prompt.close()
 	if not is_instance_valid(_tile_map):
 		_tile_map = _find_tile_map()
-	var board_rects := _board_slot_rects()
 	var centers: Array[Vector2] = []
-	for i in _slots.size():
-		if board_rects.is_empty():
-			_slots[i].position = _authored_rects[i].position
-			_slots[i].size = _authored_rects[i].size
-		else:
-			_slots[i].position = board_rects[i].position
-			_slots[i].size = board_rects[i].size
-		centers.append(Rect2(_slots[i].position, _slots[i].size).get_center())
+	for slot: StaffSlot in _slots:
+		centers.append(slot.get_global_center())
 	if not _slots.is_empty():
 		_ghost.size = _slots[0].size
-	# Bolts and payout text start at the staff member, so the board needs to know where each one is.
+	# Bolts and payout text start at the Technique, so the board needs to know where each one is.
 	if _tile_map != null:
 		_tile_map.set_staff_screen_centers(centers)
 
@@ -289,7 +256,7 @@ func _on_slot_clicked(index: int) -> void:
 		_show_message(index, LOCKED_MESSAGE)
 		return
 	_sell_prompt.show_for(
-		index, _slots[index].get_global_rect(), staff.get_sell_value(), SellPrompt.Placement.RIGHT
+		index, _slots[index].get_global_rect(), staff.get_sell_value(), SellPrompt.Placement.BELOW
 	)
 
 
@@ -401,7 +368,7 @@ func _show_message(index: int, text: String) -> void:
 
 #region --- Controller ---
 
-## Focus moves over the staff hexes. Confirm picks a staff member up, confirm again drops it.
+## Focus moves left and right along the row. Confirm picks a staff member up, confirm again drops it.
 ## The controller's Sell button sells the carried or focused staff member.
 func ensure_controller_focus() -> void:
 	_move_controller_focus_to(maxi(_controller_focus, 0))

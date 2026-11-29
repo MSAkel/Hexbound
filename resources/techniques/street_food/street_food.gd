@@ -7,7 +7,7 @@ const MULT_TYPED := 1.0
 
 
 func on_station_started(ctx: StaffContext) -> void:
-	if StationManager.get_station_type(ctx.slot) != null:
+	if StationManager.get_station_type(ctx.station) != null:
 		ctx.add_mult(MULT_TYPED)
 		return
 	ctx.add_flavour(FLAVOUR_UNTYPED)

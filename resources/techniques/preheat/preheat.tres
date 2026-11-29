@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "preheat"
 name = "Preheat"
 icon = ExtResource("1_rbdf5")
-description = "{trigger} the first Kitchenware on this Station two more times"
+description = "{trigger} the first Kitchenware on the cooking Station two more times"
 rarity = 2

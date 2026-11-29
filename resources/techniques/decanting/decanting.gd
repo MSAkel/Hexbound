@@ -1,6 +1,6 @@
 extends StaffCard
 
-## Once per Day, on this station's first Hour.
+## Once per Day, on the Station that cooks first that Day.
 const STACKS := 2
 const DAY_KEY := "decanting_day"
 

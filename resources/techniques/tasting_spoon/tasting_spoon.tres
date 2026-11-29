@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "tasting_spoon"
 name = "Tasting Spoon"
 icon = ExtResource("1_nq3te")
-description = "The first card on this Station is {garnished} at the start of each Turn"
+description = "The first card on the cooking Station is {garnished} at the start of each Turn"
