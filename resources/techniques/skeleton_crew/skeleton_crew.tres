@@ -6,5 +6,5 @@
 script = ExtResource("1_script")
 id = "skeleton_crew"
 name = "Skeleton Crew"
-description = "x1.25 {mult} for each empty Technique slot"
+description = "x0.25 {mult} for each empty Technique slot"
 rarity = 1

@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = "polish"
 name = "Polish"
-description = "+1 {mult} for each star on the board"
+description = "+1 {mult} for each card on the board with stars"
 rarity = 1
 price_override = 7
