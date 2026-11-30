@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/lean_kitchen/lean_kitchen.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lean_kitchen"
+name = "Lean Kitchen"
+description = "x0.1 {mult} for each card your deck has below 30"
+rarity = 2

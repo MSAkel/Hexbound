@@ -287,6 +287,28 @@ func after_meal_served(tile: Hex, meal: TileCard) -> void:
 		ctx.effect.on_meal_served(ctx, tile, meal)
 
 
+func after_meal_failed(tile: Hex, meal: TileCard) -> void:
+	if tile == null or meal == null:
+		return
+	for ctx: StaffContext in _contexts(tile.map):
+		ctx.effect.on_meal_failed(ctx, tile, meal)
+
+
+func after_card_played(tile: Hex, merged: bool, completed_meals: Array[Hex]) -> void:
+	if tile == null or tile.map == null:
+		return
+	for ctx: StaffContext in _contexts(tile.map):
+		ctx.effect.on_card_played(ctx, tile, merged, completed_meals)
+
+
+## The Merchant removal service destroyed a deck card (no board spot, so tile is null).
+func after_deck_card_destroyed(card: TileCard) -> void:
+	if card == null:
+		return
+	for ctx: StaffContext in _contexts():
+		ctx.effect.on_card_destroyed(ctx, null, card)
+
+
 func after_condiment_used(condiment: Condiment) -> void:
 	if condiment == null:
 		return

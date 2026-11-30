@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/slow_prep/slow_prep.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "slow_prep"
+name = "Slow Prep"
+description = "Cards played this Turn on a Station that cooks later today gain +1 star at Day end"
+rarity = 1

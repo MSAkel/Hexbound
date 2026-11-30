@@ -131,6 +131,18 @@ func on_card_destroyed(_ctx: StaffContext, _tile: Hex, _card: TileCard) -> void:
 	pass
 
 
+## A Meal fired without its recipe (Failed). tile is its spot.
+func on_meal_failed(_ctx: StaffContext, _tile: Hex, _meal: TileCard) -> void:
+	pass
+
+
+## A hand card was just played onto tile (placed or merged; merged is true for a star merge).
+## completed_meals are the Meal spots on that Station whose recipe this play completed.
+## RunLedger.turn_plays already holds this play.
+func on_card_played(_ctx: StaffContext, _tile: Hex, _merged: bool, _completed_meals: Array[Hex]) -> void:
+	pass
+
+
 ## A Meal was just served. tile is its spot.
 func on_meal_served(_ctx: StaffContext, _tile: Hex, _meal: TileCard) -> void:
 	pass

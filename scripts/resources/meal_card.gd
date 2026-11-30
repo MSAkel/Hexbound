@@ -98,6 +98,7 @@ func _on_activate_tile_card(tile: Hex) -> void:
 	if not is_recipe_ready(tile):
 		failed_tile_card_text(tile)
 		EventBus.meal_fired.emit(self, false)
+		StaffManager.after_meal_failed(tile, self)
 		return
 	EventBus.meal_fired.emit(self, true)
 	# activate_tile_card already folded station perks into this fire's output scale.

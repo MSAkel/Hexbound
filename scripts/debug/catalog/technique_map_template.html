@@ -272,6 +272,20 @@ const MAP = {
   tasting_spoon:     { main: "garnish", needs: ["hour"], gives: ["garnish"] },
   truffle_shavings:  { main: "gold", needs: ["gold"], gives: ["mult_x"], note: "Scales with Gold held." },
   zero_waste:        { main: "destroy", needs: ["destroy"], gives: ["gold"] },
+  second_chance:     { main: "meal", needs: ["meal", "recipe"], gives: ["garnish"], note: "Fires on a Failed Meal." },
+  mise_en_place:     { main: "hand", needs: ["hand", "hour"], gives: ["flavour"] },
+  light_touch:       { main: "hand", needs: ["hand", "hour"], gives: ["mult_add"], note: "Unused plays." },
+  full_house:        { main: "hand", needs: ["hand", "hour"], gives: ["mult_x"], note: "3 plays of 3 kinds." },
+  same_again:        { main: "hand", needs: ["hand", "hour"], gives: ["mult_add"] },
+  mirror_image:      { main: "hand", needs: ["hand", "hour"], gives: ["retrigger"] },
+  slow_prep:         { main: "hand", needs: ["hand", "other_stations", "day"], gives: ["stars"] },
+  tasting_menu:      { main: "hand", needs: ["hand", "day"], gives: ["mult_x"] },
+  recipe_read:       { main: "recipe", needs: ["hand", "recipe"], gives: ["garnish"] },
+  star_chef:         { main: "stars", needs: ["hand", "stars"], gives: ["mult_add"], note: "Merges this Turn." },
+  clean_station:     { main: "hand", needs: ["hand", "day"], gives: ["mult_add"], note: "Discards left." },
+  dig_deep:          { main: "hand", needs: ["hand", "day"], gives: ["mult_add"], note: "Discards used." },
+  lean_kitchen:      { main: "hand", needs: ["hand"], gives: ["mult_x"], note: "Deck under 30 cards." },
+  pantry_count:      { main: "hand", needs: ["hand"], gives: ["flavour"], note: "Draw pile size." },
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/dig_deep/dig_deep.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "dig_deep"
+name = "Dig Deep"
+description = "Each Discard button use gains +1 {mult} for the rest of the Day"
+rarity = 1
