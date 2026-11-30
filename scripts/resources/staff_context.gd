@@ -114,6 +114,9 @@ func add_flavour(amount: int) -> void:
 func add_mult(amount: float) -> void:
 	if map == null or is_zero_approx(amount):
 		return
+	# Head of Line: the leftmost Technique's +Mult is doubled.
+	if slot == StaffManager.leftmost_seat():
+		amount *= StaffManager.leftmost_mult_factor()
 	map.add_turn_additive_mult_for_segment(station, amount)
 	_float(CountingNumber.format_additive_mult(amount), MULT_COLOR, TileCard.ICON_MULT)
 	pulse()

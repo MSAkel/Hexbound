@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/varied_menu/varied_menu.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "varied_menu"
+name = "Varied Menu"
+description = "+2 {mult} for each different Meal served today"
+rarity = 1

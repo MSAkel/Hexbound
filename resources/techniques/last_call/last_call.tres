@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/last_call/last_call.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "last_call"
+name = "Last Call"
+description = "x1.5 {mult} on the last Turn of the Day"
+rarity = 1

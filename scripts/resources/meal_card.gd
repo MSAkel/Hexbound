@@ -139,7 +139,7 @@ func _read_output(tile: Hex, preview: bool, scale: float, star_scale: float = 1.
 
 ## Every served Meal adds a serving for its station. Gold only comes from a Meal's own effect.
 func _serve(tile: Hex) -> void:
-	RunLedger.record_dish_plated()
+	RunLedger.record_dish_plated(self)
 	if _missing_ingredient_count(tile) > 0:
 		StaffManager.notify_dish_discount_used(tile)
 	StationManager.record_serving(_get_segment_index(tile))

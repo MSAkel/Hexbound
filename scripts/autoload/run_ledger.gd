@@ -14,6 +14,11 @@ var dishes_plated: int = 0
 ## Meals served this Day (retriggered serves count). dishes_plated_day is the Day they belong to.
 var dishes_plated_today: int = 0
 var dishes_plated_day: int = -1
+## Meal id -> serves this run, and the Meal served most (ties: the one that got there first).
+var meal_serves: Dictionary = {}
+var top_meal_id: String = ""
+## Meal id -> serves today. Follows dishes_plated_day like dishes_plated_today.
+var meal_serves_today: Dictionary = {}
 var cards_destroyed: int = 0
 var condiments_used: int = 0
 var retriggers_this_hour: int = 0
@@ -35,6 +40,9 @@ func reset_for_new_run() -> void:
 	dishes_plated = 0
 	dishes_plated_today = 0
 	dishes_plated_day = -1
+	meal_serves.clear()
+	top_meal_id = ""
+	meal_serves_today.clear()
 	cards_destroyed = 0
 	condiments_used = 0
 	retriggers_this_run = 0
@@ -49,6 +57,9 @@ func capture_run_state() -> Dictionary:
 		"dishes_plated": dishes_plated,
 		"dishes_plated_today": dishes_plated_today,
 		"dishes_plated_day": dishes_plated_day,
+		"meal_serves": meal_serves.duplicate(),
+		"top_meal_id": top_meal_id,
+		"meal_serves_today": meal_serves_today.duplicate(),
 		"cards_destroyed": cards_destroyed,
 		"condiments_used": condiments_used,
 		"retriggers_this_hour": retriggers_this_hour,
@@ -64,6 +75,9 @@ func apply_run_state(state: Dictionary) -> void:
 	dishes_plated = int(state.get("dishes_plated", 0))
 	dishes_plated_today = int(state.get("dishes_plated_today", 0))
 	dishes_plated_day = int(state.get("dishes_plated_day", -1))
+	meal_serves = _string_int_dict(state.get("meal_serves", {}))
+	top_meal_id = str(state.get("top_meal_id", ""))
+	meal_serves_today = _string_int_dict(state.get("meal_serves_today", {}))
 	cards_destroyed = int(state.get("cards_destroyed", 0))
 	condiments_used = int(state.get("condiments_used", 0))
 	retriggers_this_hour = int(state.get("retriggers_this_hour", 0))
@@ -102,10 +116,28 @@ func record_card_played(card: TileCard, hex: Hex, merged: bool) -> void:
 	})
 
 
-func record_dish_plated() -> void:
+func record_dish_plated(meal: TileCard = null) -> void:
 	dishes_plated += 1
 	_sync_plated_day()
 	dishes_plated_today += 1
+	if meal == null:
+		return
+	_bump(meal_serves, meal.id)
+	_bump(meal_serves_today, meal.id)
+	if top_meal_id != meal.id and int(meal_serves[meal.id]) > int(meal_serves.get(top_meal_id, 0)):
+		top_meal_id = meal.id
+
+
+## Times this Meal has been served today, the serve being recorded included.
+func meal_serves_today_of(meal_id: String) -> int:
+	_sync_plated_day()
+	return int(meal_serves_today.get(meal_id, 0))
+
+
+## Different Meals served today.
+func different_meals_today() -> int:
+	_sync_plated_day()
+	return meal_serves_today.size()
 
 
 ## Meals served so far this Day.
@@ -119,6 +151,7 @@ func _sync_plated_day() -> void:
 		return
 	dishes_plated_day = GameManager.current_round
 	dishes_plated_today = 0
+	meal_serves_today.clear()
 
 
 func record_card_destroyed(card: TileCard) -> void:
