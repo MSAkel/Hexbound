@@ -49,6 +49,8 @@ const PROBE_SKIPPED_EVENTS: Array[int] = [
 ]
 ## --events=<name,name,name>: the Day 3, 6 and 9 events, by EventManager.Type name.
 var _forced_events: Array[int] = []
+## --staff: Technique ids seated in seat order at the start of every run (a test hook).
+var _forced_staff: Array[String] = []
 ## Safety stops for a run or Hour that never finishes.
 const MAX_HOURS_PER_RUN := 120
 const MAX_ACTIONS_PER_HOUR := 30
@@ -292,6 +294,12 @@ func _ready() -> void:
 	get_tree().quit(1 if _failed > 0 else 0)
 
 
+## --staff: seats the listed Techniques from the left, up to the seat count (a test hook).
+func _seat_forced_staff() -> void:
+	for index in mini(_forced_staff.size(), StaffManager.SLOT_COUNT):
+		StaffManager.add_staff_to_slot(StaffCatalog.get_by_id(_forced_staff[index]), index)
+
+
 ## --events: replaces the Day 3, 6 and 9 events, in order (a test hook; legality is not checked).
 func _force_event_schedule() -> void:
 	if _forced_events.is_empty():
@@ -359,6 +367,14 @@ func _parse_args() -> void:
 					_forced_events.append(int(EventManager.Type[key]))
 				else:
 					push_error("PlaytestRunner: unknown event %s (%s)" % [entry, ", ".join(EventManager.Type.keys())])
+		elif arg.begins_with("--staff="):
+			_forced_staff.clear()
+			for entry: String in value.split(",", false):
+				var staff_id := entry.strip_edges().to_lower()
+				if StaffCatalog.get_by_id(staff_id) == null:
+					push_error("PlaytestRunner: unknown Technique %s" % staff_id)
+				else:
+					_forced_staff.append(staff_id)
 		elif arg == "--verbose":
 			_verbose = true
 		elif arg == "--trace":
@@ -636,6 +652,7 @@ func _begin_run(chef_id: String, seed_text: String) -> void:
 		deck_ids.append(String(card.id))
 	_log["starting_deck"] = deck_ids
 	_log["kitchen"] = deck["stations"]
+	_seat_forced_staff()
 
 
 func _clear_board() -> void:

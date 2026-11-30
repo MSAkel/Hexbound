@@ -17,6 +17,10 @@ var dishes_plated_day: int = -1
 var cards_destroyed: int = 0
 var condiments_used: int = 0
 var retriggers_this_hour: int = 0
+## Every card played this Turn, in order (TileCard.play_on). Entries: id, type (int), kinds (Array of
+## String, first = primary kind), segment, coords ([x, y]), merged (bool). Cleared when a Turn starts,
+## so the cooking Station still reads this Turn's plays after End Turn.
+var turn_plays: Array = []
 var retriggers_this_run: int = 0
 
 
@@ -48,6 +52,7 @@ func capture_run_state() -> Dictionary:
 		"cards_destroyed": cards_destroyed,
 		"condiments_used": condiments_used,
 		"retriggers_this_hour": retriggers_this_hour,
+		"turn_plays": turn_plays.duplicate(true),
 		"retriggers_this_run": retriggers_this_run,
 	}
 
@@ -62,6 +67,7 @@ func apply_run_state(state: Dictionary) -> void:
 	cards_destroyed = int(state.get("cards_destroyed", 0))
 	condiments_used = int(state.get("condiments_used", 0))
 	retriggers_this_hour = int(state.get("retriggers_this_hour", 0))
+	turn_plays = (state.get("turn_plays", []) as Array).duplicate(true)
 	retriggers_this_run = int(state.get("retriggers_this_run", 0))
 
 
@@ -77,6 +83,23 @@ func record_card_fired(card: TileCard, is_retrigger: bool = false) -> void:
 	if is_retrigger:
 		retriggers_this_hour += 1
 		retriggers_this_run += 1
+
+
+## A card from the hand landed on hex (placed or merged). Call after the board changed.
+func record_card_played(card: TileCard, hex: Hex, merged: bool) -> void:
+	if card == null or hex == null or hex.map == null:
+		return
+	var kinds: Array = []
+	for tag: StringName in TileCard.queryable_kind_tags(card):
+		kinds.append(String(tag))
+	turn_plays.append({
+		"id": card.id,
+		"type": int(card.type),
+		"kinds": kinds,
+		"segment": hex.map.get_segment_index(hex.coordinates),
+		"coords": [hex.coordinates.x, hex.coordinates.y],
+		"merged": merged,
+	})
 
 
 func record_dish_plated() -> void:
@@ -115,6 +138,7 @@ func _on_turn_started() -> void:
 ## Hour keys only. Add new Hour maps here when a card needs this-Hour fires, not Day or run.
 func _reset_hour_counters() -> void:
 	retriggers_this_hour = 0
+	turn_plays.clear()
 
 
 func _bump(store: Dictionary, key: String, amount: int = 1) -> void:

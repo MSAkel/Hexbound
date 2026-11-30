@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/full_house/full_house.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "full_house"
+name = "Full House"
+description = "If you play 3 cards of 3 different kinds this Turn, x1.5 {mult}"
+rarity = 1

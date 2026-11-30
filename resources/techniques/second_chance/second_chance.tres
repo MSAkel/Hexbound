@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/second_chance/second_chance.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "second_chance"
+name = "Second Chance"
+description = "When a Meal fails, it is {garnished}"
+rarity = 1
+price_override = 5

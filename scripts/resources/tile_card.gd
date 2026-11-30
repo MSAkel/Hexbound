@@ -495,8 +495,12 @@ func get_overplay(hex: Hex) -> Overplay:
 
 # Empty spot: place. Same card: merge up a star. Different card (only with REPLACE_ENABLED): destroy the
 # occupant with no refund.
+## Every play is logged (RunLedger.turn_plays) and goes to the Techniques' on_card_played, with the
+## Meals on that Station whose recipe this play completed.
 func play_on(hex: Hex, animate: bool = true) -> void:
-	match get_overplay(hex):
+	var overplay := get_overplay(hex)
+	var waiting := _meals_waiting_on_station(hex)
+	match overplay:
 		Overplay.PLACE:
 			hex.place_tile_card(self, animate)
 		Overplay.MERGE:
@@ -504,6 +508,26 @@ func play_on(hex: Hex, animate: bool = true) -> void:
 		Overplay.REPLACE:
 			CondimentBoardEffects.destroy_placed_at(hex, hex.active_tile_card)
 			hex.place_tile_card(self, animate)
+	var completed: Array[Hex] = []
+	for meal_hex: Hex in waiting:
+		var meal := meal_hex.active_tile_card as MealCard
+		if meal != null and meal.is_recipe_ready(meal_hex):
+			completed.append(meal_hex)
+	var merged := overplay == Overplay.MERGE
+	RunLedger.record_card_played(self, hex, merged)
+	StaffManager.after_card_played(hex, merged, completed)
+
+
+## Meal spots on hex's Station whose Meal still misses part of its recipe.
+func _meals_waiting_on_station(hex: Hex) -> Array[Hex]:
+	var waiting: Array[Hex] = []
+	if hex == null or hex.map == null:
+		return waiting
+	for other: Hex in hex.map.get_hexes_in_segment(hex.map.get_segment_index(hex.coordinates)):
+		var meal := other.active_tile_card as MealCard
+		if meal != null and not meal.is_recipe_ready(other):
+			waiting.append(other)
+	return waiting
 
 
 func star_output_scale() -> float:

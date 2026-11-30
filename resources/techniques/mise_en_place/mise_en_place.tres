@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/techniques/mise_en_place.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/techniques/mise_en_place/mise_en_place.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "mise_en_place"
+name = "Mise en Place"
+icon = ExtResource("1_icon")
+description = "+20 {flavour} for each card played this Turn"
+price_override = 3

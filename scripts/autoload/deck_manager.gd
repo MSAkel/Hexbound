@@ -326,12 +326,14 @@ func buy_removal(card: TileCard) -> bool:
 
 
 ## Destroys a deck card (takes it out of the run). Board copies are not touched.
+## Destroys a deck card (the removal service). Techniques that react to destroyed cards hear it.
 func remove_card(card: TileCard) -> bool:
 	for pile: Array[TileCard] in [_top_queue, draw_pile, hand, discard_pile, played_pile]:
 		var index := pile.find(card)
 		if index >= 0:
 			pile.remove_at(index)
 			piles_changed.emit()
+			StaffManager.after_deck_card_destroyed(card)
 			return true
 	return false
 

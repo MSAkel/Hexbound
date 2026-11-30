@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/star_chef/star_chef.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "star_chef"
+name = "Star Chef"
+description = "Merging a card for a star this Turn gives +3 {mult} this Turn"
+rarity = 1

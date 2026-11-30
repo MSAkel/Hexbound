@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/pantry_count/pantry_count.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "pantry_count"
+name = "Pantry Count"
+description = "+2 {flavour} for each card in your draw pile"

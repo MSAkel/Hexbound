@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/tasting_menu/tasting_menu.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "tasting_menu"
+name = "Tasting Menu"
+description = "x0.1 {mult} for each different card type played per Turn (resets each Day)"
+rarity = 2

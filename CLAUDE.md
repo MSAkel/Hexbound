@@ -48,6 +48,8 @@ godot --headless --path . res://scenes/debug/playtest_runner.tscn -- [flags]
 - `--events=<name,name,name>` replaces the Day 3, 6 and 9 events, by `EventManager.Type` name
   (`--events=reverse_service,shift_swap,full_service`). A test hook: legality per Day isn't checked.
   Each Day records `event` and `event_text` (the event's text with today's picks).
+- `--staff=<id,id,...>` seats those Techniques (ids in `resources/techniques/`) from the left at the
+  start of every run, up to 4. A test hook: the bot may still sell or replace them.
 - `--no-condiments`, `--no-overplay`, `--check-sim`, `--verbose`
 - `--out=<path>` report path (default `user://playtest_report.json`)
 

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/clean_station/clean_station.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "clean_station"
+name = "Clean Station"
+description = "+2 {mult} for each Discard button use left today"

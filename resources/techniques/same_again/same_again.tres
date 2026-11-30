@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/same_again/same_again.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "same_again"
+name = "Same Again"
+description = "+2 {mult} for each card played this Turn that shares a kind with the one before it"
+rarity = 1
+price_override = 5

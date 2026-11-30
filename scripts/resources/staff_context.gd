@@ -37,6 +37,53 @@ func station_cards(filter_type: Variant = null) -> Array[TileCard]:
 	)
 
 
+#region Hand, plays and piles (PR 2 hooks). Plays are this Turn's, read after End Turn too.
+
+## This Turn's plays, in order (RunLedger.turn_plays entries).
+func plays_this_turn() -> Array:
+	return RunLedger.turn_plays
+
+
+## Plays not used this Turn.
+func plays_left() -> int:
+	return maxi(0, DeckManager.PLAYS_PER_HOUR - RunLedger.turn_plays.size())
+
+
+## Hand discards (the Discard button) left today, and used today.
+func discards_left() -> int:
+	return DeckManager.discards_left
+
+
+func discards_used_today() -> int:
+	return maxi(0, DeckManager.discards_per_day() - DeckManager.discards_left)
+
+
+func draw_pile_size() -> int:
+	return DeckManager.draw_pile.size()
+
+
+func deck_size() -> int:
+	return DeckManager.deck_size()
+
+
+## Retriggers so far this Turn, on every card.
+func retriggers_this_turn() -> int:
+	return RunLedger.retriggers_this_hour
+
+
+## The spot a play landed on, or null when it holds nothing now.
+func hex_of_play(play: Dictionary) -> Hex:
+	if map == null:
+		return null
+	var at: Array = play.get("coords", [])
+	if at.size() < 2:
+		return null
+	var hex: Hex = map.map_data.get(Vector2i(int(at[0]), int(at[1])))
+	return hex
+
+#endregion
+
+
 ## True while the firing card was triggered by a staff member. Reaction staff skip these to avoid loops.
 func is_staff_caused_activation() -> bool:
 	return map != null and map.turn_resolver != null and map.turn_resolver.is_resolving_staff_trigger()

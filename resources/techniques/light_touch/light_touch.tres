@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/light_touch/light_touch.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "light_touch"
+name = "Light Touch"
+description = "+3 {mult} for each play left unused when the Turn ends"
