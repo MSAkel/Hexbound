@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "sourdough_starter"
 name = "Sourdough Starter"
 icon = ExtResource("1_f37e1")
-description = "Gains +1 {mult} the first time each different Meal is served on the cooking Station"
+description = "Gains +1 {mult} the first time each different Meal is served this run"

@@ -1188,7 +1188,7 @@ func _condiment_value(condiment: Condiment) -> float:
 			return condiment.effect_value * MINT_SIP_TRIGGERS * 2.0 * _gold_value()
 		Condiment.EffectType.STAR_UP, Condiment.EffectType.DUPLICATE_ORDER:
 			return _market * 0.5
-		Condiment.EffectType.SWAP_SPOTS, Condiment.EffectType.THROW_OUT, Condiment.EffectType.SEND_BACK:
+		Condiment.EffectType.SWAP_SPOTS, Condiment.EffectType.THROW_OUT:
 			return _market * 0.15
 	return 0.0
 
@@ -1254,7 +1254,7 @@ func _try_drink(slot: int, condiment: Condiment) -> bool:
 			if starred.is_empty():
 				return false
 			return runner.drink_condiment(slot, starred[0])
-		Condiment.EffectType.THROW_OUT, Condiment.EffectType.SEND_BACK:
+		Condiment.EffectType.THROW_OUT:
 			if CondimentManager.empty_slot_count() > 0 and runner.board_has_room():
 				return false
 			var weakest := _weakest_card(false)

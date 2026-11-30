@@ -11,11 +11,11 @@ const DEEP_FRYER_ID := "deep_fryer"
 ## Menu category, named after the Meal's main ingredient or course. Separate from ingredient_tags
 ## on purpose. Kind queries such as "per Meat on the station" read those tags and count Meals too,
 ## so tagging a Meal as Meat would change balance. Values are saved in .tres files as ints, so
-## append new categories at the end and never reorder.
+## append new categories at the end and never reorder. 2 was Poultry (retired Nov 2026, the chicken
+## Meals are Meat now): leave it unused.
 enum MealCategory {
 	NONE = 0,
 	MEAT = 1,
-	POULTRY = 2,
 	SEAFOOD = 3,
 	SALAD = 4,
 	DESSERT = 5,
@@ -490,9 +490,9 @@ func _deep_fryer_triggers(tile: Hex, preview: bool) -> int:
 	return total
 
 
-## Protein is Meat, Poultry and Seafood. Used by broad effects such as French Fries. Wine stays Meat only.
-func is_protein() -> bool:
-	return meal_category in [MealCategory.MEAT, MealCategory.POULTRY, MealCategory.SEAFOOD]
+## Meat or Seafood. Used by broad effects such as French Fries. Player text names both, never "Protein".
+func is_meat_or_seafood() -> bool:
+	return meal_category in [MealCategory.MEAT, MealCategory.SEAFOOD]
 
 
 ## Meals seated on the stations either side of this one. serving_only skips Failed Meals and Meals

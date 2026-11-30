@@ -1,7 +1,7 @@
 extends MealCard
 
-## Needs Grape on its station. +3 Mult, +1 Mult for each station serving a Meat dish. A Meat dish
-## is a Meal in the Meat category. Poultry does not count. No xMult (Meals no longer give it). Untuned.
+## Needs Grape on its station. +1 Mult, +1 Mult for each station serving a Meat dish. A Meat dish
+## is a Meal in the Meat category (the chicken Meals included). Untuned.
 
 const MULT_PER_MEAT_STATION := 1.0
 

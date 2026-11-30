@@ -95,6 +95,12 @@ func on_card_activated(_ctx: StaffContext, _tile: Hex, _card: TileCard) -> void:
 	pass
 
 
+## The cooking Station is done and the Turn is about to close, before Garnish is spent or cleared
+## (Glazing).
+func on_turn_ended(_ctx: StaffContext) -> void:
+	pass
+
+
 ## After a seated card gains a Garnish stack.
 func on_card_garnished(_ctx: StaffContext, _tile: Hex, _card: TileCard) -> void:
 	pass

@@ -93,6 +93,7 @@ func _resolve_cooking_station() -> void:
 	if not GameManager.skip_presentation:
 		await _present_hour_score()
 	map._apply_segment_turn_totals_to_game_manager()
+	StaffManager.turn_ended(map)
 	_clear_hour_garnish()
 	StaffManager.end_hour()
 	await GameManager.finish_turn_processing()
@@ -112,12 +113,14 @@ func _start_station_staff(segment_index: int) -> void:
 	await _wait_between_tile_activations()
 
 
-## Techniques act on the cooking Station once its last spot and retriggers are done.
+## Techniques act on the cooking Station once its last spot and retriggers are done, one seat at a
+## time from the left, so each +Mult and xMult lands in seat order.
 func _finish_station_staff(segment_index: int) -> void:
-	if not StaffManager.station_finished(map, segment_index):
-		return
-	await _wait_for_activation_animation()
-	await _wait_between_tile_activations()
+	for slot in StaffManager.SLOT_COUNT:
+		if not StaffManager.station_finished_at(map, segment_index, slot):
+			continue
+		await _wait_for_activation_animation()
+		await _wait_between_tile_activations()
 
 
 # Resolve one tile: primary activation, then any queued secondary triggers.
@@ -132,7 +135,7 @@ func _resolve_rune_activation(tile: Hex) -> void:
 		if target_hex == null or target_hex.active_tile_card == null:
 			_resolve_trigger_link_entry(entry)
 			continue
-		if not _would_activate_tile_card_on_tile(target_hex, true):
+		if not _would_activate_tile_card_on_tile(target_hex):
 			_resolve_trigger_link_entry(entry)
 			continue
 		await _wait_between_tile_activations()
@@ -254,7 +257,7 @@ func _activate_tile_card_on_tile(
 	trigger_source_hex: Hex = null,
 	staff_slot: int = -1,
 ) -> void:
-	if not _would_activate_tile_card_on_tile(tile, from_trigger):
+	if not _would_activate_tile_card_on_tile(tile):
 		return
 
 	activation_scale *= EventManager.get_producer_output_multiplier(tile)
@@ -302,16 +305,9 @@ func _mark_segment_resolved_if_natural_pass_done(current: Hex) -> bool:
 	return map.mark_segment_resolved(segment_index)
 
 
-func _would_activate_tile_card_on_tile(tile: Hex, from_trigger: bool) -> bool:
-	if not map.is_tile_card_active(tile):
-		return false
-	var card := tile.active_tile_card
-	if card.can_be_triggered_by_other_card(tile):
-		return true
-	# Locked cards (Overdrive, or Mirror Copy copying it) only fire from trigger order once.
-	if from_trigger:
-		return false
-	return not GameManager.has_tile_card_activated_this_turn(card)
+## Every active card can fire, from fire order or from a trigger: a retrigger is a trigger.
+func _would_activate_tile_card_on_tile(tile: Hex) -> bool:
+	return map.is_tile_card_active(tile)
 
 
 func _wait_for_activation_animation() -> void:

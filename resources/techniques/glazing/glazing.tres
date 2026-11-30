@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "glazing"
 name = "Glazing"
 icon = ExtResource("1_ohj7j")
-description = "Gains +1 {mult} whenever a Sweet on the cooking Station is {garnished}"
+description = "Unconsumed {garnish} stacks gain an additional stack on the next Turn"
 rarity = 1

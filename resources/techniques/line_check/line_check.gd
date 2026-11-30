@@ -5,7 +5,7 @@ extends StaffCard
 const MULT_PER_PICK := 2.0
 
 
-func on_station_started(ctx: StaffContext) -> void:
+func on_station_finished(ctx: StaffContext) -> void:
 	var picks := 0
 	var segments := ctx.map.get_segment_count() if ctx.map != null else 0
 	for segment in segments:

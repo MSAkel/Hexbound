@@ -1,13 +1,13 @@
 extends MealCard
 
-## Needs a Vegetable. +40 Flavour, plus +10 Flavour for each different kind of Ingredient on its
+## Needs a Vegetable. No base Mult, +10 Flavour for each different kind of Ingredient on its
 ## station.
 
 const FLAVOUR_PER_KIND := 10.0
 
 
 func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
-	return {"flavour": int(round(_get_production_amount() + FLAVOUR_PER_KIND * float(_station_kinds(tile).size())))}
+	return {"flavour": int(round(FLAVOUR_PER_KIND * float(_station_kinds(tile).size())))}
 
 
 func _station_kinds(tile: Hex) -> Dictionary:

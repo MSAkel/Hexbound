@@ -1,16 +1,14 @@
 extends MealCard
 
-## Needs Chocolate and another Sweet. +40 Flavour and +2 Mult, +2 Mult for each different Sweet on
+## Needs Chocolate and another Sweet. +1 Mult, plus +2 Mult for each different Sweet on
 ## its station. No xMult (Meals no longer give it). Untuned.
 
-const BASE_FLAVOUR := 40
 const MULT_PER_SWEET := 2.0
 
 
 func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
 	var sweet_count := 1 if tile == null else _different_sweet_count(tile)
 	return {
-		"flavour": BASE_FLAVOUR,
 		"additive_mult": _get_production_amount() + MULT_PER_SWEET * float(sweet_count),
 	}
 

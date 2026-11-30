@@ -91,9 +91,10 @@ func add_gold(amount: int) -> void:
 	pulse()
 
 
-## Adds to a run-long counter on the effect. A copy pays the counter out but never grows it.
+## Adds to a run-long counter on the effect. A Copycat Recipe runs its own shadow copy, so it grows
+## its own counter.
 func grow(key: String, amount: float, target: Hex = null) -> void:
-	if effect == null or owner != effect:
+	if effect == null:
 		return
 	effect.run_state[key] = float(effect.run_state.get(key, 0.0)) + amount
 	pulse(target)

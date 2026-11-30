@@ -5,7 +5,7 @@ const MULT_PER_DAY := 0.1
 const HOURS_LEFT := 2
 
 
-func on_station_started(ctx: StaffContext) -> void:
+func on_station_finished(ctx: StaffContext) -> void:
 	ctx.multiply_mult(1.0 + run_total("mult_x"))
 
 

@@ -487,8 +487,6 @@ func _apply_board_effect(condiment: Condiment, hex: Hex, hex_b: Hex = null) -> v
 			CondimentBoardEffects.throw_out(hex, _board_effect_rng(condiment, hex))
 		Condiment.EffectType.STAR_UP:
 			CondimentBoardEffects.star_up_placed_at(hex, maxi(1, int(condiment.effect_value)))
-		Condiment.EffectType.SEND_BACK:
-			CondimentBoardEffects.send_back(hex)
 		Condiment.EffectType.DUPLICATE_ORDER:
 			CondimentBoardEffects.duplicate_order(hex)
 		Condiment.EffectType.SWAP_SPOTS:

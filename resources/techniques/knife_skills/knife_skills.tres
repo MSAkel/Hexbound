@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "knife_skills"
 name = "Knife Skills"
 icon = ExtResource("1_gkl6m")
-description = "+1 {mult} each time a Kitchenware on the cooking Station {triggers}"
+description = "+2 {mult} each time a Kitchenware {triggers}"

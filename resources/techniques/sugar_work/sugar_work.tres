@@ -6,4 +6,4 @@
 script = ExtResource("1_script")
 id = "sugar_work"
 name = "Sugar Work"
-description = "+1 {mult} for each Sweet on the cooking Station. +3 if a Dessert was served there"
+description = "+1 {mult} for each Sweet on the cooking Station; +3 each if a Dessert was served there"

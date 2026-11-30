@@ -6,5 +6,4 @@
 script = ExtResource("1_script")
 id = "plating"
 name = "Plating"
-description = "+1 {mult} for each Meal served on the cooking Station this Turn, doubled when two or more are served"
-rarity = 0
+description = "+1 {mult} for each Meal served this Turn, doubled when two or more are served"

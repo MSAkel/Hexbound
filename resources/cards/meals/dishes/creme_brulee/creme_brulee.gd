@@ -1,6 +1,6 @@
 extends MealCard
 
-## Needs Cream and Vanilla. +15 Mult.
+## Needs Cream and Vanilla. +12 Mult (an exception to the Meal base rule).
 
 
 func _meal_outputs(_tile: Hex, _preview: bool) -> Dictionary:

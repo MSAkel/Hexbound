@@ -256,6 +256,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.04, 1)
 theme_override_constants/outline_size = 3
+pivot_offset = Vector2(12, 7)
 theme_override_font_sizes/font_size = 11
 text = "★2"
 
@@ -378,6 +379,23 @@ randomness = 0.45
 visibility_rect = Rect2(-158, -140, 316, 280)
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_placement_slash")
+
+[node name="StarBurst" type="GPUParticles2D" parent="." unique_id=1583920467]
+visible = false
+self_modulate = Color(1, 0.85, 0.2, 1)
+z_index = 5
+material = SubResource("CanvasItemMaterial_placement_smoke")
+position = Vector2(56, 56)
+emitting = false
+amount = 12
+texture = ExtResource("3_14ju0")
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.95
+randomness = 0.35
+visibility_rect = Rect2(-112, -112, 224, 224)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_placement_smoke")
 
 [node name="GarnishBadge" type="Control" parent="." unique_id=730214695]
 visible = false

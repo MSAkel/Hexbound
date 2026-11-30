@@ -80,7 +80,7 @@ func place_tile_card(rune: TileCard, animate: bool = true) -> void:
 	
 	# Each tile needs its own rune instance. hand/pool cards often share one .tres reference.
 	active_tile_card = rune.duplicate(true)
-	# Stars are not a stored property, so duplicate() drops them. A sent-back deck card keeps its stars.
+	# Stars are not a stored property, so duplicate() drops them. A deck card with stars keeps them.
 	active_tile_card.star_level = maxi(1, rune.star_level)
 	# Index this occupant before chip refresh walks the board.
 	_notify_occupancy_changed(null, active_tile_card)
@@ -222,6 +222,13 @@ func apply_tile_card_activation(activation_scale: float = 1.0) -> void:
 
 
 ## Shows the garnish badge. With [param animate] it plays the intro and returns its length.
+## Shared star-gain effect on this spot's card (CardIconUI.play_star_gain).
+func play_star_gain() -> void:
+	if card_icon_ui == null or active_tile_card == null:
+		return
+	card_icon_ui.play_star_gain(active_tile_card.star_level)
+
+
 func start_garnish_badge(stacks: int = 1, animate: bool = false) -> float:
 	if card_icon_ui == null:
 		return 0.0

@@ -6,5 +6,5 @@
 script = ExtResource("1_script")
 id = "family_meal"
 name = "Family Meal"
-description = "Days 1 to 3: +3 {mult} whenever a Meal is served on the cooking Station"
-rarity = 0
+description = "+2 {mult} when a Meal is served"
+price_override = 3

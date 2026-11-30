@@ -195,7 +195,7 @@ function sorted(items, getters) {
 const uniq = (arr) => [...new Set(arr)].filter(Boolean).sort();
 const TYPE_ORDER = { Ingredient: 0, Kitchenware: 1, Meal: 2 };
 // Same order as MealCard.MealCategory, so the chips read like a menu.
-const MEAL_CATEGORY_ORDER = ["Meat", "Poultry", "Seafood", "Salad", "Dessert", "Side", "Sauce & Dip", "Beverage"];
+const MEAL_CATEGORY_ORDER = ["Meat", "Seafood", "Salad", "Dessert", "Side", "Sauce & Dip", "Beverage"];
 // Kind counts and named cards. Meals that only name cards, like Wine, still get a line.
 function recipeLine(c) {
   const kinds = Object.entries(c.recipe || {}).map(([k, n]) => `${n} ${esc(k)}`);
@@ -229,7 +229,6 @@ function viewCards() {
       <div>${statNum(c.price, "gold")}</div></div>
       <div class="desc">${rich(c.description.raw)}
         ${recipeLine(c)}
-        ${c.once_per_hour ? `<div class="recipe">Once per Hour</div>` : ""}
         <div class="file">${esc(c.file.replace("res://", ""))}${c.script ? ` · ${esc(c.script)}` : ""}</div></div></div>`).join("") || `<div class="empty">No cards match. Clear a filter or the search.</div>`}</div>`;
 }
 

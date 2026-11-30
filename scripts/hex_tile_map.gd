@@ -697,10 +697,7 @@ func _is_bypassed_in_trigger_order(hex: Hex) -> bool:
 
 ## True when another card may queue or target this rune this turn.
 func is_tile_card_triggerable(hex: Hex) -> bool:
-	if not is_tile_card_active(hex):
-		return false
-	# Overdrive and a Mirror Copy facing it only fire from trigger order.
-	return hex.active_tile_card.can_be_triggered_by_other_card(hex)
+	return is_tile_card_active(hex)
 
 
 ## Hex tiles that currently hold a card.

@@ -8,13 +8,13 @@ const PENDING_KEY := "ramekins_pending"
 func on_meal_served(ctx: StaffContext, tile: Hex, meal: TileCard) -> void:
 	if ctx.map == null:
 		return
-	if int(ctx.owner.run_state.get(PENDING_KEY, 0)) > 0:
-		ctx.owner.run_state[PENDING_KEY] = 0
+	if int(run_state.get(PENDING_KEY, 0)) > 0:
+		run_state[PENDING_KEY] = 0
 		_pay(ctx, tile)
 	if not ctx.is_on_station(tile) or not (meal is MealCard):
 		return
 	if StationManager.meal_counts_as(meal as MealCard, tile, MealCard.MealCategory.SAUCE):
-		ctx.owner.run_state[PENDING_KEY] = 1
+		run_state[PENDING_KEY] = 1
 
 
 func _pay(ctx: StaffContext, tile: Hex) -> void:

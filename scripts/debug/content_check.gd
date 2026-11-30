@@ -15,6 +15,7 @@ func _ready() -> void:
 	_check_techniques()
 	_check_condiments()
 	_check_tile_pool()
+	_check_meal_base_rule()
 	_check_merchant_shelf()
 	_check_chef_rewards()
 	_check_unlock_all()
@@ -64,6 +65,26 @@ func _check_tile_pool() -> void:
 	for type_count: int in counts.values():
 		all_present = all_present and type_count > 0
 	_check("Tile card pool", all_present, detail)
+
+
+## Meal base rule (Nov 2026): no base Flavour, base Mult = +1 per named Ingredient in the recipe.
+## Crème Brûlée (+12 Mult) and Grilled Steak (+60 Flavour) are the authored exceptions.
+const MEAL_BASE_EXCEPTIONS := {"creme_brulee": 12, "grilled_steak": 60}
+
+
+func _check_meal_base_rule() -> void:
+	var wrong: PackedStringArray = []
+	var meals := 0
+	for tile_card in GameManager.tile_cards_pool:
+		var meal := tile_card as MealCard
+		if meal == null:
+			continue
+		meals += 1
+		var expected: int = MEAL_BASE_EXCEPTIONS.get(meal.id, meal.recipe_required_card_ids.size())
+		if meal.base_production_amount != expected:
+			wrong.append("%s %d (want %d)" % [meal.id, meal.base_production_amount, expected])
+	var detail := "%d Meals follow it" % meals if wrong.is_empty() else ", ".join(wrong)
+	_check("Meal base Mult rule", wrong.is_empty(), detail)
 
 
 ## The exact symptom: the merchant fills its shelf, has a Technique to offer, and a Chef's Notebook can open.

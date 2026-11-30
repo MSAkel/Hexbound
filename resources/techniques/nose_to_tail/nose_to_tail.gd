@@ -4,13 +4,13 @@ extends StaffCard
 const MULT_PER_DESTROY := 2.0
 
 
-func on_station_started(ctx: StaffContext) -> void:
+func on_station_finished(ctx: StaffContext) -> void:
 	ctx.add_mult(run_total("mult"))
 
 
 func on_day_ended(ctx: StaffContext) -> void:
 	# A copy pays the total out but destroys nothing.
-	if ctx.owner != ctx.effect or ctx.map == null:
+	if ctx.map == null:
 		return
 	var target := _target(ctx)
 	if target == null:

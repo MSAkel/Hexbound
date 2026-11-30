@@ -4,13 +4,13 @@ extends StaffCard
 const MULT_PER_NEW_MEAL := 1.0
 
 
-func on_station_started(ctx: StaffContext) -> void:
+func on_station_finished(ctx: StaffContext) -> void:
 	ctx.add_mult(run_total("mult"))
 
 
 func on_meal_served(ctx: StaffContext, tile: Hex, meal: TileCard) -> void:
 	# A copy pays the total out but keeps no list of its own.
-	if ctx.owner != ctx.effect or not ctx.is_on_station(tile):
+	if not ctx.is_on_station(tile):
 		return
 	var seen: Array = run_state.get("seen", [])
 	if meal.id in seen:

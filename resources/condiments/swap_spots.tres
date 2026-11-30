@@ -11,5 +11,5 @@ display_name = "Swap Spots"
 description = "Swap two seated cards"
 icon = ExtResource("2_icon")
 liquid_color = Color(0.62, 0.72, 0.95, 1)
-effect_type = 12
+effect_type = 11
 target_kind = 2
