@@ -237,7 +237,7 @@ STATIONS.forEach((s) => s.setup.forEach((sl) => {
 // effect text mentions
 const CAT_WORDS = [["Vegetables?", "Vegetable"], ["Fruits?", "Fruit"], ["Meats?", "Meat"], ["Seasonings?", "Seasoning"], ["Seafood", "Seafood"],
   ["Sweets?", "Sweet"], ["Dairy", "Dairy"], ["Kitchenware", "Kitchenware"], ["Beverages?", "Beverage"],
-  ["Desserts?", "meal:Dessert"], ["Sides?", "meal:Side"], ["Salads?", "meal:Salad"], ["Poultry", "meal:Poultry"], ["Sauce & Dip", "meal:Sauce & Dip"]];
+  ["Desserts?", "meal:Dessert"], ["Sides?", "meal:Side"], ["Salads?", "meal:Salad"], ["Sauce & Dip", "meal:Sauce & Dip"]];
 const NAMED = Object.values(N).filter((n) => (n.kind === "card" || n.kind === "meal") && n.name !== "Meat").sort((a, b) => b.name.length - a.name.length);
 function mentionsIn(text, selfId) {
   let t = " " + text + " "; const out = new Set();

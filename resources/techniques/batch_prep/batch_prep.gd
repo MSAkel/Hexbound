@@ -4,7 +4,7 @@ extends StaffCard
 const MULT_PER_INGREDIENT := 2.0
 
 
-func on_station_started(ctx: StaffContext) -> void:
+func on_station_finished(ctx: StaffContext) -> void:
 	var ingredients := ctx.station_cards(TileCard.TileCardType.INGREDIENT)
 	var counts: Dictionary = {}
 	for card: TileCard in ingredients:

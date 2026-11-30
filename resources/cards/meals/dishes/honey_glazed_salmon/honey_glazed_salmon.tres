@@ -7,13 +7,13 @@
 script = ExtResource("2_script")
 meal_category = 3
 recipe_required_card_ids = Array[String](["salmon", "honey"])
-base_production_amount = 60
+base_production_amount = 2
 type = 2
 product = 1
 ingredient_tags = Array[StringName]([&"dish"])
 id = "honey_glazed_salmon"
 name = "Honey-Glazed Salmon"
 icon = ExtResource("1_cs1ks")
-description = "+60 {flavour}.
+description = "+2 {mult}.
 +2 {mult} each time a Honey on its Station {triggered} this Turn."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

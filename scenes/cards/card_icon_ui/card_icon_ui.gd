@@ -24,6 +24,7 @@ extends Control
 @onready var placement_smoke: GPUParticles2D = $PlacementSmoke
 @onready var placement_dust: GPUParticles2D = $PlacementDust
 @onready var placement_slash: GPUParticles2D = $PlacementSlash
+@onready var star_burst: GPUParticles2D = $StarBurst
 @onready var garnish_badge: Control = $GarnishBadge
 @onready var _garnish_stack_label: Label = $GarnishStackLabel
 @onready var _star_label: Label = $Container/StarLabel
@@ -85,6 +86,11 @@ const PLACEMENT_SLAM_DURATION := 0.11
 const PLACEMENT_RECOVER_DURATION := 0.13
 const PLACEMENT_SHAKE_STRENGTH := 8.0
 const PLACEMENT_SHAKE_DURATION := 0.18
+## Star gain: the star label pops and flashes while the new number lands, plus a small gold burst.
+const STAR_GAIN_POP_SCALE := Vector2(1.8, 1.8)
+const STAR_GAIN_FLASH := Color(2.2, 2.0, 1.2, 1.0)
+const STAR_GAIN_POP_DURATION := 0.12
+const STAR_GAIN_SETTLE_DURATION := 0.22
 # Drag-drop lands from the hover pose. Softer than the click-to-place slam.
 const DRAG_SEAT_SQUASH_SCALE := Vector2(1.03, 0.96)
 const DRAG_SEAT_SQUASH_DURATION := 0.08
@@ -850,6 +856,23 @@ func _refresh_garnish_stack_label(stacks: int) -> void:
 		return
 	_garnish_stack_label.text = "x%s" % String.num(TileCard.garnish_scale_for(stacks), 2)
 	_garnish_stack_label.show()
+
+
+## The one star-gain effect, used for every star a placed card gains (merge, Star Anise, Haute
+## Cuisine, Flambé): the star label flashes and pops to the new number, and a small burst plays.
+func play_star_gain(star_level: int) -> void:
+	_refresh_star_label(star_level)
+	_burst_emitter(star_burst)
+	if not _star_label.visible:
+		return
+	var tween := _star_label.create_tween()
+	_star_label.scale = Vector2.ONE
+	_star_label.modulate = Color.WHITE
+	tween.set_parallel(true)
+	tween.tween_property(_star_label, "scale", STAR_GAIN_POP_SCALE, STAR_GAIN_POP_DURATION).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_star_label, "modulate", STAR_GAIN_FLASH, STAR_GAIN_POP_DURATION)
+	tween.chain().tween_property(_star_label, "scale", Vector2.ONE, STAR_GAIN_SETTLE_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(_star_label, "modulate", Color.WHITE, STAR_GAIN_SETTLE_DURATION)
 
 
 # Merged cards show their star level in the card box's top-left corner, opposite the Garnish label.

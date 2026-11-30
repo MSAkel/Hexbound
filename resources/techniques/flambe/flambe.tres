@@ -8,5 +8,6 @@ script = ExtResource("1_script")
 id = "flambe"
 name = "Flambé"
 icon = ExtResource("1_vtloh")
-description = "After a Kitchenware {triggers} on the cooking Station, {trigger} a Kitchenware on another Station (Once per Kitchenware)"
+description = "1 in 10 chance for a card to gain a star each time it {triggers}"
 rarity = 1
+price_override = 5

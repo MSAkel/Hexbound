@@ -1,9 +1,8 @@
 extends StaffCard
 
-## Pays gold each time a card on the cooking Station is destroyed.
+## Pays gold each time any card is destroyed.
 const GOLD_PER_DESTROY := 2
 
 
-func on_card_destroyed(ctx: StaffContext, tile: Hex, _card: TileCard) -> void:
-	if ctx.is_on_station(tile):
-		ctx.add_gold(GOLD_PER_DESTROY)
+func on_card_destroyed(ctx: StaffContext, _tile: Hex, _card: TileCard) -> void:
+	ctx.add_gold(GOLD_PER_DESTROY)

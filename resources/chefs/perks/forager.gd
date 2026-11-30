@@ -4,7 +4,7 @@ extends ChefPerk
 ## recipe needs an excluded kind or card. No output bonus: the smaller pool is the upside.
 @export var excluded_tags: Array[StringName] = [TileCard.TAG_MEAT, TileCard.TAG_SEAFOOD]
 @export var excluded_meal_categories: Array[int] = [
-	MealCard.MealCategory.MEAT, MealCard.MealCategory.POULTRY, MealCard.MealCategory.SEAFOOD,
+	MealCard.MealCategory.MEAT, MealCard.MealCategory.SEAFOOD,
 ]
 
 

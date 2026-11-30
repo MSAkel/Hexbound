@@ -1,20 +1,16 @@
 extends MealCard
 
-## Needs Apple and Sugar. +5 Mult. +1 extra Gold when served while a Coffee is placed on any station.
+## Needs Apple and Sugar. +2 Mult, plus +4 Mult while a Coffee is placed on any station.
 
 const COFFEE_ID := "coffee"
-const BONUS_GOLD := 1
+const COFFEE_MULT := 4.0
 
 
-func _on_activate_tile_card(tile: Hex) -> void:
-	var served := is_recipe_ready(tile)
-	super._on_activate_tile_card(tile)
-	if served and _has_coffee(tile):
-		_add_quiet_gold(tile, BONUS_GOLD)
-
-
-func _meal_outputs(_tile: Hex, _preview: bool) -> Dictionary:
-	return {"additive_mult": _get_production_amount()}
+func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
+	var mult := _get_production_amount()
+	if _has_coffee(tile):
+		mult += COFFEE_MULT
+	return {"additive_mult": mult}
 
 
 func get_trigger_preview_coords(hover_tile: Hex) -> Array[Vector2i]:

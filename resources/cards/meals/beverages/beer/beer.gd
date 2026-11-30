@@ -1,6 +1,6 @@
 extends MealCard
 
-## +1 Mult, plus +0.5 Mult for every earlier trigger this Day. Resets each Day. Gives no xMult
+## No base Mult (no named Ingredient), plus +0.5 Mult for every earlier trigger this Day. Resets each Day. Gives no xMult
 ## (Meals no longer do). Untuned.
 
 const MULT_PER_TRIGGER := 0.5

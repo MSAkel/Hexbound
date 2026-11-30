@@ -2,8 +2,8 @@ extends StaffCard
 
 ## Pays after the station is done, so this Hour's Desserts count.
 const MULT_PER_SWEET := 1.0
-## Flat bonus, paid once however many Desserts the station served.
-const DESSERT_MULT := 2.0
+## Each Sweet pays this instead once a Dessert has been served on the station this Turn.
+const MULT_PER_SWEET_WITH_DESSERT := 3.0
 
 
 func on_meal_served(ctx: StaffContext, tile: Hex, meal: TileCard) -> void:
@@ -16,10 +16,8 @@ func on_station_finished(ctx: StaffContext) -> void:
 	for card: TileCard in ctx.station_cards(TileCard.TileCardType.INGREDIENT):
 		if card.has_ingredient_tag(TileCard.TAG_SWEET):
 			sweets += 1
-	var mult: float = MULT_PER_SWEET * sweets
-	if bool(ctx.hour_state.get("dessert", false)):
-		mult += DESSERT_MULT
-	ctx.add_mult(mult)
+	var per_sweet := MULT_PER_SWEET_WITH_DESSERT if bool(ctx.hour_state.get("dessert", false)) else MULT_PER_SWEET
+	ctx.add_mult(per_sweet * sweets)
 
 
 func _counts_as(meal: TileCard, tile: Hex, category: int) -> bool:

@@ -1,6 +1,6 @@
 extends MealCard
 
-## +3 Mult, plus the Flavour of the Vegetables on its station.
+## Needs Lettuce, a Vegetable and a Seasoning. +1 Mult, plus the Flavour of the Vegetables on its station.
 
 
 func _meal_outputs(tile: Hex, preview: bool) -> Dictionary:

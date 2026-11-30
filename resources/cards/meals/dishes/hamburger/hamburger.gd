@@ -1,18 +1,17 @@
 extends MealCard
 
-## Combo meal. +40 Flavour and +4 Mult, +2 Mult if French Fries is served on any station, +25 Flavour
+## Combo meal. No base Mult (no named Ingredient), +2 Mult if French Fries is served on any station, +25 Flavour
 ## if a Beverage is served on any station. A Meal counts when it would be served right now (its
 ## recipe is on its station and it is not idle in a locked Meal slot); it does not need to have
 ## fired yet. No xMult (Meals no longer give it). Untuned.
 
-const BASE_FLAVOUR := 40
 const FRIES_ID := "french_fries"
 const FRIES_MULT := 2.0
 const BEVERAGE_FLAVOUR := 25
 
 
 func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
-	var flavour := BASE_FLAVOUR
+	var flavour := 0
 	var mult := _get_production_amount()
 	if not _serving_fries(tile).is_empty():
 		mult += FRIES_MULT

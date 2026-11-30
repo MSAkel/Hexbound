@@ -1,23 +1,19 @@
 extends MealCard
 
-## Needs Beef. +60 Flavour. On its first trigger each Hour it Garnishes itself once for each of:
-## Salt on its station, Black Pepper on its station, a Wine being served on any station. At most 2
-## of these Garnishes per Hour (the Garnish stack cap still applies). The Garnish lasts the Hour,
-## like any other, so retriggers that Hour are boosted too.
+## Needs Beef. +60 Flavour (an exception to the Meal base rule). On every trigger it Garnishes itself
+## once for each of: Salt on its station, Black Pepper on its station, a Wine being served on any
+## station. A retrigger is a trigger, so it Garnishes again; the Garnish stack cap still applies.
 ## A Wine counts when its Grape is on its station and it is not idle in a locked Meal slot; it does
 ## not need to have fired yet.
 
 const WINE_ID := "wine"
 const SEASONING_IDS: Array[String] = ["salt", "black_pepper"]
-const MAX_SELF_GARNISHES := 2
 
 
 func _before_trigger(tile: Hex) -> void:
-	if GameManager.get_tile_card_activation_count_this_turn(self) != 1:
-		return
 	if not is_recipe_ready(tile):
 		return
-	for _i in mini(_garnish_sources(tile), MAX_SELF_GARNISHES):
+	for _i in _garnish_sources(tile):
 		if not add_garnish():
 			break
 

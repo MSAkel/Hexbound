@@ -9,13 +9,13 @@ meal_category = 4
 recipe_vegetable_count = 1
 recipe_seasoning_count = 1
 recipe_required_card_ids = Array[String](["lettuce"])
-base_production_amount = 3
+base_production_amount = 1
 type = 2
 product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "salad"
 name = "Salad"
 icon = ExtResource("1_icon")
-description = "+3 {mult}.
+description = "+1 {mult}.
 Gains the {flavour} of the Vegetables on its Station."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

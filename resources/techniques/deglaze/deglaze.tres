@@ -8,4 +8,4 @@ script = ExtResource("1_script")
 id = "deglaze"
 name = "Deglaze"
 icon = ExtResource("1_xb04o")
-description = "Gains +1 {mult} whenever a card on the cooking Station is {destroyed}"
+description = "Gains +1 {mult} whenever a card is {destroyed}"

@@ -1,10 +1,9 @@
 extends MealCard
 
-## Needs Scallop, Butter and a Fruit. +60 Flavour and +3 Mult, and +60 Flavour more while a
+## Needs Scallop, Butter and a Fruit. +2 Mult, and +60 Flavour while a
 ## Sauce & Dip Meal is being served on the station above or below its own. No xMult (Meals no
 ## longer give it). Untuned.
 
-const BASE_FLAVOUR := 60
 const SAUCE_FLAVOUR := 60
 
 
@@ -12,7 +11,7 @@ func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
 	var sauce := SAUCE_FLAVOUR if not _serving_neighbour_sauces(tile).is_empty() else 0
 	return {
 		"additive_mult": _get_production_amount(),
-		"flavour": BASE_FLAVOUR + sauce,
+		"flavour": sauce,
 	}
 
 

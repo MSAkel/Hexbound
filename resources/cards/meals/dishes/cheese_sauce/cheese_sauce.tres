@@ -8,13 +8,13 @@ script = ExtResource("2_script")
 meal_category = 7
 recipe_seasoning_count = 1
 recipe_required_card_ids = Array[String](["cheese"])
-base_production_amount = 4
+base_production_amount = 1
 type = 2
 product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "cheese_sauce"
 name = "Cheese Sauce"
 icon = ExtResource("1_ayrpw")
-description = "+4 {mult}.
+description = "+1 {mult}.
 +2 {mult} for each Side served on the Station on either side."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

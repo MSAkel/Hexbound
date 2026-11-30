@@ -7,13 +7,13 @@
 script = ExtResource("2_script")
 meal_category = 6
 recipe_required_card_ids = Array[String](["onion"])
-base_production_amount = 50
+base_production_amount = 1
 type = 2
 product = 1
 ingredient_tags = Array[StringName]([&"dish"])
 id = "onion_rings"
 name = "Onion Rings"
 icon = ExtResource("1_ppusi")
-description = "+50 {flavour}.
+description = "+1 {mult}.
 +15 {flavour} for each extra {trigger} a Deep Fryer on its Station gives. Doubled if another Side is served on its Station."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

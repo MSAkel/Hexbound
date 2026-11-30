@@ -16,18 +16,6 @@ static func throw_out(tile: Hex, _rng: RandomNumberGenerator = null) -> bool:
 	return true
 
 
-## Discards the placed card with its stars: it leaves the board (not a destroy) and goes to the
-## discard pile as a deck card, so the deck gains it on top of the card the Day reshuffle brings back.
-static func send_back(tile: Hex) -> bool:
-	var target := tile.active_tile_card
-	if target == null:
-		return false
-
-	DeckManager.gain_card(target, DeckManager.Source.SEND_BACK)
-	tile.remove_tile_card()
-	_show_text(tile, "Sent back %s" % TileCard.star_text(target.star_level) if target.star_level > 1 else "Sent back")
-	return true
-
 
 ## Copies the placed card (at ★1) into the draw pile, shuffled in.
 static func duplicate_order(tile: Hex) -> bool:
@@ -60,14 +48,17 @@ static func copy_placed_to_deck(source_card: TileCard) -> void:
 	DeckManager.gain_card(deck_copy, DeckManager.Source.COPY)
 
 
-## A duplicate played onto its own card, or Star Up. The seated instance keeps its state and gains a star.
-## Adds stars stars to the seated card (Star Anise: its effect_value, 2).
+## The one way a placed card gains stars: a merge, Star Anise (its effect_value, 2), Haute Cuisine,
+## Flambé. The seated instance keeps its state and gains stars stars, with the shared star-gain effect.
 static func star_up_placed_at(tile: Hex, stars: int = 1) -> void:
 	var target := tile.active_tile_card
 	if target == null:
 		return
 	target.star_level += maxi(stars, 1)
 	tile.refresh_tile_card_visual_state()
+	if GameManager.skip_presentation:
+		return
+	tile.play_star_gain()
 	_show_text(tile, "%s!" % TileCard.star_text(target.star_level), Color(1.0, 0.85, 0.2, 1.0))
 
 

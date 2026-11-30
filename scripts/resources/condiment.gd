@@ -14,7 +14,6 @@ enum EffectType {
 	NEXT_TRIGGER_MULT,
 	THROW_OUT,
 	STAR_UP,
-	SEND_BACK,
 	DUPLICATE_ORDER,
 	SWAP_SPOTS,
 	## Tip: effect_value Gold for each different Meal on the board.
@@ -91,8 +90,6 @@ func _get_fuse_summary_source() -> String:
 			return "{destroy} seated card"
 		EffectType.STAR_UP:
 			return "+%d star on seated card" % maxi(1, int(effect_value))
-		EffectType.SEND_BACK:
-			return "{discard} seated card, stars kept"
 		EffectType.DUPLICATE_ORDER:
 			return "Copy seated card into your deck"
 		EffectType.SWAP_SPOTS:

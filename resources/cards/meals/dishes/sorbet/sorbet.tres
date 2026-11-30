@@ -8,13 +8,12 @@ script = ExtResource("2_script")
 meal_category = 5
 recipe_fruit_count = 1
 recipe_sweet_count = 1
-base_production_amount = 3
+base_production_amount = 0
 type = 2
 product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "sorbet"
 name = "Sorbet"
 icon = ExtResource("1_owtpp")
-description = "+3 {mult}.
-+1 {mult} for each different meal category being served."
+description = "+1 {mult} for each different meal category being served."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

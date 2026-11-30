@@ -14,8 +14,6 @@ const SLOT_COUNT := 4
 var slots: Array[StaffCard] = []
 ## Per-slot scratch space for the current Hour.
 var _hour_state: Array[Dictionary] = []
-## Seasoning fires so far this Hour, across every station.
-var _seasoning_fires_this_hour := 0
 ## Live board. HexTileMap registers itself, so headless boards work without the main scene.
 var _board: HexTileMap = null
 
@@ -189,8 +187,14 @@ func _contexts(map: HexTileMap = null) -> Array[StaffContext]:
 
 #region --- Engine hooks ---
 
-## Fire order reached a new station. Every Technique acts on the cooking Station, seat order.
-## Returns true when one of them did something visible.
+## Turn phases (Global Techniques Rework, Nov 2026):
+## 1. Before the cards (on_station_started): Garnish givers only.
+## 2. During the cards (on_card_activated, on_meal_served, ...): retriggers right after the card they
+##    repeat, per-card payouts and growth ticks. Station perks, chefs and Meals finish here too.
+## 3. After the cards (on_station_finished), strictly left to right: every +Mult and xMult Technique
+##    and every "this Turn" counter. xMult folds into the running Mult at once, so seat order matters.
+
+## Fire order reached a new station. Phase 1, seat order. Returns true when one of them did something visible.
 func station_started(map: HexTileMap, segment_index: int) -> bool:
 	var acted := false
 	for ctx: StaffContext in _contexts(map):
@@ -202,29 +206,22 @@ func station_started(map: HexTileMap, segment_index: int) -> bool:
 	return acted
 
 
-## Fire order left a station, retriggers included. Returns true when a Technique did something visible.
-func station_finished(map: HexTileMap, segment_index: int) -> bool:
-	var acted := false
-	for ctx: StaffContext in _contexts(map):
-		if ctx.station != segment_index:
-			continue
-		ctx.hour_state.erase("_acted")
-		ctx.effect.on_station_finished(ctx)
-		acted = bool(ctx.hour_state.get("_acted", false)) or acted
-	return acted
+## Fire order left a station, retriggers included. Phase 3 for one seat: the resolver calls the
+## seats left to right and paces them one after another. Returns true when it did something visible.
+func station_finished_at(map: HexTileMap, segment_index: int, slot: int) -> bool:
+	var ctx := _context_for(slot, map)
+	if ctx == null or ctx.station != segment_index:
+		return false
+	ctx.hour_state.erase("_acted")
+	ctx.effect.on_station_finished(ctx)
+	return bool(ctx.hour_state.get("_acted", false))
 
 
 func after_card_activated(tile: Hex, card: TileCard) -> void:
 	if tile == null or card == null:
 		return
-	if card.has_ingredient_tag(TileCard.TAG_SEASONING):
-		_seasoning_fires_this_hour += 1
 	for ctx: StaffContext in _contexts(tile.map):
 		ctx.effect.on_card_activated(ctx, tile, card)
-
-
-func get_seasoning_fires_this_hour() -> int:
-	return _seasoning_fires_this_hour
 
 
 ## Garnish stack cap for this seated card, including staff bonuses.
@@ -328,6 +325,12 @@ func on_day_ended() -> void:
 		ctx.effect.on_day_ended(ctx)
 
 
+## The Turn's cards and Techniques are done; Garnish has not been spent yet. Seat order.
+func turn_ended(map: HexTileMap) -> void:
+	for ctx: StaffContext in _contexts(map):
+		ctx.effect.on_turn_ended(ctx)
+
+
 ## Hour finished firing. Drops per-Hour scratch state.
 func end_hour() -> void:
 	_reset_hour_state()
@@ -339,7 +342,6 @@ func _reset_hour_state() -> void:
 	_hour_state.resize(SLOT_COUNT)
 	for i in SLOT_COUNT:
 		_hour_state[i] = {}
-	_seasoning_fires_this_hour = 0
 
 
 func capture_run_state() -> Dictionary:

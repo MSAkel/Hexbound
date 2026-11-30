@@ -120,8 +120,8 @@ const REPLACE_ENABLED := false
 
 var activation_count: int = 0
 var is_active: bool = true
-# Merge level of this placed instance. Scales all output. A deck card keeps the stars it was sent
-# back with (Send Back) and places at that level.
+# Merge level of this placed instance. Scales all output. A deck card placed with stars (a save,
+# a debug card) places at that level.
 var star_level: int = 1
 # Activations of this instance during the current run.
 var run_trigger_count: int = 0
@@ -179,8 +179,6 @@ var hour_additive_mult_produced: float = 0.0
 ## Recipe membership tags. Use catalog constants such as TAG_VEGETABLE in scripts.
 ## Array order is inspect display order. Put the primary tag first when it matters.
 @export var ingredient_tags: Array[StringName] = []
-# only activates once per turn even if retriggered.
-@export var single_activation_per_turn: bool = false
 # Kitchenware ability role shown on the board chip next to its flat Mult.
 @export var support_role: SupportRole = SupportRole.NONE
 ## When true, this card may be dealt in the opening hand.
@@ -728,11 +726,6 @@ func failed_tile_card_text(tile: Hex) -> void:
 	_create_floating_text(tile, "Failed", Color.RED)
 
 
-## False when this card only resolves from its own fire-order slot (single_activation_per_turn).
-func can_be_triggered_by_other_card(_tile: Hex = null) -> bool:
-	return not single_activation_per_turn
-
-
 func _is_triggerable_tile_card(source_tile: Hex, tile_card: TileCard) -> bool:
 	var board := _board(source_tile)
 	if board == null or tile_card == null:
@@ -894,12 +887,6 @@ func clear_hour_scale() -> void:
 ## Scale this seated card lends to another card on its station whenever that card fires.
 ## StationManager multiplies these into the activation scale and the board chip. Grape lifts Beverages.
 func station_output_scale_for(_card: TileCard) -> float:
-	return 1.0
-
-
-## Scale this seated card lends to a card on the station on either side of its own.
-## own_tile is this card's hex. StationManager reads it with station_output_scale_for. Vinaigrette lifts Salads.
-func neighbour_station_output_scale_for(_card: TileCard, _own_tile: Hex) -> float:
 	return 1.0
 
 

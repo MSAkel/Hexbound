@@ -136,7 +136,7 @@ const STATS = {
 };
 const WORDS = { triggers: 'triggers', triggered: 'triggered', trigger: 'trigger' };
 const MEALS = DATA.meals;
-const CATEGORY_ORDER = ['Meat', 'Poultry', 'Seafood', 'Salad', 'Side', 'Sauce & Dip', 'Dessert', 'Beverage'];
+const CATEGORY_ORDER = ['Meat', 'Seafood', 'Salad', 'Side', 'Sauce & Dip', 'Dessert', 'Beverage'];
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

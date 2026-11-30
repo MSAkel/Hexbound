@@ -178,6 +178,22 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   Station-bound Techniques act on the cooking Station: `StaffContext.station` is the Station cooking
   this Hour, and `ctx.slot` is only the seat (credit, rolls, its own pulse). Their payout text floats
   at the cooking Station's badge. Day-start and Day-end hooks see the Station cooking at that moment.
+- Turn phases (`StaffManager`, design: the "Global Techniques Rework" doc): (1) before the cards
+  (`on_station_started`), Garnish givers only; (2) during the cards, retriggers right after the card
+  they repeat, per-card payouts (`on_card_activated`, `on_meal_served`) and growth ticks; (3) after the
+  cards (`on_station_finished`), strictly left to right and one seat at a time, every +Mult and xMult
+  Technique and every "this Turn" counter. xMult folds into the running Mult at once, so seat order
+  matters. Station perks, chefs and Meals finish during the cards. `on_turn_ended` runs after that,
+  before Garnish is spent (Glazing). A retrigger is a trigger in every way, Meals included; first-serve
+  effects (Daily Special, Second Helping, Sourdough Starter) ignore a retriggered serve, plain-serve
+  effects and Station levelling count it. Copycat Recipe runs its own copy of the next seat's
+  Technique (own counters, every hook); in the last seat it copies nothing.
+- Meals have no base Flavour. Base Mult is +1 per named Ingredient in the recipe (`base_production_amount`),
+  "any" slots give nothing; Crème Brûlée (+12 Mult) and Grilled Steak (+60 Flavour) are the exceptions.
+  The content check enforces it. There is no Poultry category (enum value 2 stays unused); the chicken
+  Meals are Meat. Player text never says "Protein": it says "Meat or Seafood".
+- Every star a placed card gains goes through `CondimentBoardEffects.star_up_placed_at`, which plays the
+  shared star-gain effect (`CardIconUI.play_star_gain`: star label flash and pop, `StarBurst` particles).
 - Score HUD (top right): `RatingPanel` shows Flavour x Mult while an Hour resolves, merges it into
   the Hour total, then counts that down while `DayTargetBar` fills. A Turn adding 20%+ of the target
   brightens the star and the bar; 30%+ also throws star particles. Thresholds untuned. The bar's frame
@@ -187,8 +203,7 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   later Day can merge onto its own board copy or go on an empty spot. Playing a different card onto a
   placed one (replacing it) is off (`TileCard.REPLACE_ENABLED` false), so the bots never replace.
 - Every card joining the deck goes through `DeckManager.gain_card(card, source)`, which copies the
-  card and picks the pile: card picks (off for now) go on top of the draw pile, Merchant buys, packs and Duplicate Order are shuffled in, Send Back goes to the discard
-  pile. It then emits `EventBus.tile_card_selected` (save and tutorial listeners).
+  card and picks the pile: card picks (off for now) go on top of the draw pile, Merchant buys, packs and Duplicate Order are shuffled in. It then emits `EventBus.tile_card_selected` (save and tutorial listeners).
 - There is no end-of-Day card pick: the Day summary leads straight to the Merchant
   (`RoundFlow.CARD_PICK_ENABLED` false; the CARD_PICK step and its reroll code are kept, unused). New
   cards come only from the Merchant and packs.
@@ -198,7 +213,7 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
 - Techniques cost 4/6/8 by rarity (`StaffCard.BASE_PRICE_BY_RARITY`); a Technique's `price_override`
   above 0 replaces that (Leftovers, a Common at 2).
 - Discard (move to the discard pile) and destroy (remove completely) are different words: Throw Out
-  destroys the board card only, Send Back discards it with its stars, the Merchant removal service
+  destroys the board card only, the Merchant removal service
   (3 Gold, +1 per use in a visit) destroys a deck card. The service is paid up front
   (`DeckManager.pay_for_removal`); skipping the pick keeps the Gold spent. The deck can't go below
   `MIN_DECK_SIZE` (10).

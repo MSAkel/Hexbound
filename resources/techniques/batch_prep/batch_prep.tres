@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "batch_prep"
 name = "Batch Prep"
 icon = ExtResource("1_ulhmo")
-description = "+2 {mult} for each Ingredient on the cooking Station that shares a kind with another Ingredient there"
+description = "+2 {mult} for each Ingredient on the cooking Station that shares a kind with another there"
 rarity = 1

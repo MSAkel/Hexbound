@@ -5,7 +5,7 @@ const GOLD_STEP := 5
 const MULT_PER_STEP := 0.5
 
 
-func on_station_started(ctx: StaffContext) -> void:
+func on_station_finished(ctx: StaffContext) -> void:
 	ctx.add_mult(_mult())
 
 

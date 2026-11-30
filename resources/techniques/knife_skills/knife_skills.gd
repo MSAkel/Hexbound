@@ -1,7 +1,7 @@
 extends StaffCard
 
 ## Counts every Kitchenware trigger, repeats and retriggers included.
-const MULT_PER_TRIGGER := 1.0
+const MULT_PER_TRIGGER := 2.0
 
 
 func on_card_activated(ctx: StaffContext, tile: Hex, card: TileCard) -> void:

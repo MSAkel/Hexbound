@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 id = "copycat_recipe"
 name = "Copycat Recipe"
 icon = ExtResource("1_m4w0u")
-description = "Copies the effect of the Technique below"
+description = "Copies the effect of the next Technique"
 rarity = 2

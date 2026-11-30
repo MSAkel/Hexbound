@@ -1,6 +1,6 @@
 extends MealCard
 
-## Needs Lobster and Butter. +40 Flavour, plus +25 Flavour for each Garnished Ingredient on its
+## Needs Lobster and Butter. +2 Mult, plus +25 Flavour for each Garnished Ingredient on its
 ## station. A Garnish lasts the rest of the Hour once its card triggers, so an Ingredient that
 ## triggered Garnished this Hour still counts. Stacks don't count twice.
 
@@ -8,7 +8,10 @@ const FLAVOUR_PER_GARNISHED := 25.0
 
 
 func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
-	return {"flavour": int(round(_get_production_amount() + FLAVOUR_PER_GARNISHED * float(_garnished_ingredients(tile).size())))}
+	return {
+		"flavour": int(round(FLAVOUR_PER_GARNISHED * float(_garnished_ingredients(tile).size()))),
+		"additive_mult": _get_production_amount(),
+	}
 
 
 func get_trigger_preview_coords(hover_tile: Hex) -> Array[Vector2i]:

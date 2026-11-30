@@ -49,8 +49,6 @@ enum Source {
 	PACK,
 	## Duplicate Order.
 	COPY,
-	## Send Back.
-	SEND_BACK,
 	DEBUG,
 }
 
@@ -231,8 +229,6 @@ static func destination_for(source: Source) -> Destination:
 	match source:
 		Source.PICK:
 			return Destination.TOP
-		Source.SEND_BACK:
-			return Destination.DISCARD
 		Source.DEBUG:
 			return Destination.HAND
 	return Destination.SHUFFLE
@@ -257,7 +253,7 @@ func gain_card(card: TileCard, source: Source) -> TileCard:
 			cards_drawn.emit(drawn)
 	piles_changed.emit()
 	CollectionStats.record_deck_card(copy)
-	# Picked counts only the player's own choices, not copies, Send Back or debug cards.
+	# Picked counts only the player's own choices, not copies or debug cards.
 	if source == Source.PICK or source == Source.MERCHANT or source == Source.PACK:
 		CollectionStats.record_pick(CollectionStats.GROUP_CARD, copy.id)
 	# Save and tutorial listeners treat this as "a card joined the deck".

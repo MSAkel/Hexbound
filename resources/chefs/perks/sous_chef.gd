@@ -8,8 +8,6 @@ extends ChefPerk
 func after_card_triggered(state: Dictionary, tile: Hex, card: TileCard) -> void:
 	if tile == null or card == null or card.type != TileCard.TileCardType.KITCHENWARE:
 		return
-	if not card.can_be_triggered_by_other_card(tile):
-		return
 	if state.get("hour_repeat_active", false):
 		state["hour_repeat_active"] = false
 		return

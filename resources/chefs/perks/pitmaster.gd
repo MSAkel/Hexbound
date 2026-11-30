@@ -4,7 +4,7 @@ extends ChefPerk
 ## pay +mult_per_level Mult for each level of the station they are served on.
 @export var station_type_id: String = "grilling_station"
 @export var fast_thresholds: Array[int] = [1, 3, 4, 6, 8]
-@export var target_meal_categories: Array[int] = [MealCard.MealCategory.MEAT, MealCard.MealCategory.POULTRY]
+@export var target_meal_categories: Array[int] = [MealCard.MealCategory.MEAT]
 @export var mult_per_level: float = 1.0
 
 

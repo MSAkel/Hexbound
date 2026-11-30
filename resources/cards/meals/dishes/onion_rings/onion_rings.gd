@@ -1,7 +1,7 @@
 extends MealCard
 
-## Needs Onion. +50 Flavour, plus +15 Flavour for each extra trigger a Deep Fryer on its station
-## gives this Hour. Doubled while another Side is being served in the other Meal slot of its own
+## Needs Onion. +1 Mult, plus +15 Flavour for each extra trigger a Deep Fryer on its station
+## gives this Hour. The Deep Fryer Flavour is doubled while another Side is being served in the other Meal slot of its own
 ## station. Failed Meals and Meals idle in a locked slot do not count.
 
 const SIDE_SCALE := 2.0
@@ -9,10 +9,11 @@ const FLAVOUR_PER_FRY := 15.0
 
 
 func _meal_outputs(tile: Hex, preview: bool) -> Dictionary:
-	var flavour := _get_production_amount() + FLAVOUR_PER_FRY * float(_deep_fryer_triggers(tile, preview))
+	# The Side doubles the Deep Fryer Flavour only: Meals have no base Flavour (Nov 2026).
+	var flavour := FLAVOUR_PER_FRY * float(_deep_fryer_triggers(tile, preview))
 	if not _other_serving_sides(tile).is_empty():
 		flavour *= SIDE_SCALE
-	return {"flavour": int(round(flavour))}
+	return {"flavour": int(round(flavour)), "additive_mult": _get_production_amount()}
 
 
 func get_trigger_preview_coords(hover_tile: Hex) -> Array[Vector2i]:

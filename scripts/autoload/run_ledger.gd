@@ -2,7 +2,8 @@ extends Node
 
 ## Queryable tallies for payoff cards and end-of-run displays.
 ## Fires by kind/type, dishes plated, card consumes, and condiment uses are run-scoped.
-## Only retriggers_this_hour resets each Hour. Day-scoped tallies are not stored here.
+## Only retriggers_this_hour resets each Hour. dishes_plated_today is the one Day tally: it follows
+## GameManager.current_round, so it resets itself when the Day changes.
 ## Gold Day spend lives on EconomyManager. Day rating lives on GameManager round score.
 
 ## Total card fires this run. Game-over UI reads this through GameManager.total_rune_activations.
@@ -10,6 +11,9 @@ var total_fires: int = 0
 var fires_by_kind: Dictionary = {}
 var fires_by_type: Dictionary = {}
 var dishes_plated: int = 0
+## Meals served this Day (retriggered serves count). dishes_plated_day is the Day they belong to.
+var dishes_plated_today: int = 0
+var dishes_plated_day: int = -1
 var cards_destroyed: int = 0
 var condiments_used: int = 0
 var retriggers_this_hour: int = 0
@@ -25,6 +29,8 @@ func reset_for_new_run() -> void:
 	fires_by_kind.clear()
 	fires_by_type.clear()
 	dishes_plated = 0
+	dishes_plated_today = 0
+	dishes_plated_day = -1
 	cards_destroyed = 0
 	condiments_used = 0
 	retriggers_this_run = 0
@@ -37,6 +43,8 @@ func capture_run_state() -> Dictionary:
 		"fires_by_kind": fires_by_kind.duplicate(),
 		"fires_by_type": fires_by_type.duplicate(),
 		"dishes_plated": dishes_plated,
+		"dishes_plated_today": dishes_plated_today,
+		"dishes_plated_day": dishes_plated_day,
 		"cards_destroyed": cards_destroyed,
 		"condiments_used": condiments_used,
 		"retriggers_this_hour": retriggers_this_hour,
@@ -49,6 +57,8 @@ func apply_run_state(state: Dictionary) -> void:
 	fires_by_kind = _string_int_dict(state.get("fires_by_kind", {}))
 	fires_by_type = _string_int_dict(state.get("fires_by_type", {}))
 	dishes_plated = int(state.get("dishes_plated", 0))
+	dishes_plated_today = int(state.get("dishes_plated_today", 0))
+	dishes_plated_day = int(state.get("dishes_plated_day", -1))
 	cards_destroyed = int(state.get("cards_destroyed", 0))
 	condiments_used = int(state.get("condiments_used", 0))
 	retriggers_this_hour = int(state.get("retriggers_this_hour", 0))
@@ -71,6 +81,21 @@ func record_card_fired(card: TileCard, is_retrigger: bool = false) -> void:
 
 func record_dish_plated() -> void:
 	dishes_plated += 1
+	_sync_plated_day()
+	dishes_plated_today += 1
+
+
+## Meals served so far this Day.
+func get_dishes_plated_today() -> int:
+	_sync_plated_day()
+	return dishes_plated_today
+
+
+func _sync_plated_day() -> void:
+	if dishes_plated_day == GameManager.current_round:
+		return
+	dishes_plated_day = GameManager.current_round
+	dishes_plated_today = 0
 
 
 func record_card_destroyed(card: TileCard) -> void:

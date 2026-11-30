@@ -27,7 +27,6 @@ const CONDIMENTS := "Condiments"
 const MEAL := "Meal"
 const DISH := "Dish"
 # Meal categories. Meat and Seafood reuse the ingredient kind names above.
-const POULTRY := "Poultry"
 const SALAD := "Salad"
 const DESSERT := "Dessert"
 const SIDE := "Side"
@@ -91,8 +90,6 @@ static func get_meal_category_label(category: MealCard.MealCategory) -> String:
 	match category:
 		MealCard.MealCategory.MEAT:
 			return MEAT
-		MealCard.MealCategory.POULTRY:
-			return POULTRY
 		MealCard.MealCategory.SEAFOOD:
 			return SEAFOOD
 		MealCard.MealCategory.SALAD:

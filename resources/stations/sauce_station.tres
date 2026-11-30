@@ -45,8 +45,8 @@ flat_flavour = 12
 
 [sub_resource type="Resource" id="choice_0"]
 script = ExtResource("s_sauce_garnish")
-description = "Each Sauce & Dip Meal served here gives a {garnish} to a random Protein Meal"
-target_meal_categories = Array[int]([1, 2, 3])
+description = "Each Sauce & Dip Meal served here gives a {garnish} to a random Meat or Seafood Meal"
+target_meal_categories = Array[int]([1, 3])
 stacks = 1
 
 [sub_resource type="Resource" id="choice_1"]
