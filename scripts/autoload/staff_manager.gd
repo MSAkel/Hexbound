@@ -224,6 +224,54 @@ func after_card_activated(tile: Hex, card: TileCard) -> void:
 		ctx.effect.on_card_activated(ctx, tile, card)
 
 
+## Product of every seated Technique's output scale for card on tile (House Special).
+func output_scale_for(tile: Hex, card: TileCard) -> float:
+	if tile == null or card == null:
+		return 1.0
+	var scale := 1.0
+	for ctx: StaffContext in _contexts(tile.map):
+		scale *= ctx.effect.output_scale_for(ctx, tile, card)
+	return scale
+
+
+## Garnish scale per stack: the highest a seated Technique sets (Gilded), else default.
+func garnish_scale_per_stack(default: float) -> float:
+	var step := default
+	for slot in SLOT_COUNT:
+		var effect := resolve_effect_at(slot)
+		if effect != null:
+			step = maxf(step, effect.garnish_scale_per_stack())
+	return step
+
+
+## Extra targets for Kitchenware retrigger effects, summed over seated Techniques (Double Time).
+func extra_retrigger_targets() -> int:
+	var extra := 0
+	for slot in SLOT_COUNT:
+		var effect := resolve_effect_at(slot)
+		if effect != null:
+			extra += effect.extra_retrigger_targets()
+	return extra
+
+
+## Seat of the leftmost Technique, or -1 when none is seated.
+func leftmost_seat() -> int:
+	for slot in SLOT_COUNT:
+		if slots[slot] != null:
+			return slot
+	return -1
+
+
+## Factor on the leftmost Technique's +Mult: every seated Head of Line doubles it.
+func leftmost_mult_factor() -> float:
+	var factor := 1.0
+	for slot in SLOT_COUNT:
+		var effect := resolve_effect_at(slot)
+		if effect != null:
+			factor *= effect.leftmost_mult_factor()
+	return factor
+
+
 ## Garnish stack cap for this seated card, including staff bonuses.
 func max_garnish_stacks_for(card: TileCard) -> int:
 	var cap := TileCard.MAX_GARNISH_STACKS

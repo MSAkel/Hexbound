@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/double_time/double_time.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "double_time"
+name = "Double Time"
+description = "Kitchenware with a {retrigger} effect targets an additional following card"
+rarity = 1

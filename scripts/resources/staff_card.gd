@@ -131,6 +131,26 @@ func on_card_destroyed(_ctx: StaffContext, _tile: Hex, _card: TileCard) -> void:
 	pass
 
 
+## Output scale this Technique gives card on tile (House Special). 1.0 = none. Read for chips too.
+func output_scale_for(_ctx: StaffContext, _tile: Hex, _card: TileCard) -> float:
+	return 1.0
+
+
+## Garnish scale per stack in place of TileCard.GARNISH_SCALE_PER_STACK, or -1 for no change (Gilded).
+func garnish_scale_per_stack() -> float:
+	return -1.0
+
+
+## Extra Ingredients each Kitchenware with a retrigger effect targets (Double Time).
+func extra_retrigger_targets() -> int:
+	return 0
+
+
+## Factor on the leftmost Technique's +Mult (Head of Line). 1.0 = none.
+func leftmost_mult_factor() -> float:
+	return 1.0
+
+
 ## A Meal fired without its recipe (Failed). tile is its spot.
 func on_meal_failed(_ctx: StaffContext, _tile: Hex, _meal: TileCard) -> void:
 	pass

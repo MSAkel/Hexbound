@@ -44,5 +44,6 @@ func _effect_preview_cards(tile: Hex) -> Array[TileCard]:
 	if board == null:
 		return []
 	var targets := board.previous_ingredients_on_station(tile, 1)
-	targets.append_array(board.next_ingredients_on_station(tile, 1))
+	# Double Time adds following Ingredients.
+	targets.append_array(board.next_ingredients_on_station(tile, 1 + StaffManager.extra_retrigger_targets()))
 	return targets

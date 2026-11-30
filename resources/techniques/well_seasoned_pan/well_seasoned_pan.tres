@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/well_seasoned_pan/well_seasoned_pan.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "well_seasoned_pan"
+name = "Well-Seasoned Pan"
+description = "At Day end, every Kitchenware on the board gains +3 {flavour} for the run"
+rarity = 1

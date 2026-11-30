@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/chefs_kiss/chefs_kiss.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "chefs_kiss"
+name = "Chef's Kiss"
+description = "x0.10 {mult} for each station level"
+rarity = 2

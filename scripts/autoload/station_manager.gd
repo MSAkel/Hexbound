@@ -501,17 +501,21 @@ func output_scale_for(tile: Hex, card: TileCard) -> float:
 		var neighbour := hex.active_tile_card
 		if neighbour != null and neighbour != card:
 			scale *= neighbour.station_output_scale_for(card)
+	scale *= StaffManager.output_scale_for(tile, card)
 	return scale
 
 
 ## Flat Flavour station perks add to an Ingredient's base amount, before every multiplier.
+## Run-long Flavour a card gained (TileCard.RUN_FLAVOUR_KEY: Well-Seasoned Pan, Rendering) joins it,
+## for Ingredients and Kitchenware.
 func flat_flavour_bonus_for(tile: Hex, card: TileCard) -> int:
 	if tile == null or tile.map == null or card == null:
 		return 0
+	var growth := card.run_flavour_growth()
 	if card.type != TileCard.TileCardType.INGREDIENT or card.product != TileCard.Product.FLAVOUR:
-		return 0
+		return maxi(growth, 0) if card.type == TileCard.TileCardType.KITCHENWARE else 0
 	var segment_index := tile.map.get_segment_index(tile.coordinates)
-	var bonus := 0
+	var bonus := growth
 	for perk: StationPerk in get_active_perks(segment_index):
 		bonus += perk.flat_flavour_on_station(segment_index, tile, card)
 	for other in _stations.size():

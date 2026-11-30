@@ -146,6 +146,8 @@ var hour_prepared_count: int = 0
 var hour_times_prepared: int = 0
 # Run-long growth station perks store on this card (Seasoned Grill). Saved with the card.
 var perk_growth: Dictionary = {}
+## perk_growth key for flat Flavour this placed card gained for the run (Well-Seasoned Pan, Rendering).
+const RUN_FLAVOUR_KEY := "run_flavour"
 var is_garnished: bool:
 	get:
 		return garnish_stacks > 0
@@ -553,7 +555,16 @@ func get_star_bonus(tile: Hex = null) -> Dictionary:
 
 ## Output scale from Garnish stacks. Each stack adds GARNISH_SCALE_PER_STACK (x1.75, x2.5, ...).
 static func garnish_scale_for(stacks: int) -> float:
-	return 1.0 + GARNISH_SCALE_PER_STACK * float(maxi(stacks, 0))
+	return 1.0 + StaffManager.garnish_scale_per_stack(GARNISH_SCALE_PER_STACK) * float(maxi(stacks, 0))
+
+
+## Flat Flavour this placed card gained for the run (RUN_FLAVOUR_KEY).
+func run_flavour_growth() -> int:
+	return int(round(float(perk_growth.get(RUN_FLAVOUR_KEY, 0.0))))
+
+
+func add_run_flavour(amount: float) -> void:
+	perk_growth[RUN_FLAVOUR_KEY] = float(perk_growth.get(RUN_FLAVOUR_KEY, 0.0)) + amount
 
 
 ## xMult under an output scale: only the part above x1 is boosted. x2 at scale 1.75 is x2.75.

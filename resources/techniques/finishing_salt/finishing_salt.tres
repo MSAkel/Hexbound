@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://resources/techniques/finishing_salt/finishing_salt.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "finishing_salt"
+name = "Finishing Salt"
+description = "x0.2 {mult} for each {garnished} card on the cooking Station"
+rarity = 1
+price_override = 5

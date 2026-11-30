@@ -190,6 +190,14 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   effects (Daily Special, Second Helping, Sourdough Starter) ignore a retriggered serve, plain-serve
   effects and Station levelling count it. Copycat Recipe runs its own copy of the next seat's
   Technique (own counters, every hook); in the last seat it copies nothing.
+- Technique hooks beyond the phases: `on_card_played` (every play, logged in `RunLedger.turn_plays`
+  with the Meals whose recipe it completed), `on_meal_failed`, `on_turn_ended`, `output_scale_for`
+  (House Special, joins `StationManager.output_scale_for`), `garnish_scale_per_stack` (Gilded),
+  `extra_retrigger_targets` (Double Time: Chef's Knife, Skillet and Deep Fryer target one more
+  following Ingredient) and `leftmost_mult_factor` (Head of Line, applied in `StaffContext.add_mult`).
+  `RunLedger` keeps serves per Meal this run and today and the most-served Meal (`top_meal_id`).
+  Run-long Flavour on a placed card is `perk_growth[TileCard.RUN_FLAVOUR_KEY]` (Well-Seasoned Pan,
+  Rendering), added through `StationManager.flat_flavour_bonus_for`.
 - Meals have no base Flavour. Base Mult is +1 per named Ingredient in the recipe (`base_production_amount`),
   "any" slots give nothing; Crème Brûlée (+12 Mult) and Grilled Steak (+60 Flavour) are the exceptions.
   The content check enforces it. There is no Poultry category (enum value 2 stays unused); the chicken
