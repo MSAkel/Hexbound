@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3 uid="uid://h2r53dbtoe0m"]
+
+[ext_resource type="Texture2D" uid="uid://dbcm8umqqc4kp" path="res://assets/icons/food/meals/sides/cheese_sauce.png" id="1_ayrpw"]
+[ext_resource type="Script" uid="uid://ba0qasey4tcms" path="res://resources/cards/meals/sides/cheese_sauce/cheese_sauce.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+meal_category = 7
+recipe_seasoning_count = 1
+recipe_required_card_ids = Array[String](["cheese"])
+base_production_amount = 1
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "cheese_sauce"
+name = "Cheese Sauce"
+icon = ExtResource("1_ayrpw")
+description = "+1 {mult}.
++2 {mult} for each Side served on the Station on either side."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

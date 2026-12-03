@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://bwbgwrj0m2k6o"]
+
+[ext_resource type="Texture2D" uid="uid://dyxr32d4xtncu" path="res://assets/icons/food/meals/mains/hamburger.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/hamburger/hamburger.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+meal_category = 1
+recipe_vegetable_count = 1
+recipe_meat_count = 1
+recipe_seasoning_count = 1
+base_production_amount = 0
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "hamburger"
+name = "Hamburger"
+icon = ExtResource("1_icon")
+description = "+2 {mult} if French Fries is served on any Station. +25 {flavour} if a Beverage is served on any Station."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://bvnjldekdejre"]
+
+[ext_resource type="Texture2D" uid="uid://bs1nvedotn7g7" path="res://assets/icons/food/meals/sides/onion_rings.png" id="1_ppusi"]
+[ext_resource type="Script" uid="uid://b6c1kmauollmh" path="res://resources/cards/meals/sides/onion_rings/onion_rings.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+meal_category = 6
+recipe_required_card_ids = Array[String](["onion"])
+base_production_amount = 1
+type = 2
+product = 1
+ingredient_tags = Array[StringName]([&"dish"])
+id = "onion_rings"
+name = "Onion Rings"
+icon = ExtResource("1_ppusi")
+description = "+1 {mult}.
++15 {flavour} for each extra {trigger} a Deep Fryer on its Station gives. Doubled if another Side is served on its Station."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

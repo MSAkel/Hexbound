@@ -347,7 +347,9 @@ reads as defaults. Saves from before profiles are not migrated.
 ## Conventions
 
 - Autoloads live in `scripts/autoload/` (registered in `project.godot`).
-- Card definitions: `resources/cards/**` (`.tres` + optional `.gd` behaviour); Techniques in `resources/techniques/`,
+- Card definitions: `resources/cards/**` (`.tres` + optional `.gd` behaviour); Meals sit by course in
+  `resources/cards/meals/<course>/<meal_id>/` and their icons in `assets/icons/food/meals/<course>/`
+  (`appetizers`, `mains`, `sides`, `desserts`, `beverages`); the card loader walks folders recursively. Techniques in `resources/techniques/`,
   condiments in `resources/condiments/`, stations in `resources/stations/`.
 - GDScript warnings are treated as errors in this project — keep types explicit
   (e.g. avoid constants inferred from Variant).

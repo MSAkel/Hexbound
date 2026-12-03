@@ -1,6 +1,6 @@
 [gd_resource type="Resource" format=3 uid="uid://dmgsxsfmxqsx1"]
 
-[ext_resource type="Texture2D" uid="uid://bwgnhij5vn6w5" path="res://assets/icons/food/meals/beverage/beer.png" id="1_icon"]
+[ext_resource type="Texture2D" uid="uid://bwgnhij5vn6w5" path="res://assets/icons/food/meals/beverages/beer.png" id="1_icon"]
 [ext_resource type="Script" uid="uid://dcjn2et0f8cng" path="res://resources/cards/meals/beverages/beer/beer.gd" id="2_script"]
 
 [resource]
