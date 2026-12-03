@@ -92,13 +92,21 @@ func _cards() -> Array:
 				["Vegetable", meal.recipe_vegetable_count], ["Fruit", meal.recipe_fruit_count],
 				["Meat", meal.recipe_meat_count], ["Seafood", meal.recipe_seafood_count],
 				["Dairy", meal.recipe_dairy_count], ["Sweet", meal.recipe_sweet_count],
-				["Seasoning", meal.recipe_seasoning_count], ["Kitchenware", meal.recipe_kitchenware_count],
+				["Seasoning", meal.recipe_seasoning_count], ["Grain", meal.recipe_grain_count],
+				["Kitchenware", meal.recipe_kitchenware_count],
 			]:
 				if int(pair[1]) > 0:
 					recipe[pair[0]] = pair[1]
 			entry["recipe"] = recipe
 			entry["recipe_cards"] = meal.recipe_required_card_ids
-			entry["category"] = GameTerms.get_meal_category_label(meal.meal_category)
+			# "category" is the course, kept under its old key for the page builders.
+			entry["category"] = MealRules.course_label(meal.course)
+			entry["course"] = MealRules.course_label(meal.course)
+			entry["family"] = MealRules.family_label(meal.family)
+			entry["header"] = MealRules.header_label(meal)
+			entry["family_rule"] = _text(MealRules.family_rule_text(meal.family))
+			entry["family_home"] = _text(MealRules.family_home_text(meal.family))
+			entry["course_rule"] = _text(MealRules.course_rule_text(meal.course))
 		result.append(entry)
 	return result
 

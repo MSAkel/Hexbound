@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Perk"]
 script = ExtResource("4_perk")
-meal_category = 5
+meal_course = 5
 target_tag = &"sweet"
 
 [resource]

@@ -8,17 +8,21 @@ extends RefCounted
 ##
 ## - Meat: +5 Flavour for each adjacent Seasoning.
 ## - Seafood: +5 Flavour for each adjacent Fruit.
-## - Seasoning: +5 Flavour for each adjacent Seasoning.
+## - Seasoning: adjacent Ingredients gain +5 Flavour (each Ingredient reads its adjacent Seasonings).
 ## - Vegetable: +5 Flavour per different kind of adjacent Ingredient.
 ## - Fruit: +5 Flavour for each adjacent Kitchenware.
 ## - Sweet: Desserts and Beverages on this Station gain +1 Mult per Sweet (read by MealCard).
 ## - Dairy: +10 Flavour each time a Kitchenware triggers it this Hour.
+## - Grain: +5 Flavour for each Meal on its Station.
+## Every Ingredient also gets the Main course rule: +10 Flavour while it completes the recipe of a
+## Main on its Station (MealCard.claimed_recipe_cards), once per Main.
 
 const BASE_FLAVOUR := 15
 
 const MEAT_PER_SEASONING := 5.0
 const SEAFOOD_PER_FRUIT := 5.0
-const SEASONING_PER_SEASONING := 5.0
+const SEASONING_AURA := 5.0
+const GRAIN_PER_MEAL := 5.0
 const VEGETABLE_PER_KIND := 5.0
 const FRUIT_PER_KITCHENWARE := 5.0
 const DAIRY_PER_PREPARATION := 10.0
@@ -32,6 +36,7 @@ const RULE_KINDS: Array[StringName] = [
 	TileCard.TAG_FRUIT,
 	TileCard.TAG_SWEET,
 	TileCard.TAG_DAIRY,
+	TileCard.TAG_GRAIN,
 ]
 
 
@@ -54,7 +59,7 @@ static func rule_text(kind: StringName) -> String:
 		TileCard.TAG_SEAFOOD:
 			return "+%d {flavour} for each adjacent Fruit." % int(SEAFOOD_PER_FRUIT)
 		TileCard.TAG_SEASONING:
-			return "+%d {flavour} for each adjacent Seasoning." % int(SEASONING_PER_SEASONING)
+			return "Adjacent Ingredients gain +%d {flavour}." % int(SEASONING_AURA)
 		TileCard.TAG_VEGETABLE:
 			return "+%d {flavour} for each different kind of adjacent Ingredient." % int(VEGETABLE_PER_KIND)
 		TileCard.TAG_FRUIT:
@@ -63,21 +68,30 @@ static func rule_text(kind: StringName) -> String:
 			return "Desserts and Beverages on this Station gain +%d {mult}." % int(SWEET_MEAL_MULT)
 		TileCard.TAG_DAIRY:
 			return "+%d {flavour} each time a Kitchenware triggers it this Turn." % int(DAIRY_PER_PREPARATION)
+		TileCard.TAG_GRAIN:
+			return "+%d {flavour} for each Meal on its Station." % int(GRAIN_PER_MEAL)
 	return ""
 
 
-## Extra Flavour the card's kind rule adds on this trigger (0 for Sweet, which pays through Meals).
+## Extra Flavour on this trigger: the card's kind rule (0 for Sweet, which pays through Meals), the
+## Seasonings next to it and the Mains whose recipe it completes.
 static func flavour_bonus(card: TileCard, tile: Hex) -> float:
 	var kind := rule_kind(card)
 	if kind == &"" or tile == null:
 		return 0.0
+	var aura := SEASONING_AURA * float(adjacent_seasonings(card, tile).size())
+	var main_bonus := MealRules.MAIN_INGREDIENT_FLAVOUR * float(mains_completed_by(card, tile).size())
+	return _kind_flavour(card, tile, kind) + aura + main_bonus
+
+
+static func _kind_flavour(card: TileCard, tile: Hex, kind: StringName) -> float:
 	match kind:
 		TileCard.TAG_MEAT:
 			return MEAT_PER_SEASONING * float(preview_cards(card, tile).size())
 		TileCard.TAG_SEAFOOD:
 			return SEAFOOD_PER_FRUIT * float(preview_cards(card, tile).size())
-		TileCard.TAG_SEASONING:
-			return SEASONING_PER_SEASONING * float(preview_cards(card, tile).size())
+		TileCard.TAG_GRAIN:
+			return GRAIN_PER_MEAL * float(preview_cards(card, tile).size())
 		TileCard.TAG_VEGETABLE:
 			return VEGETABLE_PER_KIND * float(_adjacent_kinds(card, tile).size())
 		TileCard.TAG_FRUIT:
@@ -98,7 +112,9 @@ static func preview_cards(card: TileCard, tile: Hex) -> Array[TileCard]:
 		TileCard.TAG_SEAFOOD:
 			return card._cards_by_kind(tile, TileCard.TAG_FRUIT, TileCard.QueryScope.ADJACENT)
 		TileCard.TAG_SEASONING:
-			return card._cards_by_kind(tile, TileCard.TAG_SEASONING, TileCard.QueryScope.ADJACENT)
+			return card._get_all_adjacent_tile_cards(tile, TileCard.TileCardType.INGREDIENT)
+		TileCard.TAG_GRAIN:
+			return meals_on_station(card, tile)
 		TileCard.TAG_VEGETABLE:
 			return card._get_all_adjacent_tile_cards(tile, TileCard.TileCardType.INGREDIENT)
 		TileCard.TAG_FRUIT:
@@ -106,13 +122,43 @@ static func preview_cards(card: TileCard, tile: Hex) -> Array[TileCard]:
 	return cards
 
 
+## Seasonings next to card: each adds SEASONING_AURA to it (Seasonings included).
+static func adjacent_seasonings(card: TileCard, tile: Hex) -> Array[TileCard]:
+	if tile == null or tile.map == null:
+		return []
+	return card._cards_by_kind(tile, TileCard.TAG_SEASONING, TileCard.QueryScope.ADJACENT)
+
+
+## Meals placed on card's Station (Grain kind rule).
+static func meals_on_station(card: TileCard, tile: Hex) -> Array[TileCard]:
+	var meals: Array[TileCard] = []
+	if card == null or tile == null or tile.map == null:
+		return meals
+	for hex: Hex in MealRules.meals_on_segment(tile.map, tile.map.get_segment_index(tile.coordinates)):
+		meals.append(hex.active_tile_card)
+	return meals
+
+
+## Mains on card's Station, served if they fired now, whose recipe card fills (Main course rule).
+## A card two Mains share counts once for each.
+static func mains_completed_by(card: TileCard, tile: Hex) -> Array[MealCard]:
+	var mains: Array[MealCard] = []
+	if card == null or card.type != TileCard.TileCardType.INGREDIENT or tile == null or tile.map == null:
+		return mains
+	for hex: Hex in MealRules.meals_on_segment(tile.map, tile.map.get_segment_index(tile.coordinates)):
+		var meal := hex.active_tile_card as MealCard
+		if meal == null or meal.course != MealCard.Course.MAIN or not meal.is_serving(hex):
+			continue
+		if card in meal.claimed_recipe_cards(hex):
+			mains.append(meal)
+	return mains
+
+
 ## +Mult a Dessert or Beverage gets from the Sweets on its own station.
 static func sweet_meal_mult(meal: MealCard, tile: Hex) -> float:
 	if meal == null or tile == null or tile.map == null:
 		return 0.0
-	var is_target := meal.meal_category == MealCard.MealCategory.DESSERT \
-		or meal.meal_category == MealCard.MealCategory.BEVERAGE \
-		or meal.has_ingredient_tag(TileCard.TAG_BEVERAGE)
+	var is_target := meal.course == MealCard.Course.DESSERT or meal.course == MealCard.Course.BEVERAGE
 	if not is_target:
 		return 0.0
 	return SWEET_MEAL_MULT * float(sweets_on_station(meal, tile).size())

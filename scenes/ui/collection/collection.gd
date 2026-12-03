@@ -242,7 +242,7 @@ func _clear_list() -> void:
 		child.queue_free()
 
 
-## Same cards in the same order, except the Meals are sorted by category and then by name.
+## Same cards in the same order, except the Meals are sorted by course, family and then name.
 ## Meals keep the spots they had, so Ingredients and Kitchenware do not move.
 func _with_meals_grouped_by_category(cards: Array) -> Array:
 	var meals: Array[MealCard] = []
@@ -250,8 +250,12 @@ func _with_meals_grouped_by_category(cards: Array) -> Array:
 		if card is MealCard:
 			meals.append(card as MealCard)
 	meals.sort_custom(func(a: MealCard, b: MealCard) -> bool:
-		if a.meal_category != b.meal_category:
-			return int(a.meal_category) < int(b.meal_category)
+		var a_course := MealRules.COURSES.find(int(a.course))
+		var b_course := MealRules.COURSES.find(int(b.course))
+		if a_course != b_course:
+			return a_course < b_course
+		if a.family != b.family:
+			return int(a.family) < int(b.family)
 		return a.name.naturalnocasecmp_to(b.name) < 0
 	)
 	var result: Array = []

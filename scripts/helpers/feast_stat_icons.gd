@@ -64,6 +64,8 @@ static func get_ingredient_kind_icon(kind: StringName) -> Texture2D:
 			return preload("res://assets/icons/condiments/honey.png")
 		TileCard.TAG_SEASONING:
 			return preload("res://assets/icons/food/ingredients/seasonings/salt.png")
+		TileCard.TAG_GRAIN:
+			return preload("res://assets/icons/food/ingredients/grains/bread.png")
 		TileCard.TAG_KITCHENWARE:
 			return preload("res://assets/icons/kitchenware/chef_knife.png")
 		_:

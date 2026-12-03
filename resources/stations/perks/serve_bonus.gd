@@ -23,10 +23,7 @@ func on_meal_served(seg: int, meal_seg: int, tile: Hex, meal: MealCard) -> void:
 
 
 func _meal_matches(tile: Hex, meal: MealCard) -> bool:
-	for category: int in target_meal_categories:
-		if StationManager.meal_counts_as(meal, tile, category):
-			return true
-	return false
+	return matches_meal(meal, tile)
 
 
 ## Bonuses pay on serve, so they are not an output scale on the station.

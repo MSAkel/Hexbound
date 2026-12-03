@@ -808,6 +808,7 @@ func _show_keyword_tooltips() -> void:
 	var entries := CardKeywordGlossary.tooltip_entries(card.get_description_text())
 	var anchor_rect := get_keyword_tooltip_anchor_rect()
 	EventBus.toggle_keyword_tooltips.emit(true, entries, anchor_rect, self)
+	EventBus.meal_rules_hovered.emit(card as MealCard, null, self)
 	_show_recipe_tooltip(anchor_rect)
 
 
@@ -852,5 +853,6 @@ func _visual_global_rect_for(pose_offset: Vector2, pose_scale: Vector2) -> Rect2
 
 func _hide_keyword_tooltips() -> void:
 	EventBus.toggle_keyword_tooltips.emit(false, [], Rect2(), self)
+	EventBus.meal_rules_hovered.emit(null, null, self)
 	if _recipe_tooltip != null:
 		_recipe_tooltip.hide()

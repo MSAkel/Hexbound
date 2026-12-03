@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MealCard" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/food/meals/appetizers/garlic_shrimp.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/appetizers/garlic_shrimp/garlic_shrimp.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 9
+family = 2
+recipe_required_card_ids = Array[String](["shrimp", "garlic"])
+base_production_amount = 2
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "garlic_shrimp"
+name = "Garlic Shrimp"
+icon = ExtResource("1_icon")
+description = "If served on Turn 1 or 2: Seafood Meals on the next Station gain a {garnish}."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

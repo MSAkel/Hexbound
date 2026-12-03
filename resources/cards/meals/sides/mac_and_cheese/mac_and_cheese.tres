@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MealCard" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/food/meals/sides/mac_and_cheese.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/sides/mac_and_cheese/mac_and_cheese.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 6
+family = 6
+recipe_required_card_ids = Array[String](["pasta", "cheese"])
+base_production_amount = 2
+type = 2
+product = 3
+ingredient_tags = Array[StringName]([&"dish"])
+id = "mac_and_cheese"
+name = "Mac & Cheese"
+icon = ExtResource("1_icon")
+description = "+10 {flavour} for each star level on the Station's Cheese."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

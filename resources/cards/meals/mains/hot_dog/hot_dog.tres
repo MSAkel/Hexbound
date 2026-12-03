@@ -1,11 +1,12 @@
-[gd_resource type="Resource" format=3 uid="uid://cig731p44sngl"]
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://cig731p44sngl"]
 
-[ext_resource type="Texture2D" uid="uid://dqf3b3sxyccxr" path="res://assets/icons/food/meals/mains/hot_dog.png" id="1_3tnya"]
-[ext_resource type="Script" uid="uid://chcsi1dl0uaar" path="res://resources/cards/meals/mains/hot_dog/hot_dog.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dqf3b3sxyccxr" path="res://assets/icons/food/meals/mains/hot_dog.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/hot_dog/hot_dog.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
-meal_category = 1
+course = 10
+family = 1
 recipe_vegetable_count = 1
 recipe_required_card_ids = Array[String](["sausage"])
 base_production_amount = 1
@@ -14,7 +15,6 @@ product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "hot_dog"
 name = "Hot Dog"
-icon = ExtResource("1_3tnya")
-description = "+1 {mult}.
-+3 {mult} for each {garnish} stack it has when served."
+icon = ExtResource("1_icon")
+description = "+3 {mult} if its Station cooks on Turn 1 or 2."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

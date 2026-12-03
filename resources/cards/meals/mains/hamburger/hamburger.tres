@@ -5,16 +5,18 @@
 
 [resource]
 script = ExtResource("2_script")
-meal_category = 1
-recipe_vegetable_count = 1
+course = 10
+family = 1
 recipe_meat_count = 1
-recipe_seasoning_count = 1
-base_production_amount = 0
+recipe_vegetable_count = 1
+recipe_dairy_count = 1
+recipe_required_card_ids = Array[String](["bread"])
+base_production_amount = 1
 type = 2
 product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "hamburger"
 name = "Hamburger"
 icon = ExtResource("1_icon")
-description = "+2 {mult} if French Fries is served on any Station. +25 {flavour} if a Beverage is served on any Station."
+description = "+3 {mult} if a Side is on its Station and a Beverage was served earlier this Day."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

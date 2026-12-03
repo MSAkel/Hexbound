@@ -1,10 +1,10 @@
 extends ChefPerk
 
-## Forager: never offered cards with excluded_tags, Meals in excluded_meal_categories, or Meals whose
+## Forager: never offered cards with excluded_tags, Meals of excluded_meal_families, or Meals whose
 ## recipe needs an excluded kind or card. No output bonus: the smaller pool is the upside.
 @export var excluded_tags: Array[StringName] = [TileCard.TAG_MEAT, TileCard.TAG_SEAFOOD]
-@export var excluded_meal_categories: Array[int] = [
-	MealCard.MealCategory.MEAT, MealCard.MealCategory.SEAFOOD,
+@export var excluded_meal_families: Array[int] = [
+	MealCard.Family.MEAT, MealCard.Family.SEAFOOD,
 ]
 
 
@@ -17,7 +17,7 @@ func allows_card(card: TileCard) -> bool:
 	var meal := card as MealCard
 	if meal == null:
 		return true
-	if int(meal.meal_category) in excluded_meal_categories:
+	if int(meal.family) in excluded_meal_families:
 		return false
 	if TileCard.TAG_MEAT in excluded_tags and meal.recipe_meat_count > 0:
 		return false

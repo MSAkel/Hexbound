@@ -1,31 +1,23 @@
 extends MealCard
 
-## Needs Chicken and a Seasoning. +1 Mult, plus +20 Flavour for each extra trigger a Deep Fryer
-## on its station gives this Hour. The Deep Fryer Flavour is doubled while a Side is being served on a station either side of
-## its own. Several Sides still double it only once.
-
-const SIDE_SCALE := 2.0
+## +20 Flavour for each extra trigger a Deep Fryer on its Station gives this Turn, doubled while a
+## Side is placed on its Station.
 const FLAVOUR_PER_FRY := 20.0
+const SIDE_SCALE := 2.0
 
 
 func _meal_outputs(tile: Hex, preview: bool) -> Dictionary:
-	# The Side doubles the Deep Fryer Flavour only: Meals have no base Flavour (Nov 2026).
 	var flavour := FLAVOUR_PER_FRY * float(_deep_fryer_triggers(tile, preview))
-	if not _serving_neighbour_sides(tile).is_empty():
+	if _has_side(tile):
 		flavour *= SIDE_SCALE
 	return {"flavour": int(round(flavour)), "additive_mult": _get_production_amount()}
 
 
-func get_trigger_preview_coords(hover_tile: Hex) -> Array[Vector2i]:
-	var coords := super.get_trigger_preview_coords(hover_tile)
-	coords.append_array(_coords_for_placed_tile_cards(hover_tile, _meals_as_tile_cards(_serving_neighbour_sides(hover_tile))))
-	return coords
-
-
-func _serving_neighbour_sides(tile: Hex) -> Array[MealCard]:
-	var sides: Array[MealCard] = []
-	for meal: MealCard in _neighbour_station_meals(tile, true):
-		# Fish & Chips (Fry Station) can make a Seafood meal count as a Side.
-		if StationManager.meal_counts_as(meal, _hex_for(tile, meal), MealCategory.SIDE):
-			sides.append(meal)
-	return sides
+func _has_side(tile: Hex) -> bool:
+	if tile == null or tile.map == null:
+		return false
+	for hex: Hex in MealRules.meals_on_segment(tile.map, _get_segment_index(tile)):
+		var meal := hex.active_tile_card as MealCard
+		if meal != null and meal != self and StationManager.meal_is_course(meal, hex, Course.SIDE):
+			return true
+	return false

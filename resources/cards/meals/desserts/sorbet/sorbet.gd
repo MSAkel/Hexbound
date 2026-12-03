@@ -1,18 +1,13 @@
 extends MealCard
 
-## Needs a Fruit and a Sweet. No base Mult, +1 Mult for each different meal category
-## being served on the board, its own Dessert included.
-
-const MULT_PER_CATEGORY := 1.0
+## +1 Mult for each different course served earlier this Day.
+const MULT_PER_COURSE := 1.0
 
 
-func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
-	return {"additive_mult": _get_production_amount() + MULT_PER_CATEGORY * float(_served_category_count(tile))}
-
-
-func _served_category_count(tile: Hex) -> int:
-	var categories := {}
-	for meal: MealCard in _serving_meals_on_board(tile):
-		if meal.meal_category != MealCategory.NONE:
-			categories[meal.meal_category] = true
-	return categories.size()
+func _meal_outputs(_tile: Hex, _preview: bool) -> Dictionary:
+	var courses := {}
+	for entry: Dictionary in RunLedger.get_serves_today():
+		var served_course := int(entry.get("course", 0))
+		if served_course != Course.NONE:
+			courses[served_course] = true
+	return {"additive_mult": _get_production_amount() + MULT_PER_COURSE * float(courses.size())}

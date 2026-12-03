@@ -1,19 +1,19 @@
-[gd_resource type="Resource" format=3 uid="uid://di41sbdmx57do"]
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://di41sbdmx57do"]
 
-[ext_resource type="Texture2D" uid="uid://c5ay2jme6k1o1" path="res://assets/icons/food/meals/mains/honey_glazed_salmon.png" id="1_cs1ks"]
-[ext_resource type="Script" uid="uid://cdpirji62cy2i" path="res://resources/cards/meals/mains/honey_glazed_salmon/honey_glazed_salmon.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://c5ay2jme6k1o1" path="res://assets/icons/food/meals/mains/honey_glazed_salmon.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/honey_glazed_salmon/honey_glazed_salmon.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
-meal_category = 3
+course = 10
+family = 2
 recipe_required_card_ids = Array[String](["salmon", "honey"])
 base_production_amount = 2
 type = 2
-product = 1
+product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "honey_glazed_salmon"
 name = "Honey-Glazed Salmon"
-icon = ExtResource("1_cs1ks")
-description = "+2 {mult}.
-+2 {mult} each time a Honey on its Station {triggered} this Turn."
+icon = ExtResource("1_icon")
+description = "+2 {mult} each time a Honey on its Station triggers."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

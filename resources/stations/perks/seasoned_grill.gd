@@ -13,7 +13,7 @@ func output_scale_on_station(_seg: int, _tile: Hex, card: TileCard) -> float:
 
 
 func on_meal_served(seg: int, meal_seg: int, tile: Hex, meal: MealCard) -> void:
-	if meal_seg != seg or not StationManager.meal_counts_as(meal, tile, MealCard.MealCategory.SEAFOOD):
+	if meal_seg != seg or not StationManager.meal_in_family(meal, MealCard.Family.SEAFOOD):
 		return
 	var served: Array = StationManager.get_state(seg).get_or_add("day_served", [])
 	var key := "%d,%d" % [tile.coordinates.x, tile.coordinates.y]

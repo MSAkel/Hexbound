@@ -1,13 +1,13 @@
 extends ChefPerk
 
-## Pastry Chef: each Meal in meal_category served Garnishes a random Ingredient with target_tag on
+## Pastry Chef: each Meal of meal_course served Garnishes a random Ingredient with target_tag on
 ## its own station. The Garnish pays off on that card's next trigger.
-@export var meal_category: int = MealCard.MealCategory.DESSERT
+@export var meal_course: int = MealCard.Course.DESSERT
 @export var target_tag: StringName = TileCard.TAG_SWEET
 
 
 func on_meal_served(_state: Dictionary, tile: Hex, meal: MealCard) -> void:
-	if meal == null or not StationManager.meal_counts_as(meal, tile, meal_category):
+	if meal == null or not StationManager.meal_is_course(meal, tile, meal_course):
 		return
 	var seg := StationManager.segment_of_tile(tile)
 	if seg < 0:

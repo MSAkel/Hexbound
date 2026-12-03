@@ -28,6 +28,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
+[node name="Header" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.18039216, 0.24313726, 1)
+theme_override_font_sizes/font_size = 24
+text = "Seafood Appetizer"
+horizontal_alignment = 1
+
 [node name="Title" type="Label" parent="Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.36923152, 0.31425732, 0.21094128, 1)

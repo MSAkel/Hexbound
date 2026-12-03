@@ -11,6 +11,7 @@ const TRACK_COLOR := Color(1, 1, 1, 0.16)
 const PUNCH_SCALE := 1.16
 const LEVEL_PUNCH_SCALE := 1.4
 const LEVEL_FLASH_SCENE := preload("res://scenes/ui/station_badge/station_level_flash.tscn")
+const NEXT_STATION_CHIP_SCENE := preload("res://scenes/ui/station_badge/next_station_chip.tscn")
 
 var segment_index := -1
 var _level_flash: StationLevelFlash
@@ -28,6 +29,9 @@ func setup(map: HexTileMap, index: int) -> void:
 	_map = map
 	segment_index = index
 	_build()
+	var chip := NEXT_STATION_CHIP_SCENE.instantiate() as NextStationChip
+	add_child(chip)
+	chip.setup(map, index)
 	mouse_entered.connect(show_tooltip)
 	mouse_exited.connect(hide_tooltip)
 	EventBus.station_state_changed.connect(_on_station_state_changed)

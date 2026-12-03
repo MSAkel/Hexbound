@@ -12,7 +12,7 @@
   --hot: #c2412b; --hot-bg: #fbe4df; --ok: #2e855c; --ok-bg: #e3f1ea; --cool: #3e6b8a; --cool-bg: #e2edf5; --warn: #9a6a00; --warn-bg: #fbf0d2;
   --g-score: #b07a10; --g-keyword: #1f8a8a; --g-type: #7449e6; --g-board: #4f6b85;
   --c-Vegetable: #3f9e55; --c-Fruit: #c99a0c; --c-Meat: #d0432a; --c-Seasoning: #e07a22;
-  --c-Sweet: #d0609f; --c-Dairy: #7f878f; --c-Seafood: #2f8fcc;
+  --c-Sweet: #d0609f; --c-Dairy: #7f878f; --c-Seafood: #2f8fcc; --c-Grain: #a87a3c;
   --r-Common: #5a6a62; --r-Uncommon: #2e7a8a; --r-Rare: #9a5b12;
   --display: "Gimbot", "Trebuchet MS", system-ui, sans-serif;
   --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -24,7 +24,7 @@
   --hot: #f08a73; --hot-bg: #3d1f19; --ok: #6fcf9c; --ok-bg: #1f3a2d; --cool: #8bbbe0; --cool-bg: #1c2e3c; --warn: #f0c05a; --warn-bg: #3a2e12;
   --g-score: #f0c05a; --g-keyword: #5fd0d0; --g-type: #a98cff; --g-board: #9db8d2;
   --c-Vegetable: #6fcf86; --c-Fruit: #f2c94c; --c-Meat: #f2765a; --c-Seasoning: #f5a15a;
-  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2;
+  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2; --c-Grain: #d9ad6c;
   --r-Common: #98a8a0; --r-Uncommon: #6cc6d6; --r-Rare: #e8b060;
   color-scheme: dark;
 } }
@@ -34,7 +34,7 @@
   --hot: #f08a73; --hot-bg: #3d1f19; --ok: #6fcf9c; --ok-bg: #1f3a2d; --cool: #8bbbe0; --cool-bg: #1c2e3c; --warn: #f0c05a; --warn-bg: #3a2e12;
   --g-score: #f0c05a; --g-keyword: #5fd0d0; --g-type: #a98cff; --g-board: #9db8d2;
   --c-Vegetable: #6fcf86; --c-Fruit: #f2c94c; --c-Meat: #f2765a; --c-Seasoning: #f5a15a;
-  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2;
+  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2; --c-Grain: #d9ad6c;
   --r-Common: #98a8a0; --r-Uncommon: #6cc6d6; --r-Rare: #e8b060;
   color-scheme: dark;
 }
@@ -201,11 +201,11 @@ const MECH = [
   { id: "stars", g: "keyword", name: "Stars", re: /\bstars?\b/ },
   { id: "condiments", g: "keyword", name: "Condiments", icon: "condiments", re: /[Cc]ondiment/ },
   { id: "ingredient", g: "type", name: "Ingredients (any)", type: "Ingredient", re: /Ingredient/ },
-  { id: "variety", g: "type", name: "Ingredient variety", variety: true, re: /different (kinds?|Sweets?|Seasonings?|Fruits?|Vegetables?)\b/ },
+  { id: "variety", g: "type", name: "Ingredient variety", variety: true, re: /different (kinds?|Sweets?|Seasonings?|Fruits?|Vegetables?|Grains?)\b/ },
   { id: "kitchenware", g: "type", name: "Kitchenware", card: "chef_knife", type: "Kitchenware", need: "Kitchenware", re: /Kitchenware/ },
   { id: "meal", g: "type", name: "Meals served", card: "salad", type: "Meal", re: /Meal|served/ },
   { id: "dish", g: "type", name: "Dishes", card: "hamburger", tag: "Dish", re: /\bDish/ },
-  { id: "beverage", g: "type", name: "Beverages", card: "coffee", tag: "Beverage", re: /Beverage/ },
+  { id: "beverage", g: "type", name: "Beverages", card: "wine", category: "Beverage", re: /Beverage/ },
   { id: "recipe", g: "type", name: "Recipes", card: "apple_pie", recipe: true, re: /recipe/i },
   { id: "Vegetable", g: "kind", name: "Vegetables", card: "lettuce", tag: "Vegetable", need: "Vegetable", re: /Vegetables?\b/ },
   { id: "Fruit", g: "kind", name: "Fruits", card: "apple", tag: "Fruit", need: "Fruit", re: /Fruits?\b/ },
@@ -214,12 +214,15 @@ const MECH = [
   { id: "Sweet", g: "kind", name: "Sweets", card: "chocolate", tag: "Sweet", need: "Sweet", re: /Sweets?\b/ },
   { id: "Dairy", g: "kind", name: "Dairy", card: "cheese", tag: "Dairy", need: "Dairy", re: /Dairy/ },
   { id: "Seafood", g: "kind", name: "Seafood", card: "shrimp", tag: "Seafood", need: "Seafood", re: /Seafood/ },
-  { id: "cat_meat", g: "category", name: "Meat meals", card: "grilled_steak", category: "Meat", re: /Meat (meal|dish)|Meat or Seafood/ },
-  { id: "cat_seafood", g: "category", name: "Seafood meals", card: "ceviche", category: "Seafood", re: /Seafood (meal|dish)|Meat or Seafood/ },
-  { id: "cat_salad", g: "category", name: "Salads", card: "salad", category: "Salad", re: /Salads?\b/ },
+  { id: "Grain", g: "kind", name: "Grains", card: "bread", tag: "Grain", need: "Grain", re: /Grains?\b/ },
+  { id: "cat_meat", g: "category", name: "Meat Meals", card: "grilled_steak", family: "Meat", re: /Meat (Meal|meal|dish)|Meat or Seafood/ },
+  { id: "cat_seafood", g: "category", name: "Seafood Meals", card: "ceviche", family: "Seafood", re: /Seafood (Meal|meal|dish)|Meat or Seafood/ },
+  { id: "cat_salad", g: "category", name: "Vegetable Meals", card: "salad", family: "Vegetable", re: /Vegetable Meals?\b/ },
+  { id: "cat_appetizer", g: "category", name: "Appetizers", card: "salad", category: "Appetizer", re: /Appetizers?\b/ },
+  { id: "cat_main", g: "category", name: "Mains", card: "hamburger", category: "Main", re: /\bMains?\b/ },
   { id: "cat_dessert", g: "category", name: "Desserts", card: "chocolate_cake", category: "Dessert", re: /Desserts?\b/ },
   { id: "cat_side", g: "category", name: "Sides", card: "mashed_potatoes", category: "Side", re: /\bSides?\b/ },
-  { id: "cat_sauce", g: "category", name: "Sauces & dips", card: "vinaigrette", category: "Sauce & Dip", re: /Sauce & Dip/ },
+  { id: "cat_sauce", g: "category", name: "Next Station Meals", card: "guacamole", re: /Next Station Meal/ },
   { id: "station_perks", g: "board", name: "Station perks & levels", stationAll: true, re: /\bthis station gain|output on this station/ },
   { id: "card_draws", g: "board", name: "Card picks & merchant", re: /card picks|merchant|appear .* as often/ },
   { id: "other_stations", g: "board", name: "Other stations", re: /next Station|another Station|each Station|on either side/ },
@@ -319,7 +322,7 @@ const T = Object.fromEntries(TECH.map((t) => [t.id, t]));
 
 /* Game hooks: cards, stations, condiments and chefs that touch each mechanic. */
 const ITEMS = [
-  ...DATA.cards.map((c) => ({ id: c.id, name: c.name, icon: c.icon, what: c.type, text: c.description.plain, tags: c.tags, type: c.type, category: c.category, recipe: (c.recipe_cards || []).length || Object.keys(c.recipe || {}).length })),
+  ...DATA.cards.map((c) => ({ id: c.id, name: c.name, icon: c.icon, what: c.type, text: c.description.plain, tags: c.tags, type: c.type, category: c.category, family: c.family, recipe: (c.recipe_cards || []).length || Object.keys(c.recipe || {}).length })),
   ...DATA.stations.map((s) => ({ id: s.id, name: s.name, icon: s.icon, what: "Station", station: true,
     text: [...(s.level_perks || []), ...(s.choices || []), ...(s.capstones || [])].map((p) => p.plain).join(". "),
     // Kinds the setup asks for; older exports only have `needs` keyed by label.
@@ -331,7 +334,7 @@ const ITEMS = [
 MECH.forEach((m) => {
   m.hooks = ITEMS.filter((it) => (m.re && m.re.test(it.text)) || (m.tag && (it.tags || []).includes(m.tag)) || (m.type && it.type === m.type)
     || (m.need && it.needs && it.needs[m.need]) || (m.recipe && it.recipe) || (m.id === "condiments" && it.condiment)
-    || (m.category && it.category === m.category) || (m.variety && it.variety)
+    || (m.category && it.category === m.category) || (m.family && it.family === m.family) || (m.variety && it.variety)
     || (m.stationAll && it.station) || (m.chefAll && it.chef));
   m.needT = TECH.filter((t) => t.map.needs.includes(m.id)).map((t) => t.id);
   m.giveT = TECH.filter((t) => t.map.gives.includes(m.id)).map((t) => t.id);
