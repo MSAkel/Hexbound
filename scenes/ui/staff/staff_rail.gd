@@ -34,6 +34,13 @@ var _has_drop_origin := false
 # Controller: focused slot, and the slot of the staff member being carried (-1 when none).
 var _controller_focus := -1
 var _controller_held := -1
+# Drag ghost motion, matching a dragged hand card (CardPlacementHandler's GHOST_* constants):
+# it pops in, trails the cursor, leans into horizontal travel and bobs.
+var _ghost_position := Vector2.ZERO
+var _ghost_tilt := 0.0
+var _ghost_float_time := 0.0
+var _ghost_pickup_scale := 1.0
+var _pickup_tween: Tween
 
 
 func _ready() -> void:
@@ -66,9 +73,10 @@ func _ready() -> void:
 	_layout.call_deferred()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _drag_slot >= 0:
-		_place_ghost_at_mouse()
+		_ghost_float_time += delta
+		_update_ghost_motion(delta)
 		_update_drop_targets()
 
 
@@ -112,13 +120,15 @@ func _layout() -> void:
 	if not is_instance_valid(_tile_map):
 		_tile_map = _find_tile_map()
 	var centers: Array[Vector2] = []
+	var float_points: Array[Vector2] = []
 	for slot: StaffSlot in _slots:
 		centers.append(slot.get_global_center())
+		float_points.append(slot.get_global_float_point())
 	if not _slots.is_empty():
 		_ghost.size = _slots[0].size
 	# Bolts and payout text start at the Technique, so the board needs to know where each one is.
 	if _tile_map != null:
-		_tile_map.set_staff_screen_centers(centers)
+		_tile_map.set_staff_screen_centers(centers, float_points)
 
 
 ## Staff stay up for the run, the merchant and the card pick. Every other overlay hides them.
@@ -167,13 +177,61 @@ func _on_slot_drag_started(index: int) -> void:
 	_ghost.set_staff(staff)
 	_ghost.modulate = Color.WHITE
 	_ghost.show()
-	_place_ghost_at_mouse()
+	_start_ghost_motion()
 	_refresh()
 	EventBus.staff_drag_started.emit(index)
 
 
-func _place_ghost_at_mouse() -> void:
-	_ghost.global_position = get_global_mouse_position() - _ghost.size * 0.5
+func _ghost_target_position() -> Vector2:
+	return get_global_mouse_position() - _ghost.size * 0.5
+
+
+func _start_ghost_motion() -> void:
+	_kill_pickup_tween()
+	_ghost_float_time = 0.0
+	_ghost_tilt = 0.0
+	_ghost_position = _ghost_target_position()
+	_ghost_pickup_scale = 1.0
+	if not GameManager.skip_presentation:
+		_ghost_pickup_scale = CardPlacementHandler.GHOST_PICKUP_START_SCALE
+		_pickup_tween = create_tween()
+		_pickup_tween.tween_property(
+			self, "_ghost_pickup_scale", 1.0, CardPlacementHandler.GHOST_PICKUP_DURATION
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_update_ghost_motion(0.0)
+
+
+## Trails the ghost behind the cursor with a little lag, lean and bob, like a dragged hand card.
+func _update_ghost_motion(delta: float) -> void:
+	var previous_x := _ghost_position.x
+	_ghost_position = _ghost_position.lerp(
+		_ghost_target_position(), 1.0 - exp(-CardPlacementHandler.GHOST_FOLLOW_SPEED * delta)
+	)
+	if delta > 0.0:
+		var max_tilt := deg_to_rad(CardPlacementHandler.GHOST_MAX_TILT_DEGREES)
+		var target_tilt := clampf(
+			(_ghost_position.x - previous_x) / delta * CardPlacementHandler.GHOST_TILT_PER_SPEED,
+			-max_tilt,
+			max_tilt
+		)
+		_ghost_tilt = lerpf(
+			_ghost_tilt, target_tilt, 1.0 - exp(-CardPlacementHandler.GHOST_TILT_SPEED * delta)
+		)
+	var wave := sin(_ghost_float_time * TAU * CardPlacementHandler.GHOST_FLOAT_HZ)
+	_ghost.global_position = _ghost_position + Vector2(
+		0.0,
+		CardPlacementHandler.GHOST_LIFT_OFFSET + wave * CardPlacementHandler.GHOST_FLOAT_AMPLITUDE
+	)
+	_ghost.set_drag_pose(
+		_ghost_tilt,
+		(1.0 + wave * CardPlacementHandler.GHOST_FLOAT_SCALE_PULSE) * _ghost_pickup_scale
+	)
+
+
+func _kill_pickup_tween() -> void:
+	if _pickup_tween != null and _pickup_tween.is_valid():
+		_pickup_tween.kill()
+	_pickup_tween = null
 
 
 func _slot_under_mouse() -> int:
@@ -200,7 +258,8 @@ func _finish_drop() -> void:
 	if source < 0:
 		return
 	var target := _slot_under_mouse()
-	_drop_origin = get_global_mouse_position()
+	# The ghost trails the cursor, so the landing starts where the ghost is drawn.
+	_drop_origin = _ghost.get_global_center()
 
 	if target >= 0 and target != source:
 		_has_drop_origin = true
@@ -229,6 +288,8 @@ func _end_drag() -> void:
 	if _drag_slot >= 0 and _drag_slot < _slots.size():
 		_slots[_drag_slot].clear_press()
 	_drag_slot = -1
+	_kill_pickup_tween()
+	_ghost.reset_drag_pose()
 	_ghost.hide()
 	_clear_drop_targets()
 	_refresh()

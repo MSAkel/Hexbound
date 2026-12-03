@@ -37,6 +37,8 @@ const COPY_GHOST_DURATION := 0.5
 const REJECT_SHAKE_PX := 7.0
 const REJECT_DURATION := 0.22
 const DUST_COLOR := Color(0.93, 0.88, 0.78, 0.9)
+# Payout text start below the slot's bottom edge (FloatingText rises 34 px). Untuned.
+const PAYOUT_FLOAT_GAP := 48.0
 
 @export var slot_index: int = 0
 
@@ -123,9 +125,28 @@ func clear_press() -> void:
 	_press_held = false
 
 
+## Ghost only. Lean and scale while riding the cursor, driven each frame by StaffRail.
+func set_drag_pose(tilt: float, scale_factor: float) -> void:
+	_kill_motion()
+	_token.rotation = tilt
+	_token.scale = Vector2.ONE * scale_factor
+
+
+## Ghost only. Upright and rest scale again.
+func reset_drag_pose() -> void:
+	_token.rotation = 0.0
+	_token.scale = _rest_scale()
+
+
 ## Screen-space center, used as the start or end of a travel arc.
 func get_global_center() -> Vector2:
 	return global_position + size * 0.5
+
+
+## Where this Technique's payout text (Flavour, Mult, xMult, Gold) floats: just under the slot,
+## low enough that the text's rise ends below the slot's bottom edge.
+func get_global_float_point() -> Vector2:
+	return global_position + Vector2(size.x * 0.5, size.y + PAYOUT_FLOAT_GAP)
 
 
 #region --- Animations ---
@@ -268,6 +289,7 @@ func _kill_motion() -> void:
 		_motion_tween.kill()
 	_motion_tween = null
 	_token.position = Vector2.ZERO
+	_token.rotation = 0.0
 	_token.scale = _rest_scale()
 	_token.modulate.a = 1.0
 	_token.z_index = 0
@@ -276,6 +298,7 @@ func _kill_motion() -> void:
 func _finish_motion() -> void:
 	_motion_tween = null
 	_token.position = Vector2.ZERO
+	_token.rotation = 0.0
 	_token.scale = _rest_scale()
 	_token.modulate.a = 1.0
 	_token.z_index = 0

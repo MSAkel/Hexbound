@@ -13,9 +13,13 @@ const SEASONING_IDS: Array[String] = ["salt", "black_pepper"]
 func _before_trigger(tile: Hex) -> void:
 	if not is_recipe_ready(tile):
 		return
-	for _i in _garnish_sources(tile):
+	for source: TileCard in _garnish_sources(tile):
 		if not add_garnish():
 			break
+		# The Garnish icon flies from the card that gave it.
+		var source_hex := _hex_for(tile, source)
+		if source_hex != null:
+			source._create_garnish_floating_text(source_hex, self)
 
 
 func _meal_outputs(_tile: Hex, _preview: bool) -> Dictionary:
@@ -29,14 +33,19 @@ func get_trigger_preview_coords(hover_tile: Hex) -> Array[Vector2i]:
 	return coords
 
 
-func _garnish_sources(tile: Hex) -> int:
-	var sources := 0
+## One card per Garnish source: the first Salt and first Black Pepper on its station, and the first
+## Wine being served.
+func _garnish_sources(tile: Hex) -> Array[TileCard]:
+	var sources: Array[TileCard] = []
 	var seasonings := _station_seasonings(tile)
 	for card_id: String in SEASONING_IDS:
-		if seasonings.any(func(card: TileCard) -> bool: return card.id == card_id):
-			sources += 1
-	if not _serving_wines(tile).is_empty():
-		sources += 1
+		for card: TileCard in seasonings:
+			if card.id == card_id:
+				sources.append(card)
+				break
+	var wines := _serving_wines(tile)
+	if not wines.is_empty():
+		sources.append(wines[0])
 	return sources
 
 

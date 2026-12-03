@@ -82,6 +82,8 @@ var _flash_segment_generation: int = 0
 var _condiment_target_coords: Array[Vector2i] = []
 ## Screen-space centers of the staff hexes, one per station. See set_staff_screen_centers().
 var _staff_screen_centers: Array[Vector2] = []
+## Screen-space points just under each staff slot, where its payout text floats.
+var _staff_screen_float_points: Array[Vector2] = []
 
 ## Gold wash on a dedicated layer so dish recipe seats do not recolor other rune highlights.
 const DISH_RECIPE_GOLD_MODULATE := Color(1.35, 1.05, 0.25, 1.0)
@@ -1229,8 +1231,18 @@ func run_after_trigger_link(source_hex: Hex, callback: Callable) -> void:
 #region Staff column anchors
 
 ## Screen positions of the staff hexes, pushed by the staff column UI. Empty on headless boards.
-func set_staff_screen_centers(centers: Array[Vector2]) -> void:
+func set_staff_screen_centers(centers: Array[Vector2], float_points: Array[Vector2] = []) -> void:
 	_staff_screen_centers = centers
+	_staff_screen_float_points = float_points
+
+
+## Scene-global point under a staff slot where its Flavour, Mult, xMult and Gold payouts float.
+## Without the staff UI (headless boards) it falls back to the cooking Station's badge.
+func get_staff_float_anchor_global(slot_index: int, station_index: int) -> Vector2:
+	if slot_index >= 0 and slot_index < _staff_screen_float_points.size() and is_inside_tree():
+		var canvas_xform: Transform2D = base_layer.get_global_transform_with_canvas()
+		return to_global(canvas_xform.affine_inverse() * _staff_screen_float_points[slot_index])
+	return get_segment_float_anchor_global(station_index)
 
 
 ## Map-local center of the staff hex linked to a station. The column is fixed on screen,
@@ -1318,9 +1330,10 @@ func create_floating_text(
 	turn_resolver.create_floating_text(pos, text, color, icon, target_icon, garnished)
 
 
-## Flies an effect icon (Garnish, Retrigger) from one scene-global position to another.
-func create_effect_flight(from_pos: Vector2, to_pos: Vector2, icon: Texture2D) -> void:
-	turn_resolver.create_effect_flight(from_pos, to_pos, icon)
+## Flies an effect icon (Garnish, Retrigger) from one scene-global position to another. Pass the
+## target Hex so a Garnish badge appears when the icon lands.
+func create_effect_flight(from_pos: Vector2, to_pos: Vector2, icon: Texture2D, target_hex: Hex = null) -> void:
+	turn_resolver.create_effect_flight(from_pos, to_pos, icon, target_hex)
 
 
 ## True while a hand card is snapping onto a hex and has not committed yet.

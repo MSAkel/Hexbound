@@ -515,11 +515,18 @@ const EFFECT_FLY_DURATION := 0.35
 const EFFECT_FLY_END_SCALE := 0.8
 const EFFECT_FLY_FADE := 0.12
 const EFFECT_FLY_ICON_SIZE := 44.0
+# Garnish flights still on their way, per target Hex.
+var _garnish_flights_in_air: Dictionary = {}
 
 
-func create_effect_flight(from_world: Vector2, to_world: Vector2, icon: Texture2D) -> void:
+## Flies icon from from_world to to_world. A Garnish icon aimed at target_hex holds back that card's
+## Garnish badge until it lands (see _on_tile_card_garnished).
+func create_effect_flight(from_world: Vector2, to_world: Vector2, icon: Texture2D, target_hex: Hex = null) -> void:
 	if GameManager.skip_presentation or icon == null:
 		return
+	var holds_badge := target_hex != null and icon == TileCard.ICON_GARNISH
+	if holds_badge:
+		_garnish_flights_in_air[target_hex] = int(_garnish_flights_in_air.get(target_hex, 0)) + 1
 	var sprite := Sprite2D.new()
 	sprite.texture = icon
 	var base_scale := EFFECT_FLY_ICON_SIZE / maxf(1.0, float(maxi(icon.get_width(), icon.get_height())))
@@ -533,8 +540,26 @@ func create_effect_flight(from_world: Vector2, to_world: Vector2, icon: Texture2
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(sprite, "scale", Vector2.ONE * base_scale * EFFECT_FLY_END_SCALE, EFFECT_FLY_DURATION / speed)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if holds_badge:
+		tween.chain().tween_callback(_on_garnish_flight_landed.bind(target_hex))
 	tween.chain().tween_property(sprite, "modulate:a", 0.0, EFFECT_FLY_FADE / speed)
 	tween.chain().tween_callback(sprite.queue_free)
+
+
+## True while a Garnish icon is flying to hex (its badge waits for it).
+func is_garnish_flight_incoming(hex: Hex) -> bool:
+	return int(_garnish_flights_in_air.get(hex, 0)) > 0
+
+
+func _on_garnish_flight_landed(hex: Hex) -> void:
+	var left := int(_garnish_flights_in_air.get(hex, 0)) - 1
+	if left > 0:
+		_garnish_flights_in_air[hex] = left
+	else:
+		_garnish_flights_in_air.erase(hex)
+	if is_instance_valid(hex):
+		AudioManager.play_sfx(UISounds.GARNISH)
+		_show_garnish_badge(hex)
 
 
 func _spawn_floating_text(
@@ -582,12 +607,22 @@ func _on_tile_card_garnished(rune: TileCard) -> void:
 	if GameManager.skip_presentation:
 		hex.start_garnish_badge(rune.garnish_stacks)
 		return
+	# A card or Technique giving the Garnish flies its icon in right after this, in the same frame.
+	# Wait for the frame's end: if a flight is on its way the badge shows when it lands.
+	_reveal_garnish_badge.call_deferred(hex)
 
-	# The icon pops up over the card and shrinks into its corner badge. Wait until it lands.
+
+func _reveal_garnish_badge(hex: Hex) -> void:
+	if not is_instance_valid(hex) or is_garnish_flight_incoming(hex):
+		return
 	AudioManager.play_sfx(UISounds.GARNISH)
-	var intro := hex.start_garnish_badge(rune.garnish_stacks, true)
-	# _wait_pace divides by game speed; the intro length already has.
-	await _wait_pace(intro * GameManager.game_speed)
+	_show_garnish_badge(hex)
+
+
+func _show_garnish_badge(hex: Hex) -> void:
+	var card := hex.active_tile_card
+	if card != null and card.is_garnished:
+		hex.start_garnish_badge(card.garnish_stacks)
 
 
 ## Unspent one-shot scale ends with the Hour. A Garnish that boosted its card this Hour spends an

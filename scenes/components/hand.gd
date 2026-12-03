@@ -104,6 +104,9 @@ var _discard_tween: Tween = null
 ## interaction restore leave them alone until they land.
 var _deal_queue: Array[CardUI] = []
 var _deal_tween: Tween = null
+## Cards the Discard button drew while the old hand was still flying to the chef portrait. They are
+## added and dealt once that flight lands, so the two animations don't overlap in the same row.
+var _redraw_pending: Array[TileCard] = []
 
 func _ready() -> void:
 	_base_separation = get_theme_constant("separation")
@@ -180,6 +183,10 @@ func _on_cards_drawn(cards: Array[TileCard]) -> void:
 	# to the chef portrait and frees itself when it lands.
 	if not DeckManager.is_redrawing:
 		_free_discarded_cards()
+	elif _discard_tween != null and _discard_tween.is_valid():
+		# The Discard button: deal the new hand once the old one has left the row.
+		_redraw_pending.append_array(cards)
+		return
 	var added: Array[CardUI] = []
 	for card: TileCard in cards:
 		added.append(_add_card(card))
@@ -507,7 +514,8 @@ func _check_auto_end_turn_after_card_removed() -> void:
 
 ## The End Hour button and the last play of an Hour both land here.
 func end_hour() -> void:
-	if GameManager.is_processing_turn or RoundFlow.is_transitioning() or _hand_hidden:
+	if GameManager.is_processing_turn or RoundFlow.is_transitioning() or _hand_hidden \
+			or not _redraw_pending.is_empty():
 		return
 	EventBus.turn_ended.emit()
 	AudioManager.play_end_turn_bell()
@@ -533,6 +541,7 @@ func can_end_hour() -> bool:
 		and not GameManager.is_processing_turn
 		and not RoundFlow.is_transitioning()
 		and _placement_focus_card == null
+		and _redraw_pending.is_empty()
 	)
 
 
@@ -930,7 +939,31 @@ func _fling_discarded_cards() -> void:
 			.set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_discard_tween.tween_property(card, "modulate:a", 0.0, duration * DISCARD_FADE_OUT) \
 			.set_delay(delay + duration * (1.0 - DISCARD_FADE_OUT))
-	_discard_tween.finished.connect(_free_discarded_cards)
+	_discard_tween.finished.connect(_on_discard_flight_finished)
+
+
+func _on_discard_flight_finished() -> void:
+	_free_discarded_cards()
+	_deal_redraw_pending()
+
+
+## Adds and deals the cards the Discard button drew while the old hand was in flight.
+func _deal_redraw_pending() -> void:
+	if _redraw_pending.is_empty():
+		return
+	var cards := _redraw_pending.duplicate()
+	_redraw_pending.clear()
+	var added: Array[CardUI] = []
+	for card: TileCard in cards:
+		# Skip anything DeckManager no longer holds in the hand.
+		if DeckManager.hand.has(card):
+			added.append(_add_card(card))
+	if added.is_empty():
+		return
+	if _hand_hidden:
+		_deal_queue.append_array(added)
+		return
+	_deal_cards(added)
 
 
 func _set_discard_pose(t: float, card: CardUI, start: Vector2, end: Vector2) -> void:
@@ -965,6 +998,7 @@ func restore_hand_state(state: Dictionary) -> void:
 	_hand_hidden = true
 	_cancel_deal()
 	_free_discarded_cards()
+	_redraw_pending.clear()
 
 	for child in get_children():
 		if child is CardUI:

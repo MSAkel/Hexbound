@@ -139,9 +139,11 @@ func refresh_own_visuals() -> void:
 	card_icon_ui.apply_resting_modulate(target_modulate)
 	card_icon_ui.refresh_output_chip(active_tile_card)
 	card_icon_ui.refresh_condiment_badges(active_tile_card, coordinates)
-	# Restore the garnish badge after load or chip refresh. Its intro is not replayed.
+	# Restore the garnish badge after load or chip refresh. A Garnish icon still flying in shows it
+	# when it lands.
 	if active_tile_card.is_garnished:
-		card_icon_ui.start_garnish_badge(active_tile_card.garnish_stacks)
+		if map == null or map.turn_resolver == null or not map.turn_resolver.is_garnish_flight_incoming(self):
+			card_icon_ui.start_garnish_badge(active_tile_card.garnish_stacks)
 	else:
 		card_icon_ui.stop_garnish_badge()
 
@@ -229,10 +231,10 @@ func play_star_gain() -> void:
 	card_icon_ui.play_star_gain(active_tile_card.star_level)
 
 
-func start_garnish_badge(stacks: int = 1, animate: bool = false) -> float:
+func start_garnish_badge(stacks: int = 1) -> void:
 	if card_icon_ui == null:
-		return 0.0
-	return card_icon_ui.start_garnish_badge(stacks, animate)
+		return
+	card_icon_ui.start_garnish_badge(stacks)
 
 
 func stop_garnish_badge() -> void:

@@ -29,8 +29,6 @@ extends Control
 @onready var _garnish_stack_label: Label = $GarnishStackLabel
 @onready var _star_label: Label = $Container/StarLabel
 
-var _garnish_badge_tween: Tween = null
-var _garnish_badge_rest_position := Vector2.ZERO
 @onready var hex_stroke: HexStroke = $HexStroke
 @onready var output_chip: PanelContainer = $Container/OutputChip
 @onready var output_chip_icon: TextureRect = $Container/OutputChip/OutputChipRow/OutputChipIcon
@@ -109,17 +107,6 @@ const OUTPUT_CHIP_BOTTOM_INSET := 25.0
 const OUTPUT_CHIP_SIDE_INSET := 25.0
 # Smallest gap kept between the two chips. Wide pairs spill past the side insets evenly instead.
 const OUTPUT_CHIP_GAP := 2.0
-# Garnish badge intro: pops up this many times its resting size over the card, then shrinks
-# into its corner. Durations are at game speed 1.
-const GARNISH_BADGE_INTRO_SCALE := 4.0
-const GARNISH_BADGE_POP_DURATION := 0.14
-const GARNISH_BADGE_HOLD_DURATION := 0.16
-const GARNISH_BADGE_SHRINK_DURATION := 0.24
-const GARNISH_BADGE_LAND_BUMP := 1.18
-# Above the card art and hex stroke while flying in; the scene's resting z after.
-const GARNISH_BADGE_INTRO_Z := 12
-const GARNISH_BADGE_REST_Z := 7
-
 #endregion
 
 #region Setup and board chip
@@ -129,8 +116,6 @@ func _ready() -> void:
 	for emitter in [placement_smoke, placement_dust, placement_slash]:
 		if emitter != null:
 			emitter.position = center
-	if garnish_badge != null:
-		_garnish_badge_rest_position = garnish_badge.position
 
 
 ## Binds [param rune] to the embedded icon and builds its board-specific overlays.
@@ -767,85 +752,20 @@ func play_segment_result_animation() -> void:
 #region Ongoing resolution effects
 
 ## Shows the garnish badge in the token's top-right corner, with the stack scale beside it once
-## stacked. With [param animate] the icon first pops up large over the card centre, then shrinks
-## into its corner. Returns how long until the badge has landed (0 without animation).
-func start_garnish_badge(stacks: int = 1, animate: bool = false) -> float:
+## stacked. A Garnish from a card or Technique flies its icon in first (HexTurnResolver).
+func start_garnish_badge(stacks: int = 1) -> void:
 	if garnish_badge == null:
-		return 0.0
+		return
 	_refresh_garnish_stack_label(stacks)
-	if not animate:
-		# A refresh mid-intro keeps the intro running; it lands in the same spot.
-		if _garnish_badge_tween == null or not _garnish_badge_tween.is_valid():
-			_rest_garnish_badge()
-		garnish_badge.show()
-		return 0.0
-	return _play_garnish_badge_intro()
+	garnish_badge.show()
 
 
-## Hides the garnish badge and stops its intro.
+## Hides the garnish badge.
 func stop_garnish_badge() -> void:
 	if _garnish_stack_label != null:
 		_garnish_stack_label.hide()
-	if garnish_badge == null:
-		return
-	_kill_garnish_badge_tween()
-	_rest_garnish_badge()
-	garnish_badge.hide()
-
-
-func _play_garnish_badge_intro() -> float:
-	_kill_garnish_badge_tween()
-	var speed := GameManager.game_speed
-	var pop := GARNISH_BADGE_POP_DURATION / speed
-	var hold := GARNISH_BADGE_HOLD_DURATION / speed
-	var shrink := GARNISH_BADGE_SHRINK_DURATION / speed
-
-	# Start with the badge's pivot on the token centre, then fly it back to its corner.
-	garnish_badge.position = size * 0.5 - garnish_badge.pivot_offset
-	garnish_badge.scale = Vector2.ONE * GARNISH_BADGE_INTRO_SCALE * 0.6
-	garnish_badge.modulate = Color(1, 1, 1, 0)
-	garnish_badge.z_index = GARNISH_BADGE_INTRO_Z
-	garnish_badge.show()
-
-	_garnish_badge_tween = create_tween()
-	_garnish_badge_tween.set_parallel(true)
-	_garnish_badge_tween.tween_property(
-		garnish_badge, "scale", Vector2.ONE * GARNISH_BADGE_INTRO_SCALE, pop
-	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_garnish_badge_tween.tween_property(garnish_badge, "modulate", Color.WHITE, pop * 0.6)
-	_garnish_badge_tween.set_parallel(false)
-	_garnish_badge_tween.tween_interval(hold)
-	_garnish_badge_tween.tween_property(
-		garnish_badge, "position", _garnish_badge_rest_position, shrink
-	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_garnish_badge_tween.parallel().tween_property(
-		garnish_badge, "scale", Vector2.ONE, shrink
-	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	# Small settle bump once it lands in the corner.
-	_garnish_badge_tween.tween_property(
-		garnish_badge, "scale", Vector2.ONE * GARNISH_BADGE_LAND_BUMP, shrink * 0.3
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_garnish_badge_tween.tween_property(
-		garnish_badge, "scale", Vector2.ONE, shrink * 0.4
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_garnish_badge_tween.tween_callback(func() -> void:
-		_garnish_badge_tween = null
-		_rest_garnish_badge()
-	)
-	return pop + hold + shrink
-
-
-func _kill_garnish_badge_tween() -> void:
-	if _garnish_badge_tween != null and _garnish_badge_tween.is_valid():
-		_garnish_badge_tween.kill()
-	_garnish_badge_tween = null
-
-
-func _rest_garnish_badge() -> void:
-	garnish_badge.position = _garnish_badge_rest_position
-	garnish_badge.scale = Vector2.ONE
-	garnish_badge.modulate = Color.WHITE
-	garnish_badge.z_index = GARNISH_BADGE_REST_Z
+	if garnish_badge != null:
+		garnish_badge.hide()
 
 
 func _refresh_garnish_stack_label(stacks: int) -> void:

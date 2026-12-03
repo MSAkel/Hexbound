@@ -19,6 +19,7 @@ func _ready() -> void:
 	_check_merchant_shelf()
 	_check_chef_rewards()
 	_check_unlock_all()
+	_check_kit_card_ids()
 	if _failures > 0:
 		print("[content] FAILED: %d check(s)" % _failures)
 	else:
@@ -34,6 +35,29 @@ func _check(check_name: String, passed: bool, detail: String) -> void:
 	print("[content] FAIL %s: %s" % [check_name, detail])
 	# Also an ERROR: line, which godot_checks.sh's log scan treats as a failure.
 	push_error("Content check failed: %s (%s)" % [check_name, detail])
+
+
+## Every card id in a Station kit or a chef's kit_swaps must name a real card. An unknown id is
+## skipped without an error when a deck is built, so a renamed card (meat -> beef) went unnoticed.
+func _check_kit_card_ids() -> void:
+	var problems: Array[String] = []
+	for kit: StationKit in ChefRegistry.get_station_kits():
+		for card_id: String in kit.cards:
+			if not _is_known_kit_entry(card_id):
+				problems.append("%s kit: %s" % [kit.station_id, card_id])
+	for chef: ChefDefinition in ChefRegistry.get_all_chefs():
+		for swap: String in chef.kit_swaps:
+			var halves := swap.split("=")
+			if halves.size() != 2 or not _is_known_kit_entry(halves[1].strip_edges()):
+				problems.append("%s kit_swaps: %s" % [chef.id, swap])
+	_check("Kit card ids", problems.is_empty(),
+		"every kit and kit swap names a real card" if problems.is_empty() else ", ".join(problems))
+
+
+func _is_known_kit_entry(card_id: String) -> bool:
+	if card_id.begins_with(ChefDefinition.RANDOM_PREFIX):
+		return true
+	return GameManager.get_tile_card_by_id(card_id) != null
 
 
 func _check_techniques() -> void:

@@ -280,17 +280,31 @@ func get_inspect_recipe_text(_tile: Hex = null) -> String:
 	return "Recipe: %s" % bag
 
 
-## Same as get_inspect_recipe_text, as BBCode with each item's icon on its left (named cards show
-## their own icon, kinds show the kind icon). icon_size is the icon height in pixels.
-func get_inspect_recipe_bbcode(icon_size: int) -> String:
-	var parts := _recipe_icon_parts(icon_size)
-	if parts.is_empty():
-		return ""
-	var bag := ", ".join(parts)
-	var waived := get_waived_ingredient_slots()
-	if waived > 0:
-		bag = "%s (any %d Ingredient optional)" % [bag, waived]
-	return "Recipe: %s" % bag
+## One entry per requirement, in inspect text order, with how many of it the Meal's station
+## already holds (same counting as is_recipe_ready, waived slots not applied). A null tile has none.
+func get_recipe_requirements(tile: Hex) -> Array[StationType.Requirement]:
+	var out: Array[StationType.Requirement] = []
+	var cards: Array[TileCard] = _station_cards(tile)
+	for card_id: String in recipe_required_card_ids:
+		var template := GameManager.get_tile_card_by_id(card_id)
+		var label := template.name if template != null else card_id.capitalize()
+		var icon_texture: Texture2D = template.icon if template != null else null
+		var have := 1 if cards.any(func(card: TileCard) -> bool: return card.id == card_id) else 0
+		out.append(StationType.Requirement.new(label, icon_texture, 1, have))
+	var counts := _recipe_slot_counts()
+	for tag: StringName in counts:
+		var count := int(counts[tag])
+		if count <= 0:
+			continue
+		var label := GameTerms.get_ingredient_kind_label(tag)
+		# Kitchenware and Seafood read the same singular and plural.
+		if count > 1 and tag != TAG_KITCHENWARE and tag != TAG_SEAFOOD:
+			label += "s"
+		var have := count - _missing_for_tag(cards, tag)
+		out.append(StationType.Requirement.new(
+			"%d %s" % [count, label], FeastStatIcons.get_ingredient_kind_icon(tag), count, have
+		))
+	return out
 
 
 ## Hover tooltip copy for a Meal card: one requirement per line, each with its icon on the left.

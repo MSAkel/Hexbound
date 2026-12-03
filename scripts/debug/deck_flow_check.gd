@@ -70,7 +70,9 @@ func _run() -> void:
 	_check(DeckManager.discard_pile.size() == pile_before + DeckManager.HOUR_DRAW, "Discard moved the hand to the discard pile")
 	_check(DeckManager.hand.size() == DeckManager.HOUR_DRAW, "Discard drew a full new hand")
 	_check(DeckManager.plays_left() == DeckManager.PLAYS_PER_HOUR, "Discard used no play")
-	await _wait_until(func() -> bool: return _hand_ui_count(hand) == DeckManager.HOUR_DRAW, "the redrawn hand to show")
+	# The new hand is dealt once the old one has flown to the chef portrait.
+	await _wait_until(func() -> bool: return _hand_ui_count(hand) == DeckManager.HOUR_DRAW and hand.can_end_hour(), "the redrawn hand to show")
+	_check(_hand_ids_shown(hand) == _hand_ids(), "the redrawn hand shows the new cards")
 
 	# Hour 2: End Hour with no plays.
 	var discard_before := DeckManager.discard_pile.size()
@@ -187,6 +189,13 @@ func _hand_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for card: TileCard in DeckManager.hand:
 		ids.append(String(card.id))
+	return ids
+
+
+func _hand_ids_shown(hand: Hand) -> Array[String]:
+	var ids: Array[String] = []
+	for card_ui: CardUI in _hand_cards(hand):
+		ids.append(String((card_ui.card as TileCard).id))
 	return ids
 
 

@@ -7,9 +7,7 @@ extends Control
 @onready var rarity_label: Label = $VBoxContainer/RunePanelContainer/RuneVBox/NameRow/RarityBadge/RarityLabel
 @onready var card_subtitle: RichTextLabel = $VBoxContainer/RunePanelContainer/RuneVBox/RuneSubtitle
 @onready var card_chip_line: Label = $VBoxContainer/RunePanelContainer/RuneVBox/RuneChipLine
-@onready var card_recipe_line: RichTextLabel = $VBoxContainer/RunePanelContainer/RuneVBox/RuneRecipeLine
-## Icon height beside each Meal requirement on the recipe line (about the text size).
-const RECIPE_ICON_SIZE := 24
+@onready var card_recipe_line: TilePanelRecipe = $VBoxContainer/RunePanelContainer/RuneVBox/RuneRecipe
 @onready var card_description: RichTextLabel = $VBoxContainer/RunePanelContainer/RuneVBox/RuneDescription
 @onready var card_bonus_line: Label = $VBoxContainer/RunePanelContainer/RuneVBox/RuneBonusLine
 @onready var condiment_fuse_line: Label = $VBoxContainer/RunePanelContainer/RuneVBox/CondimentFuseLine
@@ -213,12 +211,7 @@ func _set_recipe_line(card: TileCard) -> void:
 	if meal == null:
 		card_recipe_line.hide()
 		return
-	var recipe_text := meal.get_inspect_recipe_bbcode(RECIPE_ICON_SIZE)
-	if recipe_text.is_empty():
-		card_recipe_line.hide()
-		return
-	card_recipe_line.text = recipe_text
-	card_recipe_line.show()
+	card_recipe_line.show_meal(meal, hex)
 
 
 func _set_rarity_badge(card: Card) -> void:

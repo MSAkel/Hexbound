@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://8qge5btjbib0" path="res://assets/gui/panels/tooltip.png" id="2_8qrfl"]
 [ext_resource type="PackedScene" uid="uid://dgghwt6uw18en" path="res://scenes/cards/card_icon/card_icon.tscn" id="3_cardicon"]
 [ext_resource type="Texture2D" uid="uid://e5q8k2i0mwqw" path="res://assets/gui/panels/tooltip_icon_container.png" id="4_iconbox"]
+[ext_resource type="Script" path="res://scenes/ui/tile_panel_recipe.gd" id="5_recipe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tile_panel_recipe_chip.tscn" id="6_chip"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8qrfl"]
 content_margin_left = 59.0
@@ -123,19 +125,31 @@ theme_override_colors/font_color = Color(0.32, 0.28, 0.2, 1)
 theme_override_font_sizes/font_size = 22
 text = "15"
 
-[node name="RuneRecipeLine" type="RichTextLabel" parent="VBoxContainer/RunePanelContainer/RuneVBox" unique_id=1745057159]
+[node name="RuneRecipe" type="HFlowContainer" parent="VBoxContainer/RunePanelContainer/RuneVBox" unique_id=1745057159]
 visible = false
 custom_minimum_size = Vector2(486, 0)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
-theme_override_colors/default_color = Color(0.38, 0.3, 0.18, 1)
-theme_override_font_sizes/normal_font_size = 22
-bbcode_enabled = true
-text = "Recipe"
-fit_content = true
-scroll_active = false
-autowrap_mode = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+script = ExtResource("5_recipe")
+chip_scene = ExtResource("6_chip")
+
+[node name="Title" type="Label" parent="VBoxContainer/RunePanelContainer/RuneVBox/RuneRecipe" unique_id=1745057160]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.38, 0.3, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "Recipe:"
+
+[node name="Optional" type="Label" parent="VBoxContainer/RunePanelContainer/RuneVBox/RuneRecipe" unique_id=1745057161]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.38, 0.3, 0.18, 1)
+theme_override_font_sizes/font_size = 22
+text = "(any 1 Ingredient optional)"
 
 [node name="RuneDescription" type="RichTextLabel" parent="VBoxContainer/RunePanelContainer/RuneVBox" unique_id=1551846723]
 custom_minimum_size = Vector2(486, 0)

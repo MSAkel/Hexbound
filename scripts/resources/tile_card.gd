@@ -297,16 +297,11 @@ func get_description_text() -> String:
 	return description + String.chr(10) + rule
 
 
+## Hover subtitle: the card kind and its category (such as Seasoning). Role words like Flavour,
+## Mult or Trigger are left out; the description already says what the card does.
 func get_inspect_subtitle() -> String:
 	var type_label := get_card_kind_label().capitalize()
-	var role_label := _get_role_label()
-	var base := ""
-	if type_label.is_empty():
-		base = role_label
-	elif role_label.is_empty() or role_label.to_lower() == type_label.to_lower():
-		base = type_label
-	else:
-		base = "%s  ·  %s" % [type_label, role_label]
+	var base := type_label
 	var tag := get_distinct_recipe_tag_label()
 	var subtitle := base
 	if not tag.is_empty() and tag.to_lower() != type_label.to_lower():
@@ -336,10 +331,6 @@ func get_card_type_display() -> String:
 	if tag.is_empty():
 		return type_label
 	return "%s · %s" % [type_label, tag]
-
-
-func _get_role_label() -> String:
-	return GameTerms.get_role_label(product, support_role)
 
 
 # Default chip: Ingredients show amount plus any station perk. Kitchenware shows its Flavour and role icon.
@@ -841,7 +832,8 @@ func _create_effect_flight(tile: Hex, icon: Texture2D, target: TileCard) -> void
 	tile.map.create_effect_flight(
 		tile.map.floating_text_position_for_hex(tile.coordinates),
 		tile.map.floating_text_position_for_hex(target_tile.coordinates),
-		icon
+		icon,
+		target_tile
 	)
 
 

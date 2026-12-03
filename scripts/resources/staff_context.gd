@@ -173,7 +173,7 @@ func garnish_landed(target: Hex) -> void:
 func _fly_effect(icon: Texture2D, target: Hex) -> void:
 	if map == null or target == null or GameManager.skip_presentation:
 		return
-	map.create_effect_flight(map.get_staff_anchor_global(slot), map.floating_text_position_for_hex(target.coordinates), icon)
+	map.create_effect_flight(map.get_staff_anchor_global(slot), map.floating_text_position_for_hex(target.coordinates), icon, target)
 
 
 ## Plays this slot's activation beat. Pass the affected spot to draw a bolt to it.
@@ -189,5 +189,5 @@ func pulse(target: Hex = null) -> void:
 func _float(text: String, color: Color, icon: Texture2D) -> void:
 	if map == null:
 		return
-	# Payout text shows at the cooking Station, not at the Technique's seat.
-	map.create_floating_text(map.get_segment_float_anchor_global(station), text, color, icon)
+	# Payout text shows just under the Technique's seat.
+	map.create_floating_text(map.get_staff_float_anchor_global(slot, station), text, color, icon)
