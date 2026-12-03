@@ -53,12 +53,12 @@ output_scale = 1.5
 [sub_resource type="Resource" id="choice_1"]
 script = ExtResource("s_serve_bonus")
 description = "Roast Potatoes: Sides served on this station gain +4 {mult}"
-target_meal_categories = Array[int]([6])
+target_meal_courses = Array[int]([6])
 bonus_mult = 4.0
 
 [sub_resource type="Resource" id="capstone_0"]
 script = ExtResource("s_sunday_roast")
-description = "Sunday Roast: a {garnish} from a Sauce & Dip Meal on an adjacent Sauce Station counts twice on Meals here"
+description = "Sunday Roast: a {garnish} from a Next Station Meal on an adjacent Sauce Station counts twice on Meals here"
 extra_stacks = 1
 
 [sub_resource type="Resource" id="capstone_1"]

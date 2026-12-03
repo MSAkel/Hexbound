@@ -9,7 +9,7 @@ extends Resource
 const TAG_ANY_INGREDIENT := &"ingredient"
 const INGREDIENT_KIND_TAGS: Array[StringName] = [
 	TileCard.TAG_VEGETABLE, TileCard.TAG_FRUIT, TileCard.TAG_MEAT, TileCard.TAG_SEAFOOD,
-	TileCard.TAG_DAIRY, TileCard.TAG_SWEET, TileCard.TAG_SEASONING,
+	TileCard.TAG_DAIRY, TileCard.TAG_SWEET, TileCard.TAG_SEASONING, TileCard.TAG_GRAIN,
 ]
 
 @export var id: String = ""
@@ -24,6 +24,10 @@ const INGREDIENT_KIND_TAGS: Array[StringName] = [
 @export var distinct_tags: Array[StringName] = []
 ## Specific cards the station needs, by id (Fry Station needs a Deep Fryer).
 @export var required_card_ids: Array[String] = []
+## Meal families (MealCard.Family values) whose family rule works on this Station: their home.
+## Provisional (Plan B, Dec 2026); the Station rework will change it, probably two families each.
+## Grain has no home: its rule works on every Station (MealRules.is_family_rule_active).
+@export var home_families: Array[int] = []
 ## Perk active at levels 1 to 6. Index 0 is level 1. Each one replaces the previous level's perk.
 @export var level_perks: Array[StationPerk] = []
 ## Two options offered at level 3. The pick stays for the rest of the run, on top of the level perk.

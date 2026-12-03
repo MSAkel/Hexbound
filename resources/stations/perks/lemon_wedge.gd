@@ -11,7 +11,7 @@ func after_card_triggered(seg: int, tile: Hex, card: TileCard) -> void:
 		return
 	for hex: Hex in StationManager.meal_hexes(seg):
 		var drink := hex.active_tile_card as MealCard
-		if StationManager.meal_counts_as(drink, hex, MealCard.MealCategory.BEVERAGE):
+		if StationManager.meal_is_course(drink, hex, MealCard.Course.BEVERAGE):
 			if StationManager.garnish_from(tile, card, drink):
 				state["hour_lemon_wedge"] = true
 				return

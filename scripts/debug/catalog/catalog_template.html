@@ -194,8 +194,9 @@ function sorted(items, getters) {
 }
 const uniq = (arr) => [...new Set(arr)].filter(Boolean).sort();
 const TYPE_ORDER = { Ingredient: 0, Kitchenware: 1, Meal: 2 };
-// Same order as MealCard.MealCategory, so the chips read like a menu.
-const MEAL_CATEGORY_ORDER = ["Meat", "Seafood", "Salad", "Dessert", "Side", "Sauce & Dip", "Beverage"];
+// Meal courses in menu order ("category" holds the course), then families.
+const MEAL_CATEGORY_ORDER = ["Appetizer", "Main", "Side", "Dessert", "Beverage"];
+const MEAL_FAMILY_ORDER = ["Meat", "Seafood", "Vegetable", "Fruit", "Sweet", "Dairy", "Grain"];
 // Kind counts and named cards. Meals that only name cards, like Wine, still get a line.
 function recipeLine(c) {
   const kinds = Object.entries(c.recipe || {}).map(([k, n]) => `${n} ${esc(k)}`);
@@ -211,19 +212,21 @@ function viewCards() {
   if (f.type) items = items.filter((c) => c.type === f.type);
   if (f.tag) items = items.filter((c) => c.tags.includes(f.tag));
   if (f.category) items = items.filter((c) => c.category === f.category);
+  if (f.family) items = items.filter((c) => c.family === f.family);
   if (f.product) items = items.filter((c) => c.product === f.product);
   if (f.starter) items = items.filter((c) => (f.starter === "Starters") === c.starting_hand);
   items = sorted(items, { name: (c) => c.name, type: (c) => TYPE_ORDER[c.type] ?? 9, output: (c) => c.base_amount, price: (c) => c.price });
   const tags = uniq(DATA.cards.flatMap((c) => c.tags)).filter((t) => t !== "Kitchenware" && t !== "Dish");
   const products = uniq(DATA.cards.map((c) => c.product)).filter((p) => p !== "None");
   const categories = MEAL_CATEGORY_ORDER.filter((cat) => DATA.cards.some((c) => c.category === cat));
+  const families = MEAL_FAMILY_ORDER.filter((fam) => DATA.cards.some((c) => c.family === fam));
   return `<div class="filters">${filterChips("type", "Type", ["Ingredient", "Kitchenware", "Meal"])}
-      ${filterChips("tag", "Kind", tags)}${categories.length ? filterChips("category", "Category", categories) : ""}${filterChips("product", "Makes", products)}${filterChips("starter", "Hand", ["Starters", "Shop only"])}</div>
+      ${filterChips("tag", "Kind", tags)}${categories.length ? filterChips("category", "Course", categories) : ""}${families.length ? filterChips("family", "Family", families) : ""}${filterChips("product", "Makes", products)}${filterChips("starter", "Hand", ["Starters", "Shop only"])}</div>
     <div class="resultline">${items.length} of ${DATA.cards.length} cards</div>
     <div class="list"><div class="head g-cards"><span></span>${sortHead("name", "Card")}${sortHead("output", "Output")}${sortHead("price", "Price")}<span>Effect</span></div>
     ${items.map((c) => `<div class="row g-cards">${img(c.icon)}
       <div><div class="name">${esc(c.name)}</div><div class="sub"><span class="badge t-${c.type}">${c.type}</span>
-        ${c.category ? `<span class="tag">${esc(c.category)}</span>` : c.tags.filter((t) => t !== c.type && t !== "Dish").map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
+        ${c.category ? `<span class="tag">${esc(c.header || c.category)}</span>` : c.tags.filter((t) => t !== c.type && t !== "Dish").map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
         ${c.starting_hand ? `<span class="starter">Starter</span>` : ""}</div></div>
       <div class="cell-stats"><div>${c.base_amount ? statNum(c.base_amount, PRODUCT_ICON[c.product]) : `<span class="num dim">–</span>`}</div>
       <div>${statNum(c.price, "gold")}</div></div>

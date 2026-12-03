@@ -63,6 +63,7 @@ description = "Digestif: when a Dessert is served on an adjacent station, a Beve
 
 [resource]
 script = ExtResource("1_type")
+home_families = Array[int]([4])
 id = "bar_station"
 display_name = "Bar"
 icon = ExtResource("3_icon")

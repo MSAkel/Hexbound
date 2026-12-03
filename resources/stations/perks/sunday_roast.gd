@@ -1,6 +1,6 @@
 extends StationPerk
 
-## Sunday Roast: a Garnish a Sauce & Dip meal on an adjacent Sauce Station gives to a Meal here counts
+## Sunday Roast: a Garnish a Next Station Meal on an adjacent Sauce Station gives to a Meal here counts
 ## as extra_stacks more stacks.
 const SAUCE_TYPE_ID := "sauce_station"
 @export var extra_stacks: int = 1

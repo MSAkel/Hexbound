@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MealCard" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/food/meals/beverages/hot_chocolate.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/beverages/hot_chocolate/hot_chocolate.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 8
+family = 5
+recipe_required_card_ids = Array[String](["chocolate"])
+base_production_amount = 1
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"beverage"])
+id = "hot_chocolate"
+name = "Hot Chocolate"
+icon = ExtResource("1_icon")
+description = "Desserts on its Station and on later Stations this Day gain +2 {mult}. +1 Gold every 4th time it is served."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

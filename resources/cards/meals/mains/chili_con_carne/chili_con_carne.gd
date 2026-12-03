@@ -1,13 +1,8 @@
 extends MealCard
 
-## Needs Chili Flakes, a Meat and a Vegetable. +1 Mult, plus the Flavour of the Meat on its station x1.5.
+## +2 Mult for each Turn this Day before its Station cooks (cook order).
+const MULT_PER_TURN := 2.0
 
-const MEAT_SCALE := 1.5
 
-
-func _meal_outputs(tile: Hex, preview: bool) -> Dictionary:
-	var meat_flavour := _station_flavour_for_kind(tile, TAG_MEAT, preview)
-	return {
-		"flavour": int(round(float(meat_flavour) * MEAT_SCALE)),
-		"additive_mult": _get_production_amount(),
-	}
+func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
+	return {"additive_mult": _get_production_amount() + MULT_PER_TURN * float(_turns_before_cook(tile))}

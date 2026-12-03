@@ -1,10 +1,13 @@
 extends MealCard
 
-## Needs Sausage and a Vegetable. +1 Mult, plus +3 Mult for each Garnish stack it has when served.
+## +3 Mult if its Station cooks on Turn 1 or 2 (cook order).
+const BONUS_MULT := 3.0
+const LAST_TURN := 2
 
-const MULT_PER_GARNISH_STACK := 3.0
 
-
-func _meal_outputs(_tile: Hex, _preview: bool) -> Dictionary:
-	# Garnish stays on the card for the whole Turn, so the stacks still read here while it pays.
-	return {"additive_mult": _get_production_amount() + MULT_PER_GARNISH_STACK * float(garnish_stacks)}
+func _meal_outputs(tile: Hex, _preview: bool) -> Dictionary:
+	var mult := _get_production_amount()
+	var turn := _cook_turn(tile)
+	if turn >= 1 and turn <= LAST_TURN:
+		mult += BONUS_MULT
+	return {"additive_mult": mult}

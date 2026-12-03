@@ -26,6 +26,8 @@ extends Control
 @onready var placement_slash: GPUParticles2D = $PlacementSlash
 @onready var star_burst: GPUParticles2D = $StarBurst
 @onready var garnish_badge: Control = $GarnishBadge
+## Trial (Plan B): marks a placed Ingredient a serving Main on its Station counts in its recipe.
+@onready var main_badge: Label = $MainBadge
 @onready var _garnish_stack_label: Label = $GarnishStackLabel
 @onready var _star_label: Label = $Container/StarLabel
 
@@ -226,6 +228,13 @@ func refresh_output_chip(rune: TileCard) -> void:
 		return
 	_show_output_chip(rune)
 	_refresh_star_label(rune.star_level)
+	_refresh_main_badge(rune)
+
+
+func _refresh_main_badge(rune: TileCard) -> void:
+	if main_badge == null:
+		return
+	main_badge.visible = tile != null and not IngredientKindRules.mains_completed_by(rune, tile).is_empty()
 
 
 func _show_output_chip(rune: TileCard) -> void:

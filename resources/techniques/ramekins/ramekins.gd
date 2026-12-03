@@ -13,7 +13,7 @@ func on_meal_served(ctx: StaffContext, tile: Hex, meal: TileCard) -> void:
 		_pay(ctx, tile)
 	if not ctx.is_on_station(tile) or not (meal is MealCard):
 		return
-	if StationManager.meal_counts_as(meal as MealCard, tile, MealCard.MealCategory.SAUCE):
+	if StationManager.meal_gives_to_next_station(meal as MealCard):
 		run_state[PENDING_KEY] = 1
 
 

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MealCard" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/food/meals/mains/carbonara.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/carbonara/carbonara.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 10
+family = 7
+recipe_required_card_ids = Array[String](["pasta", "bacon", "black_pepper"])
+base_production_amount = 3
+type = 2
+product = 3
+ingredient_tags = Array[StringName]([&"dish"])
+id = "carbonara"
+name = "Carbonara"
+icon = ExtResource("1_icon")
+description = "+10 {flavour} for each Grain or Dairy card on its Station."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

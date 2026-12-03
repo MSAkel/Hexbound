@@ -7,7 +7,7 @@ const MULT_PER_SWEET_WITH_DESSERT := 3.0
 
 
 func on_meal_served(ctx: StaffContext, tile: Hex, meal: TileCard) -> void:
-	if ctx.is_on_station(tile) and _counts_as(meal, tile, MealCard.MealCategory.DESSERT):
+	if ctx.is_on_station(tile) and _is_dessert(meal, tile):
 		ctx.hour_state["dessert"] = true
 
 
@@ -20,5 +20,5 @@ func on_station_finished(ctx: StaffContext) -> void:
 	ctx.add_mult(per_sweet * sweets)
 
 
-func _counts_as(meal: TileCard, tile: Hex, category: int) -> bool:
-	return meal is MealCard and StationManager.meal_counts_as(meal as MealCard, tile, category)
+func _is_dessert(meal: TileCard, tile: Hex) -> bool:
+	return meal is MealCard and StationManager.meal_is_course(meal as MealCard, tile, MealCard.Course.DESSERT)

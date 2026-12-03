@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Perk"]
 script = ExtResource("4_perk")
 excluded_tags = Array[StringName]([&"meat", &"seafood"])
-excluded_meal_categories = Array[int]([1, 3])
+excluded_meal_families = Array[int]([1, 2])
 
 [resource]
 script = ExtResource("1_script")
@@ -19,4 +19,4 @@ ingame_portrait = ExtResource("3_ingame")
 speciality_description = "Does not have or roll Meat or Seafood cards."
 perk = SubResource("Perk")
 deck_stations = Array[String](["cold_station:full", "bar_station:small"])
-kit_swaps = Array[String](["cold_station:6=corn", "cold_station:9=avocado"])
+kit_swaps = Array[String](["cold_station:6=tomato", "cold_station:9=avocado"])

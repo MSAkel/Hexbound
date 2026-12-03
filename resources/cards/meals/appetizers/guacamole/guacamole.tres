@@ -1,19 +1,20 @@
-[gd_resource type="Resource" format=3 uid="uid://cu46o8mgxamab"]
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://cu46o8mgxamab"]
 
-[ext_resource type="Texture2D" uid="uid://ciaib0i7k556s" path="res://assets/icons/food/meals/appetizers/guacamole.png" id="1_75uuh"]
-[ext_resource type="Script" uid="uid://brdaqy65oop4f" path="res://resources/cards/meals/appetizers/guacamole/guacamole.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://ciaib0i7k556s" path="res://assets/icons/food/meals/appetizers/guacamole.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/appetizers/guacamole/guacamole.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
-meal_category = 7
-recipe_required_card_ids = Array[String](["avocado", "chili_pepper"])
-base_production_amount = 2
+course = 9
+family = 4
+recipe_vegetable_count = 1
+recipe_required_card_ids = Array[String](["avocado"])
+base_production_amount = 1
 type = 2
 product = 2
 ingredient_tags = Array[StringName]([&"dish"])
 id = "guacamole"
 name = "Guacamole"
-icon = ExtResource("1_75uuh")
-description = "+2 {mult}.
-+2 {mult} for each Meal served on the Station on either side."
+icon = ExtResource("1_icon")
+description = "Next Station gains +2 {mult} for each Meal served there."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

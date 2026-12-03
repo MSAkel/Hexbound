@@ -45,14 +45,14 @@ flat_flavour = 25
 
 [sub_resource type="Resource" id="choice_0"]
 script = ExtResource("s_salad_growth")
-description = "Vegetables on this station gain +2 {flavour} for every Salad served on any station"
+description = "Vegetables on this station gain +2 {flavour} for every Vegetable Meal served on any station"
 target_tags = Array[StringName]([&"vegetable"])
 flat_flavour = 2
 
 [sub_resource type="Resource" id="choice_1"]
 script = ExtResource("2_perk")
-description = "Salads on this station gain x1.5 output"
-target_meal_categories = Array[int]([4])
+description = "Vegetable Meals on this station gain x1.5 output"
+target_meal_families = Array[int]([3])
 output_scale = 1.5
 
 [sub_resource type="Resource" id="capstone_0"]
@@ -67,6 +67,7 @@ description = "Amuse-bouche: at the start of each Turn, the first Meal on the ne
 
 [resource]
 script = ExtResource("1_type")
+home_families = Array[int]([3])
 id = "cold_station"
 display_name = "Cold Station"
 icon = ExtResource("3_icon")

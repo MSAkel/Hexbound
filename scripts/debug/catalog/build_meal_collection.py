@@ -45,6 +45,7 @@ def main() -> None:
             "id": card["id"],
             "name": card["name"],
             "category": card.get("category") or (card.get("tags") or ["Dish"])[0],
+            "header": card.get("header") or card.get("category") or "",
             "icon": card["icon"],
             "effect": card["description"]["raw"],
             "recipe": recipe,

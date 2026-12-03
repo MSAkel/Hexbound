@@ -40,6 +40,7 @@ KIND_LABELS = {
     "dairy": "Dairy",
     "sweet": "Sweet",
     "seasoning": "Seasoning",
+    "grain": "Grain",
     "kitchenware": "Kitchenware",
     "dish": "Dish",
     "beverage": "Beverage",
@@ -52,6 +53,7 @@ RECIPE_FIELDS = [
     ("recipe_dairy_count", "dairy"),
     ("recipe_sweet_count", "sweet"),
     ("recipe_seasoning_count", "seasoning"),
+    ("recipe_grain_count", "grain"),
     ("recipe_kitchenware_count", "kitchenware"),
 ]
 

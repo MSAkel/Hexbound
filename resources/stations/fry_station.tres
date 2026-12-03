@@ -11,37 +11,37 @@
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("2_perk")
 description = "All Ingredients on this station gain +3 {flavour}."
-target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning"])
+target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning", &"grain"])
 flat_flavour = 3
 
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("2_perk")
 description = "All Ingredients on this station gain +5 {flavour}."
-target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning"])
+target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning", &"grain"])
 flat_flavour = 5
 
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("2_perk")
 description = "All Ingredients on this station gain +5 {flavour}."
-target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning"])
+target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning", &"grain"])
 flat_flavour = 5
 
 [sub_resource type="Resource" id="level_4"]
 script = ExtResource("2_perk")
 description = "All Ingredients on this station gain +8 {flavour}."
-target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning"])
+target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning", &"grain"])
 flat_flavour = 8
 
 [sub_resource type="Resource" id="level_5"]
 script = ExtResource("2_perk")
 description = "All Ingredients on this station gain +10 {flavour}."
-target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning"])
+target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning", &"grain"])
 flat_flavour = 10
 
 [sub_resource type="Resource" id="level_6"]
 script = ExtResource("2_perk")
 description = "All Ingredients on this station gain +10 {flavour}."
-target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning"])
+target_tags = Array[StringName]([&"vegetable", &"fruit", &"meat", &"seafood", &"dairy", &"sweet", &"seasoning", &"grain"])
 flat_flavour = 10
 
 [sub_resource type="Resource" id="choice_0"]

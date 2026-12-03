@@ -17,6 +17,7 @@ const SEAFOOD := "Seafood"
 const DAIRY := "Dairy"
 const SWEET := "Sweet"
 const SEASONING := "Seasoning"
+const GRAIN := "Grain"
 const BEVERAGE := "Beverage"
 const GOLD := "Gold"
 const STATION := "Station"
@@ -26,11 +27,9 @@ const HOUR := "Turn"
 const CONDIMENTS := "Condiments"
 const MEAL := "Meal"
 const DISH := "Dish"
-# Meal categories. Meat and Seafood reuse the ingredient kind names above.
-const SALAD := "Salad"
+# Meal courses (MealRules.course_label). Meal families reuse the ingredient kind names above.
 const DESSERT := "Dessert"
 const SIDE := "Side"
-const SAUCE := "Sauce & Dip"
 const MEAL_SLOT := "Meal Slot"
 const HYBRID := "Hybrid"
 const GARNISH := "Garnish"
@@ -75,33 +74,14 @@ static func get_ingredient_kind_label(kind: StringName) -> String:
 			return SWEET
 		TileCard.TAG_SEASONING:
 			return SEASONING
+		TileCard.TAG_GRAIN:
+			return GRAIN
 		TileCard.TAG_BEVERAGE:
 			return BEVERAGE
 		TileCard.TAG_KITCHENWARE:
 			return KITCHENWARE
 		TileCard.TAG_DISH:
 			return DISH
-		_:
-			return ""
-
-
-## Player-facing name of a Meal category. Empty for NONE.
-static func get_meal_category_label(category: MealCard.MealCategory) -> String:
-	match category:
-		MealCard.MealCategory.MEAT:
-			return MEAT
-		MealCard.MealCategory.SEAFOOD:
-			return SEAFOOD
-		MealCard.MealCategory.SALAD:
-			return SALAD
-		MealCard.MealCategory.DESSERT:
-			return DESSERT
-		MealCard.MealCategory.SIDE:
-			return SIDE
-		MealCard.MealCategory.SAUCE:
-			return SAUCE
-		MealCard.MealCategory.BEVERAGE:
-			return BEVERAGE
 		_:
 			return ""
 

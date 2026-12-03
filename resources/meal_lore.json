@@ -45,7 +45,7 @@
         "Yeast"
       ]
     },
-    "beurre_blanc_scallops": {
+    "beurre_blanc_cod": {
       "origin": "France",
       "tagline": "A famous butter sauce born from a kitchen slip-up.",
       "first_made_by": "Clémence Lefeuvre",
@@ -55,17 +55,40 @@
       "certainty_note": "Lefeuvre is widely credited with beurre blanc. The \"happy accident\" detail is a cherished story.",
       "story": "Cook Clémence Lefeuvre was said to be making a béarnaise for fish when she forgot the egg yolks. What came out was a silky sauce of butter, shallots and wine vinegar. Diners loved it, and beurre blanc (\"white butter\") became a classic of the Loire Valley.",
       "facts": [
-        "Beurre blanc was first served with pike from the Loire, not scallops.",
+        "Beurre blanc was first served with pike from the Loire; cod and other white fish took it up later.",
         "The sauce must be whisked gently over low heat: too hot and the butter splits.",
         "It is one of the few classic French sauces with no flour and no egg."
       ],
       "ingredients": [
-        "Scallops",
+        "Cod",
         "Butter",
         "Shallots",
         "White wine vinegar",
         "White wine",
         "Lemon"
+      ]
+    },
+    "carbonara": {
+      "origin": "Italy",
+      "tagline": "Pasta, egg, cheese and pork: Rome's late-night classic.",
+      "first_made_by": "Unknown Roman cooks",
+      "where": "Rome, Italy",
+      "when": "1940s",
+      "certainty": "Origins unclear.",
+      "certainty_note": "It first appears in print after World War II. Several origin stories compete.",
+      "story": "Carbonara is pasta tossed with egg, hard cheese and crisp cured pork, the heat of the pasta turning the egg into a creamy sauce. One story ties it to Allied soldiers' rations of eggs and bacon; another to charcoal workers, the carbonari.",
+      "facts": [
+        "Traditional Roman carbonara uses guanciale, cured pork cheek, and no cream.",
+        "The earliest known printed recipe dates from the early 1950s.",
+        "The sauce is made off the heat so the egg does not scramble."
+      ],
+      "ingredients": [
+        "Pasta",
+        "Egg",
+        "Pecorino",
+        "Guanciale",
+        "Black pepper",
+        "Salt"
       ]
     },
     "ceviche": {
@@ -88,29 +111,6 @@
         "Red onion",
         "Chili pepper",
         "Cilantro",
-        "Salt"
-      ]
-    },
-    "cheese_sauce": {
-      "origin": "France",
-      "tagline": "A white sauce that met some cheese.",
-      "first_made_by": "Unknown French cooks",
-      "where": "France",
-      "when": "1800s",
-      "certainty": "Uncertain origin.",
-      "certainty_note": "Mornay sauce, the classic French cheese sauce, is sometimes linked to the Mornay family, but the story is not well supported.",
-      "story": "The classic cheese sauce starts as béchamel, milk thickened with butter and flour, with grated cheese stirred in at the end. In French cooking this is sauce Mornay, used over gratins, eggs and vegetables. Cheese sauces turn up in many other dishes too, from macaroni cheese to Welsh rarebit, which is a seasoned cheese sauce poured over toast.",
-      "facts": [
-        "Welsh rarebit is a cheese sauce served on toast.",
-        "Processed cheese melts smoothly because of emulsifying salts such as sodium citrate.",
-        "Adding cheese off the heat helps stop the sauce turning grainy."
-      ],
-      "ingredients": [
-        "Cheese",
-        "Milk",
-        "Butter",
-        "Flour",
-        "Mustard",
         "Salt"
       ]
     },
@@ -211,25 +211,6 @@
         "Red wine vinaigrette"
       ]
     },
-    "coffee": {
-      "origin": "Ethiopia",
-      "tagline": "Discovered, the story goes, by some very lively goats.",
-      "first_made_by": "Kaldi the goatherd (legend)",
-      "where": "Ethiopia and Yemen",
-      "when": "1400s (first records)",
-      "certainty": "Popular legend.",
-      "certainty_note": "The Kaldi story was first written down in 1671. The earliest solid records come from Yemen’s Sufi monasteries.",
-      "story": "Legend says an Ethiopian goatherd named Kaldi noticed his goats dancing after eating red berries from a shrub. What is certain is that by the 1400s, Sufi monks in Yemen brewed coffee to stay awake through night prayers. Coffeehouses soon spread to Mecca, Istanbul and Europe.",
-      "facts": [
-        "Coffee \"beans\" are actually the seeds of a cherry-like fruit.",
-        "Early European coffeehouses were nicknamed \"penny universities\" for their lively debates.",
-        "Ethiopia remains one of the world’s great coffee growers."
-      ],
-      "ingredients": [
-        "Roasted coffee beans",
-        "Water"
-      ]
-    },
     "creme_brulee": {
       "origin": "France",
       "tagline": "Silky custard under a glassy, crackable top.",
@@ -317,48 +298,73 @@
         "Frying oil"
       ]
     },
-    "fritters": {
-      "origin": "Many cultures",
-      "tagline": "Almost anything, battered and fried.",
-      "first_made_by": "Unknown",
-      "where": "Across Europe, Asia and the Americas",
-      "when": "Ancient times",
-      "certainty": "Ancient roots.",
-      "certainty_note": "Battered and fried foods appear in many cuisines with no single origin.",
-      "story": "A fritter is a piece of food, or a spoonful of batter, deep-fried until crisp. Roman cooks fried dough and sweetened it with honey, and nearly every cuisine has its own version: Indian pakoras, Spanish buñuelos, French beignets and American corn fritters. They can be sweet or savoury, made with vegetables, fruit, seafood or just batter.",
+    "fried_rice": {
+      "origin": "China",
+      "tagline": "Yesterday's rice, tossed hot in a wok.",
+      "first_made_by": "Chinese home cooks",
+      "where": "China",
+      "when": "c. 6th century or earlier",
+      "certainty": "No single inventor.",
+      "certainty_note": "Fried rice is a home-cooking way to use leftover rice; early records are scarce.",
+      "story": "Fried rice began as a way not to waste cooked rice. Day-old rice, drier than fresh, is stir-fried quickly in a hot wok with egg, vegetables and whatever else is to hand. Yangzhou fried rice is the most famous Chinese version.",
       "facts": [
-        "The word comes, through French, from the Latin for “to fry”.",
-        "Pakoras are usually made with gram flour, from chickpeas.",
-        "Apple fritters are a classic sweet version."
+        "Cold leftover rice fries better than fresh rice, which turns mushy.",
+        "The smoky taste of a very hot wok is called wok hei.",
+        "Versions exist across Asia, from nasi goreng to khao pad."
       ],
       "ingredients": [
-        "Vegetables",
-        "Flour",
-        "Eggs",
-        "Milk",
-        "Oil",
+        "Rice",
+        "Egg",
+        "Spring onion",
+        "Soy sauce",
+        "Peas",
+        "Oil"
+      ]
+    },
+    "garlic_bread": {
+      "origin": "United States",
+      "tagline": "Italian-American toast with butter and garlic.",
+      "first_made_by": "Italian-American cooks",
+      "where": "United States",
+      "when": "Mid-20th century",
+      "certainty": "No single inventor.",
+      "certainty_note": "It grew from Italian bruschetta in Italian-American kitchens.",
+      "story": "In Italy, toasted bread rubbed with garlic and olive oil is bruschetta. Italian immigrants in America swapped in butter and soft loaves, and garlic bread became a fixture beside pasta and pizza from the 1950s on.",
+      "facts": [
+        "Many versions add parsley or melted cheese on top.",
+        "Frozen garlic bread became a supermarket staple in the 1970s.",
+        "In Italy, garlic bread as Americans know it is rare."
+      ],
+      "ingredients": [
+        "Bread",
+        "Butter",
+        "Garlic",
+        "Parsley",
+        "Olive oil",
         "Salt"
       ]
     },
-    "fruit_salad": {
-      "origin": "Everywhere",
-      "tagline": "A bowl of whatever is ripe and sweet.",
-      "first_made_by": "Unknown",
-      "where": "Worldwide",
-      "when": "Ancient",
+    "garlic_shrimp": {
+      "origin": "Spain",
+      "tagline": "Prawns sizzling in garlic and olive oil, straight from the clay dish.",
+      "first_made_by": "Spanish tavern cooks",
+      "where": "Spain",
+      "when": "19th to 20th century",
       "certainty": "No single inventor.",
-      "certainty_note": "Mixing fresh fruit is as old as orchards, so there is no first recipe to point to.",
-      "story": "People have tossed fresh fruit together for as long as orchards have existed. In the early 1900s, canneries in California turned leftover peaches, pears and grapes into \"fruit cocktail\", making fruit salad a year-round staple in kitchens around the world.",
+      "certainty_note": "Gambas al ajillo grew out of Spanish tapas bar cooking; no one cook is credited.",
+      "story": "Gambas al ajillo is a tapas staple: prawns cooked fast in plenty of olive oil with sliced garlic and dried chili, served bubbling in a small clay dish. Bread comes with it, because the garlicky oil left behind is half the point.",
       "facts": [
-        "Food scientist William Vere Cruess at UC Berkeley is often called the father of canned fruit cocktail.",
-        "The American South has \"ambrosia\", a fruit salad with coconut and marshmallows.",
-        "A squeeze of citrus stops cut apples and bananas from browning."
+        "It is traditionally served in a cazuela, a small earthenware dish that keeps the oil hot.",
+        "The chili used is often a dried guindilla pepper.",
+        "Diners mop up the leftover oil with bread."
       ],
       "ingredients": [
-        "Seasonal fruit",
-        "Citrus juice",
-        "Honey",
-        "Mint"
+        "Shrimp",
+        "Garlic",
+        "Olive oil",
+        "Chili",
+        "Parsley",
+        "Bread"
       ]
     },
     "gazpacho": {
@@ -383,29 +389,6 @@
         "Bread",
         "Olive oil",
         "Vinegar"
-      ]
-    },
-    "grilled_corn": {
-      "origin": "Mexico",
-      "tagline": "A crop thousands of years in the making, charred over a flame.",
-      "first_made_by": "Indigenous farmers of Mexico",
-      "where": "Mexico",
-      "when": "About 9,000 years ago (corn)",
-      "certainty": "Ancient roots.",
-      "certainty_note": "Corn was domesticated in Mexico thousands of years ago, and roasting it over fire is as old as the crop.",
-      "story": "Farmers in southern Mexico bred corn from a wild grass called teosinte around 9,000 years ago. Roasting cobs over an open fire is one of the oldest ways to eat it. In Mexico today, street vendors sell elote: grilled corn spread with mayonnaise, crumbly cheese, chili powder and lime.",
-      "facts": [
-        "“Elote” comes from the Nahuatl word “elotl”, meaning ear of corn.",
-        "Teosinte, corn’s wild ancestor, has tiny ears with only a handful of hard kernels.",
-        "Grilling corn in its husk steams the kernels before they char."
-      ],
-      "ingredients": [
-        "Corn on the cob",
-        "Butter",
-        "Salt",
-        "Chili powder",
-        "Lime",
-        "Cotija cheese"
       ]
     },
     "grilled_steak": {
@@ -501,6 +484,29 @@
         "Butter"
       ]
     },
+    "hot_chocolate": {
+      "origin": "Mesoamerica, then Europe",
+      "tagline": "From a bitter Aztec drink to a sweet winter mug.",
+      "first_made_by": "Olmec, Maya and Aztec peoples",
+      "where": "Mesoamerica",
+      "when": "c. 1900 BCE onwards",
+      "certainty": "Recorded early.",
+      "certainty_note": "Cacao residue has been found in Mesoamerican pottery dating back nearly 4,000 years.",
+      "story": "Peoples of Mesoamerica drank cacao frothed, bitter and often spiced with chili. Spanish traders brought it to Europe in the 1500s, where sugar and later milk turned it into the sweet hot chocolate drunk today.",
+      "facts": [
+        "The Aztecs used cacao beans as currency.",
+        "London had fashionable chocolate houses in the 1600s.",
+        "Dutch cocoa powder, from 1828, made smooth drinking chocolate much easier."
+      ],
+      "ingredients": [
+        "Cocoa",
+        "Milk",
+        "Sugar",
+        "Chocolate",
+        "Cinnamon",
+        "Cream"
+      ]
+    },
     "hot_dog": {
       "origin": "Germany & USA",
       "tagline": "A German sausage that found its bun at the seaside.",
@@ -544,6 +550,29 @@
         "Split-top bun",
         "Lemon",
         "Chives"
+      ]
+    },
+    "mac_and_cheese": {
+      "origin": "England, then United States",
+      "tagline": "Pasta baked in cheese sauce, from medieval feast to comfort food.",
+      "first_made_by": "Medieval English cooks",
+      "where": "England",
+      "when": "14th century",
+      "certainty": "Recorded early.",
+      "certainty_note": "A recipe for pasta with cheese appears in the 14th-century English cookbook The Forme of Cury.",
+      "story": "Pasta with cheese was written down in England in the 1300s. Recipes crossed to America, where macaroni pie became a holiday dish. Boxed mac and cheese, launched in 1937, made it a cheap everyday meal.",
+      "facts": [
+        "The Forme of Cury called its version \"makerouns\".",
+        "Boxed macaroni and cheese sold millions during the Great Depression.",
+        "Baked versions often get a breadcrumb crust."
+      ],
+      "ingredients": [
+        "Macaroni",
+        "Cheese",
+        "Milk",
+        "Butter",
+        "Flour",
+        "Breadcrumbs"
       ]
     },
     "mashed_potatoes": {
@@ -590,6 +619,52 @@
         "Breadcrumbs",
         "Oil",
         "Salt"
+      ]
+    },
+    "pancakes": {
+      "origin": "Worldwide",
+      "tagline": "Batter on a hot surface: one of the oldest breakfasts.",
+      "first_made_by": "Prehistoric cooks",
+      "where": "Worldwide",
+      "when": "Ancient",
+      "certainty": "No single inventor.",
+      "certainty_note": "Flat cakes of batter cooked on hot stones go back thousands of years.",
+      "story": "Pancakes are among the oldest cooked foods: a batter of flour, milk or water, and often egg, poured onto a hot surface. Ancient Greeks ate them with honey, and nearly every culture has its own, from crêpes to fluffy American stacks.",
+      "facts": [
+        "Shrove Tuesday, before Lent, is also called Pancake Day.",
+        "American pancakes rise with baking powder; crêpes do not.",
+        "Ötzi the Iceman's last meal included a kind of flatbread cooked over fire."
+      ],
+      "ingredients": [
+        "Flour",
+        "Milk",
+        "Egg",
+        "Butter",
+        "Sugar",
+        "Maple syrup"
+      ]
+    },
+    "ricotta": {
+      "origin": "Italy",
+      "tagline": "A soft cheese made by cooking the whey a second time.",
+      "first_made_by": "Italian cheesemakers",
+      "where": "Italy",
+      "when": "Ancient",
+      "certainty": "No single inventor.",
+      "certainty_note": "Whey cheeses like ricotta have been made in Italy since at least Roman times.",
+      "story": "Ricotta means \"recooked\". Cheesemakers heat the whey left over from making other cheeses until the last proteins rise as soft white curds. It is spread on bread, baked into pastries and stirred into pasta.",
+      "facts": [
+        "Strictly speaking, ricotta is a whey product, not a cheese.",
+        "Ricotta salata is ricotta pressed, salted and aged until firm.",
+        "Sheep's milk ricotta is prized in Sicily and Rome."
+      ],
+      "ingredients": [
+        "Whey",
+        "Milk",
+        "Salt",
+        "Lemon or vinegar",
+        "Olive oil",
+        "Bread"
       ]
     },
     "salad": {
@@ -660,6 +735,29 @@
         "Herbs"
       ]
     },
+    "soda": {
+      "origin": "Europe, then United States",
+      "tagline": "Bubbles in water, then sugar and flavour in the bubbles.",
+      "first_made_by": "Joseph Priestley (carbonated water)",
+      "where": "England",
+      "when": "1767",
+      "certainty": "Recorded.",
+      "certainty_note": "Priestley described carbonating water in 1767; flavoured sodas followed in 19th-century America.",
+      "story": "In 1767 Joseph Priestley found a way to dissolve carbon dioxide into water. Soda water was sold as a health tonic, and American pharmacists began adding syrups to it. Soda fountains made flavoured sodas a national habit.",
+      "facts": [
+        "Early soda fountains sat inside pharmacies.",
+        "Johann Jacob Schweppe set up a soda water business in Geneva in 1783.",
+        "Ginger ale and root beer were among the first popular flavours."
+      ],
+      "ingredients": [
+        "Carbonated water",
+        "Sugar",
+        "Citric acid",
+        "Flavouring",
+        "Ice",
+        "Lemon"
+      ]
+    },
     "sorbet": {
       "origin": "Persia",
       "tagline": "A frozen treat that began as a chilled fruit drink.",
@@ -679,6 +777,29 @@
         "Sugar",
         "Water",
         "Lemon juice"
+      ]
+    },
+    "sushi": {
+      "origin": "Japan",
+      "tagline": "Vinegared rice that began as a way to keep fish.",
+      "first_made_by": "Japanese cooks; nigiri credited to Hanaya Yohei",
+      "where": "Southeast Asia, then Japan; nigiri in Edo (Tokyo)",
+      "when": "Ancient; nigiri c. 1820s",
+      "certainty": "Origins unclear.",
+      "certainty_note": "Fermented fish with rice is very old. Hanaya Yohei is often credited with nigiri, but the claim is debated.",
+      "story": "Sushi started as narezushi, fish packed in fermenting rice to keep it, with the rice thrown away. Over centuries cooks began adding vinegar to the rice so it could be eaten fresh. In Edo, street stalls sold hand-pressed nigiri as fast food.",
+      "facts": [
+        "The word sushi refers to the seasoned rice, not the raw fish.",
+        "Early Edo nigiri was much larger than today's pieces.",
+        "Sashimi, sliced raw fish without rice, is not sushi."
+      ],
+      "ingredients": [
+        "Rice",
+        "Rice vinegar",
+        "Raw fish",
+        "Nori",
+        "Wasabi",
+        "Soy sauce"
       ]
     },
     "tapenade": {
@@ -702,29 +823,6 @@
         "Olive oil",
         "Garlic",
         "Lemon"
-      ]
-    },
-    "vinaigrette": {
-      "origin": "France",
-      "tagline": "Oil and vinegar, convinced to get along.",
-      "first_made_by": "Unknown",
-      "where": "France (the name)",
-      "when": "Ancient",
-      "certainty": "No single inventor.",
-      "certainty_note": "Oil and vinegar dressings are ancient, but the French name came much later.",
-      "story": "People have dressed food with oil and vinegar since ancient times. The name comes from the French \"vinaigre\", meaning sour wine. A spoon of mustard helps the oil and vinegar stay mixed, turning two liquids that hate each other into a smooth dressing.",
-      "facts": [
-        "The classic ratio is three parts oil to one part vinegar.",
-        "Mustard works as an emulsifier, holding oil and vinegar together.",
-        "In French cooking, vinaigrette is one of the base sauces many others build on."
-      ],
-      "ingredients": [
-        "Olive oil",
-        "Vinegar",
-        "Dijon mustard",
-        "Shallot",
-        "Salt",
-        "Pepper"
       ]
     },
     "wine": {

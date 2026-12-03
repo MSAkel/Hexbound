@@ -1,19 +1,20 @@
-[gd_resource type="Resource" format=3 uid="uid://dgnkqpwnentve"]
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://dgnkqpwnentve"]
 
-[ext_resource type="Texture2D" uid="uid://4gunyt03wv7y" path="res://assets/icons/food/meals/mains/lobster_roll.png" id="1_biois"]
-[ext_resource type="Script" uid="uid://dc78qdbe00bou" path="res://resources/cards/meals/mains/lobster_roll/lobster_roll.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://4gunyt03wv7y" path="res://assets/icons/food/meals/mains/lobster_roll.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/lobster_roll/lobster_roll.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
-meal_category = 3
-recipe_required_card_ids = Array[String](["lobster", "butter"])
+course = 10
+family = 2
+recipe_dairy_count = 1
+recipe_required_card_ids = Array[String](["lobster", "bread"])
 base_production_amount = 2
 type = 2
-product = 2
+product = 3
 ingredient_tags = Array[StringName]([&"dish"])
 id = "lobster_roll"
 name = "Lobster Roll"
-icon = ExtResource("1_biois")
-description = "+2 {mult}.
-+25 {flavour} for each {garnished} Ingredient on its Station."
+icon = ExtResource("1_icon")
+description = "+25 {flavour} for each {garnish} stack on Ingredients on its Station."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"
