@@ -136,7 +136,7 @@ const STATS = {
 };
 const WORDS = { triggers: 'triggers', triggered: 'triggered', trigger: 'trigger' };
 const MEALS = DATA.meals;
-const CATEGORY_ORDER = ['Meat', 'Seafood', 'Salad', 'Side', 'Sauce & Dip', 'Dessert', 'Beverage'];
+const CATEGORY_ORDER = ['Appetizer', 'Main', 'Side', 'Dessert', 'Beverage'];
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -168,7 +168,7 @@ function renderGrid() {
     <button class="tile" data-id="${m.slug}" aria-pressed="${m.slug === selected}">
       <span class="pic"><img src="${ICONS[m.icon]}" alt=""></span>
       <span class="nm">${esc(m.name)}</span>
-      <span class="kd">${esc(m.category)}</span>
+      <span class="kd">${esc(m.header || m.category)}</span>
     </button>`).join('') : '<p class="empty">No meals match that search.</p>';
 }
 
@@ -186,7 +186,7 @@ function renderCard() {
     <div class="hero">
       <div class="well"><img src="${ICONS[m.icon]}" alt="${esc(m.name)}"></div>
       <div class="hero-text">
-        <div class="tags"><span class="tag kind">${esc(m.category)}</span>${l ? `<span class="tag place">${esc(l.origin)}</span>` : ''}</div>
+        <div class="tags"><span class="tag kind">${esc(m.header || m.category)}</span>${l ? `<span class="tag place">${esc(l.origin)}</span>` : ''}</div>
         <h2>${esc(m.name)}</h2>
         <p class="tagline">${l ? esc(l.tagline) : 'Its story hasn’t been written yet.'}</p>
       </div>

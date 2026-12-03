@@ -6,4 +6,4 @@
 script = ExtResource("1_script")
 id = "ramekins"
 name = "Ramekins"
-description = "Each Sauce & Dip Meal served gives +3 {mult} to the next Meal served"
+description = "Each Next Station Meal served gives +3 {mult} to the next Meal served"

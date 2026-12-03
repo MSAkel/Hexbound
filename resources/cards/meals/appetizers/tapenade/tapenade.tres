@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://chu5s0iw8qgb"]
+
+[ext_resource type="Texture2D" uid="uid://kbpivuusmg3" path="res://assets/icons/food/meals/appetizers/tapenade.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/appetizers/tapenade/tapenade.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 9
+family = 4
+recipe_seasoning_count = 1
+recipe_required_card_ids = Array[String](["olive"])
+base_production_amount = 1
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "tapenade"
+name = "Tapenade"
+icon = ExtResource("1_icon")
+description = "Next Station gains +1 {mult} for each different Ingredient kind there."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

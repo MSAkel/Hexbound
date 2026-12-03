@@ -48,6 +48,7 @@ func _ready() -> void:
 	_apply_pixel_art_styles()
 	EventBus.turn_ended.connect(_on_turn_ended)
 	EventBus.condiment_fuses_changed.connect(_on_condiment_fuses_changed)
+	visibility_changed.connect(_on_visibility_changed)
 	hide()
 	# Keep above map UI chrome while ignoring mouse so hover can leave the spot.
 	z_index = 100
@@ -116,6 +117,7 @@ func _refresh_spot_card() -> void:
 		card_description.text = description_bbcode
 		_set_bonus_line(card)
 		_set_condiment_fuse_line(card)
+		EventBus.meal_rules_hovered.emit(card as MealCard, hex, self)
 	else:
 		card_icon.show_empty(EMPTY_SPOT_TEXTURE)
 		card_name_label.text = "Empty %s" % GameTerms.SPOT
@@ -126,6 +128,13 @@ func _refresh_spot_card() -> void:
 		card_description.text = ""
 		card_bonus_line.hide()
 		condiment_fuse_line.hide()
+		EventBus.meal_rules_hovered.emit(null, null, self)
+
+
+## The Meal rule panel follows this panel's spot: it closes with it.
+func _on_visibility_changed() -> void:
+	if not visible:
+		EventBus.meal_rules_hovered.emit(null, null, self)
 
 
 ## Subtitle parts such as "Kitchenware  ·  Mult" are split by a dot image.

@@ -12,7 +12,7 @@
   --hot: #c2412b; --hot-bg: #fbe4df; --ok: #2e855c; --ok-bg: #e3f1ea; --cool: #3e6b8a; --cool-bg: #e2edf5;
   --mention: #6b5a8a;
   --c-Vegetable: #3f9e55; --c-Fruit: #c99a0c; --c-Meat: #d0432a; --c-Seasoning: #e07a22;
-  --c-Sweet: #d0609f; --c-Dairy: #7f878f; --c-Seafood: #2f8fcc; --c-Kitchenware: #7449e6;
+  --c-Sweet: #d0609f; --c-Dairy: #7f878f; --c-Seafood: #2f8fcc; --c-Grain: #a87a3c; --c-Kitchenware: #7449e6;
   --display: "Gimbot", "Trebuchet MS", system-ui, sans-serif;
   --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -23,7 +23,7 @@
   --hot: #f08a73; --hot-bg: #3d1f19; --ok: #6fcf9c; --ok-bg: #1f3a2d; --cool: #8bbbe0; --cool-bg: #1c2e3c;
   --mention: #b9a6e0;
   --c-Vegetable: #6fcf86; --c-Fruit: #f2c94c; --c-Meat: #f2765a; --c-Seasoning: #f5a15a;
-  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2; --c-Kitchenware: #a98cff;
+  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2; --c-Grain: #d9ad6c; --c-Kitchenware: #a98cff;
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
@@ -32,7 +32,7 @@
   --hot: #f08a73; --hot-bg: #3d1f19; --ok: #6fcf9c; --ok-bg: #1f3a2d; --cool: #8bbbe0; --cool-bg: #1c2e3c;
   --mention: #b9a6e0;
   --c-Vegetable: #6fcf86; --c-Fruit: #f2c94c; --c-Meat: #f2765a; --c-Seasoning: #f5a15a;
-  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2; --c-Kitchenware: #a98cff;
+  --c-Sweet: #f29ccd; --c-Dairy: #b8bec4; --c-Seafood: #79c3f2; --c-Grain: #d9ad6c; --c-Kitchenware: #a98cff;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -183,7 +183,7 @@ const ICONS = /*__ICONS__*/null;
 const CATS = [
   { id: "Vegetable", label: "Vegetables" }, { id: "Fruit", label: "Fruits" }, { id: "Meat", label: "Meats" },
   { id: "Seasoning", label: "Seasonings" }, { id: "Sweet", label: "Sweets" }, { id: "Dairy", label: "Dairy" },
-  { id: "Seafood", label: "Seafood" }, { id: "Kitchenware", label: "Kitchenware" },
+  { id: "Seafood", label: "Seafood" }, { id: "Grain", label: "Grains" }, { id: "Kitchenware", label: "Kitchenware" },
 ];
 const CAT = Object.fromEntries(CATS.map((c) => [c.id, c]));
 const col = (cat) => `var(--c-${cat})`;
@@ -236,8 +236,8 @@ STATIONS.forEach((s) => s.setup.forEach((sl) => {
 
 // effect text mentions
 const CAT_WORDS = [["Vegetables?", "Vegetable"], ["Fruits?", "Fruit"], ["Meats?", "Meat"], ["Seasonings?", "Seasoning"], ["Seafood", "Seafood"],
-  ["Sweets?", "Sweet"], ["Dairy", "Dairy"], ["Kitchenware", "Kitchenware"], ["Beverages?", "Beverage"],
-  ["Desserts?", "meal:Dessert"], ["Sides?", "meal:Side"], ["Salads?", "meal:Salad"], ["Sauce & Dip", "meal:Sauce & Dip"]];
+  ["Sweets?", "Sweet"], ["Dairy", "Dairy"], ["Grains?", "Grain"], ["Kitchenware", "Kitchenware"],
+  ["Appetizers?", "meal:Appetizer"], ["Mains?", "meal:Main"], ["Desserts?", "meal:Dessert"], ["Sides?", "meal:Side"], ["Beverages?", "meal:Beverage"]];
 const NAMED = Object.values(N).filter((n) => (n.kind === "card" || n.kind === "meal") && n.name !== "Meat").sort((a, b) => b.name.length - a.name.length);
 function mentionsIn(text, selfId) {
   let t = " " + text + " "; const out = new Set();

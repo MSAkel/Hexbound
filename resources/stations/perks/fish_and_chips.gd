@@ -4,9 +4,9 @@ extends StationPerk
 const FISH_TYPE_ID := "fish_station"
 
 
-func meal_counts_as(seg: int, meal: MealCard, category: int) -> bool:
+func meal_counts_as_course(seg: int, meal: MealCard, course: int) -> bool:
 	return (
-		category == MealCard.MealCategory.SIDE
-		and meal.meal_category == MealCard.MealCategory.SEAFOOD
+		course == MealCard.Course.SIDE
+		and meal.family == MealCard.Family.SEAFOOD
 		and StationManager.is_type_adjacent(seg, FISH_TYPE_ID)
 	)

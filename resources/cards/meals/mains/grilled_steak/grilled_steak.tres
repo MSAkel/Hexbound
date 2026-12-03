@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://dbrbhtm421ndy"]
+
+[ext_resource type="Texture2D" uid="uid://b3vj6x8ncfhlh" path="res://assets/icons/food/meals/mains/steak_dinner.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/grilled_steak/grilled_steak.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 10
+family = 1
+recipe_required_card_ids = Array[String](["beef", "black_pepper"])
+base_production_amount = 60
+type = 2
+product = 1
+ingredient_tags = Array[StringName]([&"dish"])
+id = "grilled_steak"
+name = "Grilled Steak"
+icon = ExtResource("1_icon")
+description = "+60 {flavour}. Gains a {garnish} for a Salt on its Station and another if a Wine was served earlier this Day."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

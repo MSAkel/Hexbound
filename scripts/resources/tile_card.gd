@@ -41,6 +41,7 @@ const TAG_SEAFOOD := &"seafood"
 const TAG_DAIRY := &"dairy"
 const TAG_SWEET := &"sweet"
 const TAG_SEASONING := &"seasoning"
+const TAG_GRAIN := &"grain"
 const TAG_BEVERAGE := &"beverage"
 const TAG_KITCHENWARE := &"kitchenware"
 const TAG_DISH := &"dish"
@@ -55,6 +56,7 @@ const RECIPE_INGREDIENT_TAGS: Array[StringName] = [
 	TAG_DAIRY,
 	TAG_SWEET,
 	TAG_SEASONING,
+	TAG_GRAIN,
 ]
 
 # Kitchenware ability shown on the board chip next to any flat Mult it pays.
@@ -612,6 +614,8 @@ func activate_tile_card(tile: Hex, activation_scale: float = 1.0) -> void:
 	CondimentManager.after_card_activated(tile, self)
 	StaffManager.after_card_activated(tile, self)
 	StationManager.after_card_triggered(tile, self)
+	if tile.map != null:
+		MealRules.after_station_card_triggered(tile, self)
 	if _activation_was_garnished:
 		# The Garnish keeps boosting this card's triggers until the Hour ends (end_hour_garnish).
 		hour_was_garnished = true
@@ -681,10 +685,31 @@ func _effect_rng(tile: Hex, tag: String = "effect") -> RandomNumberGenerator:
 
 # Placement validation used by CardPlacementHandler while a spot card is selected.
 # Meals only go on the Meal slots at the end of a station. Every other card stays off them.
+## A Station can't hold two copies of the same card (Plan B, Dec 2026). Dropping a copy onto the
+## placed one still merges it for a star, since that adds no second copy.
 func can_place_on_tile(tile: Hex) -> bool:
 	if tile == null or tile.map == null:
 		return false
-	return tile.map.is_meal_slot(tile.coordinates) == (type == TileCardType.MEAL)
+	if tile.map.is_meal_slot(tile.coordinates) != (type == TileCardType.MEAL):
+		return false
+	return not is_repeat_on_station(tile)
+
+
+## True when another spot on tile's Station already holds a card with this id. A card being moved
+## (swapped) is ignored, so it doesn't block itself, and so is the card on tile (a merge).
+func is_repeat_on_station(tile: Hex) -> bool:
+	if tile == null or tile.map == null:
+		return false
+	var segment := tile.map.get_segment_index(tile.coordinates)
+	if segment < 0:
+		return false
+	for other: Hex in tile.map.get_hexes_in_segment(segment):
+		if other == tile:
+			continue
+		var seated := other.active_tile_card
+		if seated != null and seated != self and seated.id == id:
+			return true
+	return false
 
 
 # Spot coordinates that would be impacted when this card is placed on hover_tile.

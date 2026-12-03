@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://bdef2xwxi32uh"]
+
+[ext_resource type="Texture2D" uid="uid://dm6030kg6sjcq" path="res://assets/icons/food/meals/sides/mashed_potatoes.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/sides/mashed_potatoes/mashed_potatoes.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 6
+family = 3
+recipe_dairy_count = 1
+recipe_seasoning_count = 1
+recipe_required_card_ids = Array[String](["potato"])
+base_production_amount = 1
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "mashed_potatoes"
+name = "Mashed Potatoes"
+icon = ExtResource("1_icon")
+description = "Its {side_bonus} gains +1 {mult} for each passed Turn this Day."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

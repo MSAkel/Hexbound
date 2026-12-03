@@ -68,6 +68,8 @@ func _resolve_cooking_station() -> void:
 			tile.active_tile_card.reset_hour_product_snapshot()
 	StationManager.on_hour_started()
 	GameManager.chef.on_hour_started()
+	# Gifts Meals on the Station above left for this one (Guacamole, Tapenade, Garlic Shrimp).
+	MealRules.apply_next_station_gifts(map, map.cooking_segment)
 	map.refresh_dish_output_chips()
 
 	var active_segment := -1

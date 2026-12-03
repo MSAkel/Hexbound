@@ -418,19 +418,30 @@ func segment_of_tile(tile: Hex) -> int:
 	return tile.map.get_segment_index(tile.coordinates)
 
 
-## True when the Meal counts as category: its own category, or one a perk on its station adds.
-func meal_counts_as(meal: MealCard, tile: Hex, category: int) -> bool:
+## True when the Meal is of course (MealCard.Course): its own course, or one a perk on its station
+## adds (Fish & Chips).
+func meal_is_course(meal: MealCard, tile: Hex, course: int) -> bool:
 	if meal == null:
 		return false
-	if int(meal.meal_category) == category:
+	if int(meal.course) == course:
 		return true
 	var seg := segment_of_tile(tile)
 	if seg < 0:
 		return false
 	for perk: StationPerk in get_active_perks(seg):
-		if perk.meal_counts_as(seg, meal, category):
+		if perk.meal_counts_as_course(seg, meal, course):
 			return true
 	return false
+
+
+## True when the Meal is of family (MealCard.Family).
+func meal_in_family(meal: MealCard, family: int) -> bool:
+	return meal != null and int(meal.family) == family
+
+
+## True for a Meal whose ability gives to the next Station (the old Sauce & Dip Meals).
+func meal_gives_to_next_station(meal: MealCard) -> bool:
+	return meal != null and meal.gives_to_next_station()
 
 
 ## True when a perk on the card's station makes the Deep Fryer trigger it once more (Tempura).
@@ -469,7 +480,7 @@ func garnish_from(source_tile: Hex, source_card: TileCard, target: TileCard, sta
 	return landed
 
 
-## Garnish given by a Sauce & Dip meal. Perks on the target's station can make it count twice.
+## Garnish given by a Next Station Meal. Perks on the target's station can make it count twice.
 func sauce_garnish(source_tile: Hex, source_card: TileCard, target_tile: Hex, target: TileCard, stacks: int = 1) -> bool:
 	var source_seg := segment_of_tile(source_tile)
 	var target_seg := segment_of_tile(target_tile)
@@ -484,7 +495,7 @@ func sauce_garnish(source_tile: Hex, source_card: TileCard, target_tile: Hex, ta
 
 #region --- Perks ---
 
-## Whole-activation scale from station perks and from cards on the same station (Grape).
+## Whole-activation scale from station perks and from cards on the same station.
 func output_scale_for(tile: Hex, card: TileCard) -> float:
 	if tile == null or tile.map == null or card == null:
 		return 1.0

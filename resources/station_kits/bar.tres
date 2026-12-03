@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_kit")
 station_id = "bar_station"
-cards = Array[String](["blender", "grape", "random:fruit", "random:sweet", "wine", "coffee", "sorbet", "whisk", "random:fruit"])
+cards = Array[String](["blender", "lemon", "random:fruit", "random:sweet", "wine", "hot_chocolate", "sorbet", "whisk", "random:fruit"])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MealCard" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/food/meals/appetizers/ricotta.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/appetizers/ricotta/ricotta.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 9
+family = 5
+recipe_required_card_ids = Array[String](["cheese", "honey"])
+base_production_amount = 2
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "ricotta"
+name = "Ricotta"
+icon = ExtResource("1_icon")
+description = "Its Appetizer bonus is doubled while a Meal with Pasta is on the board."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

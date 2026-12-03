@@ -55,6 +55,7 @@ static func star_up_placed_at(tile: Hex, stars: int = 1) -> void:
 	if target == null:
 		return
 	target.star_level += maxi(stars, 1)
+	RunLedger.record_stars_added(maxi(stars, 1))
 	tile.refresh_tile_card_visual_state()
 	if GameManager.skip_presentation:
 		return

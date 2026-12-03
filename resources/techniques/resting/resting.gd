@@ -8,6 +8,6 @@ func on_meal_served(ctx: StaffContext, tile: Hex, meal: TileCard) -> void:
 	if not ctx.is_on_station(tile) or not (meal is MealCard):
 		return
 	var dish := meal as MealCard
-	if not StationManager.meal_counts_as(dish, tile, MealCard.MealCategory.MEAT):
+	if not StationManager.meal_in_family(dish, MealCard.Family.MEAT):
 		return
 	ctx.add_mult(MULT_PER_HOUR * (StationManager.hour_number() - 1))

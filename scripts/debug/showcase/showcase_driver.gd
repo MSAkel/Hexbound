@@ -1,7 +1,7 @@
 extends Node
 
 ## Scripted Sommelier Hour for a short social clip. Stages a mid-run board, then a fake
-## cursor picks Wine from the offer, places Grape and Wine, and the Hour resolves for real.
+## cursor picks Wine from the offer, places Avocado and Wine, and the Hour resolves for real.
 ##
 ## godot --path . --write-movie <out.avi> --fixed-fps 60 res://scenes/debug/showcase.tscn
 ## Add `-- --probe` to skip the movie and print the Hour score quickly while tuning the board.
@@ -27,11 +27,11 @@ const BOARD := [
 ]
 const MEALS := ["grilled_steak", "lobster_roll", "creme_brulee", ""]
 const STAFF := ["", "brine", "", ""]
-const HAND := ["grape", "lemon", "chili_pepper"]
-const OFFER := ["coffee", "wine", "hot_dog"]
-## Where the board's grape and wine go in the last station.
+const HAND := ["avocado", "lemon", "tomato"]
+const OFFER := ["soda", "wine", "hot_dog"]
+## Where the board's avocado and wine go in the last station.
 const CLIP_STATION := 3
-const GRAPE_SPOT := 3
+const FRUIT_SPOT := 3
 
 var _cursor: Sprite2D
 var _cursor_pos := Vector2(1500, 900)
@@ -138,7 +138,7 @@ func _play() -> void:
 	await _wait(0.6)
 
 	var spots := _segment_spots(map, CLIP_STATION)
-	await _drag_hand_card("grape", _hex_screen(spots["regular"][GRAPE_SPOT]))
+	await _drag_hand_card("avocado", _hex_screen(spots["regular"][FRUIT_SPOT]))
 	await _wait(0.25)
 	var score_before := GameManager.total_round_score
 	await _drag_hand_card("wine", _hex_screen(spots["meal"]))

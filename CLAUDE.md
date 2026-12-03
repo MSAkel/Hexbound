@@ -200,8 +200,8 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   Rendering), added through `StationManager.flat_flavour_bonus_for`.
 - Meals have no base Flavour. Base Mult is +1 per named Ingredient in the recipe (`base_production_amount`),
   "any" slots give nothing; Crème Brûlée (+12 Mult) and Grilled Steak (+60 Flavour) are the exceptions.
-  The content check enforces it. There is no Poultry category (enum value 2 stays unused); the chicken
-  Meals are Meat. Player text never says "Protein": it says "Meat or Seafood".
+  The content check enforces it. The chicken Meals are Meat. Player text never says "Protein": it says
+  "Meat or Seafood". Families, courses and their rules: see Meals below.
 - Every star a placed card gains goes through `CondimentBoardEffects.star_up_placed_at`, which plays the
   shared star-gain effect (`CardIconUI.play_star_gain`: star label flash and pop, `StarBurst` particles).
 - Score HUD (top right): `RatingPanel` shows Flavour x Mult while an Hour resolves, merges it into
@@ -212,6 +212,8 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   the card (`Hex.place_tile_card`), so board card and deck card are separate once played. A redraw on a
   later Day can merge onto its own board copy or go on an empty spot. Playing a different card onto a
   placed one (replacing it) is off (`TileCard.REPLACE_ENABLED` false), so the bots never replace.
+- A Station never holds two copies of one card (`TileCard.is_repeat_on_station`, message "This Station
+  already has this card."); merging onto the card's own copy is still allowed.
 - Every card joining the deck goes through `DeckManager.gain_card(card, source)`, which copies the
   card and picks the pile: card picks (off for now) go on top of the draw pile, Merchant buys, packs and Duplicate Order are shuffled in. It then emits `EventBus.tile_card_selected` (save and tutorial listeners).
 - There is no end-of-Day card pick: the Day summary leads straight to the Merchant
@@ -347,11 +349,44 @@ reads as defaults. Saves from before profiles are not migrated.
 ## Conventions
 
 - Autoloads live in `scripts/autoload/` (registered in `project.godot`).
-- Card definitions: `resources/cards/**` (`.tres` + optional `.gd` behaviour); Techniques in `resources/techniques/`,
+- Card definitions: `resources/cards/**` (`.tres` + optional `.gd` behaviour); Meals sit by course in
+  `resources/cards/meals/<course>/<meal_id>/` and their icons in `assets/icons/food/meals/<course>/`
+  (`appetizers`, `mains`, `sides`, `desserts`, `beverages`); the card loader walks folders recursively. Techniques in `resources/techniques/`,
   condiments in `resources/condiments/`, stations in `resources/stations/`.
 - GDScript warnings are treated as errors in this project — keep types explicit
   (e.g. avoid constants inferred from Variant).
 - Don't commit `.godot/`, `.cursor_video_frames/`, `tools/` or `docs/` (see `.gitignore`).
+
+## Meals
+
+Design: the "Plan B with Grain" tab of the project doc "Meal Families Rework"; player wording lives in the
+Meals rework player text doc and wins on wording. All numbers untuned unless the doc says the user set them.
+
+- 8 Ingredient kinds, 4 cards each: Vegetable, Fruit, Meat, Seafood, Dairy, Sweet, Seasoning and Grain
+  (Flour, Bread, Rice, Pasta). Kind rules live in `IngredientKindRules`: Seasoning gives adjacent
+  Ingredients +5 Flavour, Grain gains +5 Flavour for each Meal on its Station.
+- Every Meal has a `course` (`MealCard.Course`: Appetizer, Main, Side, Dessert, Beverage) and a `family`
+  (`MealCard.Family`: Meat, Seafood, Vegetable, Fruit, Sweet, Dairy, Grain). Course values are saved as
+  ints in the `.tres`: append only (1, 2, 3, 4 and 7 are retired old categories).
+- Family rules (`MealCard`, "Family and course rules" region; text in `MealRules`) work only while the
+  Meal sits on a home Station (`StationType.home_families`); Grain has no home and works anywhere.
+  Course rules work on any Station. A Main's recipe Ingredients gain +10 Flavour, once per Main: Meals
+  claim recipe cards in slot order (`MealCard.claimed_recipe_cards`). Beverages get x1.10 at serve.
+  Side bonus: the other Meal on a Side's Station gains +2 Mult (+4 if it is a Main).
+- Mult given to a Meal is Garnished with that Meal; Mult given to a Station is not. Next Station Meals
+  (Guacamole, Tapenade, ...) leave gifts in `RunLedger.next_station_gifts`, landed by
+  `MealRules.apply_next_station_gifts` when that Station starts cooking. "Next Station" follows board
+  position; "Turn N" follows cook order (`MealRules.cook_turn_for_segment`). Waiting +Mult shows on the
+  Station badge (`NextStationChip`) and on the idle `RatingPanel`.
+- `RunLedger.serves_today` (course, family, segment, Turn) and `stars_added_today` back the "earlier
+  today" Meal effects (Beurre Blanc Cod counts stars added anywhere this Day).
+- Hover UI: the recipe tooltip shows "<Family> <Course>", then the recipe with "Any X" slots;
+  `MealRulePanel` (bottom right, `EventBus.meal_rules_hovered`) shows the family rule (Active / Not on
+  its home Station) above the course rule. `CardIconUI` marks Ingredients a Main counts with a MAIN
+  badge (trial).
+- Station perks target Meals by `target_meal_courses`, `target_meal_families` or
+  `target_next_station_meals` (`StationPerk.matches_meal`).
+- The playtest bots don't know the family, course or Next Station rules yet.
 
 ## Events
 

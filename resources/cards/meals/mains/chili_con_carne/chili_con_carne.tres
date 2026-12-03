@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://cggwon6u8badn"]
+
+[ext_resource type="Texture2D" uid="uid://cneilhon616by" path="res://assets/icons/food/meals/mains/chili_con_carne.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/chili_con_carne/chili_con_carne.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 10
+family = 1
+recipe_meat_count = 1
+recipe_vegetable_count = 1
+recipe_required_card_ids = Array[String](["chili_flakes"])
+base_production_amount = 1
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "chili_con_carne"
+name = "Chili con Carne"
+icon = ExtResource("1_icon")
+description = "+2 {mult} for each Turn this Day before its Station cooks."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

@@ -57,7 +57,7 @@ growth_per_day = 0.1
 
 [sub_resource type="Resource" id="capstone_0"]
 script = ExtResource("s_pan_drippings")
-description = "Pan Drippings: each Meat Meal served here gives a {garnish} to a Sauce & Dip Meal on an adjacent Sauce Station"
+description = "Pan Drippings: each Meat Meal served here gives a {garnish} to a Next Station Meal on an adjacent Sauce Station"
 
 [sub_resource type="Resource" id="capstone_1"]
 script = ExtResource("s_level_spill")
@@ -67,6 +67,7 @@ partner_type_id = "cold_station"
 
 [resource]
 script = ExtResource("1_type")
+home_families = Array[int]([1])
 id = "grilling_station"
 display_name = "Grilling Station"
 icon = ExtResource("3_icon")

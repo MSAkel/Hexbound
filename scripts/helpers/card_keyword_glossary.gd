@@ -81,6 +81,13 @@ static func _static_init() -> void:
 		},
 		"Activate the card."
 	)
+	register(
+		"side_bonus",
+		{"side_bonus": "Side bonus"},
+		"The other Meal on a Side's Station gains +%d {mult}, or +%d {mult} if it is a Main." % [
+			int(MealRules.SIDE_MULT), int(MealRules.SIDE_MAIN_MULT),
+		]
+	)
 
 static func register(
 	id: StringName,

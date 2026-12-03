@@ -1,11 +1,13 @@
-[gd_resource type="Resource" format=3 uid="uid://dmgsxsfmxqsx1"]
+[gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://dmgsxsfmxqsx1"]
 
-[ext_resource type="Texture2D" uid="uid://bwgnhij5vn6w5" path="res://assets/icons/food/meals/beverage/beer.png" id="1_icon"]
-[ext_resource type="Script" uid="uid://dcjn2et0f8cng" path="res://resources/cards/meals/beverages/beer/beer.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://bwgnhij5vn6w5" path="res://assets/icons/food/meals/beverages/beer.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/beverages/beer/beer.gd" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
-meal_category = 8
+course = 8
+family = 7
+recipe_grain_count = 1
 base_production_amount = 0
 type = 2
 product = 2
@@ -13,5 +15,5 @@ ingredient_tags = Array[StringName]([&"beverage"])
 id = "beer"
 name = "Beer"
 icon = ExtResource("1_icon")
-description = "Gains +0.5 {mult} each time it {triggers}. Resets at the end of the Day."
+description = "Sides on its Station and on later Stations this Day gain +1 {mult}."
 metadata/_custom_type_script = "uid://d4h7dishcrd01"

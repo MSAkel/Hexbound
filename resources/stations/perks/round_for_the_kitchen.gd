@@ -5,7 +5,7 @@ extends StationPerk
 
 
 func on_meal_served(seg: int, meal_seg: int, tile: Hex, meal: MealCard) -> void:
-	if meal_seg != seg or not StationManager.meal_counts_as(meal, tile, MealCard.MealCategory.BEVERAGE):
+	if meal_seg != seg or not StationManager.meal_is_course(meal, tile, MealCard.Course.BEVERAGE):
 		return
 	var state := StationManager.get_state(seg)
 	if state.get("hour_round", false):

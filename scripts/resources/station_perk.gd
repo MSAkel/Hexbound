@@ -2,7 +2,7 @@ class_name StationPerk
 extends Resource
 
 ## One passive a typed station grants at a level. Plain perks match cards seated on that station
-## by tag, id or Meal category, then add flat Flavour to their base and/or scale their whole output.
+## by tag, id, Meal course or Meal family, then add flat Flavour to their base and/or scale their whole output.
 ## Perks with more behaviour (level 3 and level 6 picks) extend this script and override the hooks.
 ## seg is always the row of the station that owns the perk. StationManager calls every hook.
 
@@ -11,8 +11,12 @@ extends Resource
 @export var target_tags: Array[StringName] = []
 ## Matches these card ids exactly, for perks such as "Steak Flavour is tripled".
 @export var target_card_ids: Array[String] = []
-## Matches Meals in any of these categories (MealCard.MealCategory values).
-@export var target_meal_categories: Array[int] = []
+## Matches Meals of any of these courses (MealCard.Course values).
+@export var target_meal_courses: Array[int] = []
+## Matches Meals of any of these families (MealCard.Family values).
+@export var target_meal_families: Array[int] = []
+## Matches the Meals whose ability gives to the next Station (the old Sauce & Dip Meals).
+@export var target_next_station_meals: bool = false
 ## Flat Flavour added to a matching Ingredient's base amount, before every multiplier.
 @export var flat_flavour: int = 0
 ## Multiplies a matching card's output for the whole activation. 1.0 means no change.
@@ -27,11 +31,26 @@ func matches(card: TileCard) -> bool:
 	for tag: StringName in target_tags:
 		if TileCard.matches_kind_filter(card, tag):
 			return true
-	if not target_meal_categories.is_empty():
-		var meal := card as MealCard
-		if meal != null and int(meal.meal_category) in target_meal_categories:
+	var meal := card as MealCard
+	if meal != null:
+		if int(meal.course) in target_meal_courses or int(meal.family) in target_meal_families:
+			return true
+		if target_next_station_meals and meal.gives_to_next_station():
 			return true
 	return false
+
+
+## True when meal matches this perk's Meal targets (course, family or Next Station Meal). Courses a
+## perk on the Meal's station adds count (Fish & Chips).
+func matches_meal(meal: MealCard, tile: Hex) -> bool:
+	if meal == null:
+		return false
+	for course: int in target_meal_courses:
+		if StationManager.meal_is_course(meal, tile, course):
+			return true
+	if int(meal.family) in target_meal_families:
+		return true
+	return target_next_station_meals and meal.gives_to_next_station()
 
 
 #region --- Hooks (override in perk scripts) ---
@@ -85,13 +104,13 @@ func on_day_ended(_seg: int) -> void:
 	pass
 
 
-## Extra Garnish stacks a Garnish given to a card on this station by a Sauce & Dip meal counts for.
+## Extra Garnish stacks a Garnish given to a card on this station by a Next Station Meal counts for.
 func extra_sauce_garnish_stacks(_seg: int, _source_seg: int) -> int:
 	return 0
 
 
-## True when a Meal on this station counts as an extra category (Fish & Chips: Seafood counts as Side).
-func meal_counts_as(_seg: int, _meal: MealCard, _category: int) -> bool:
+## True when a Meal on this station counts as an extra course (Fish & Chips: Seafood counts as Side).
+func meal_counts_as_course(_seg: int, _meal: MealCard, _course: int) -> bool:
 	return false
 
 

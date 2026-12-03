@@ -1219,8 +1219,8 @@ func queue_tile_card_triggers(
 	runes: Array[TileCard],
 	activation_scales: Array[float] = [],
 	source_hex: Hex = null,
-) -> void:
-	turn_resolver.queue_tile_card_triggers(runes, activation_scales, source_hex)
+) -> int:
+	return turn_resolver.queue_tile_card_triggers(runes, activation_scales, source_hex)
 
 
 ## Runs callback after every trigger queued from source_hex resolves.

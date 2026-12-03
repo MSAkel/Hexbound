@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MealCard" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/food/meals/mains/pancake.png" id="1_icon"]
+[ext_resource type="Script" path="res://resources/cards/meals/mains/pancakes/pancakes.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+course = 10
+family = 5
+recipe_dairy_count = 1
+recipe_required_card_ids = Array[String](["flour", "sugar"])
+base_production_amount = 2
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "pancakes"
+name = "Pancakes"
+icon = ExtResource("1_icon")
+description = "+3 {mult} if its Station cooks on Turn 1."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

@@ -2,7 +2,8 @@ class_name RatingPanel
 extends PanelContainer
 
 ## The Turn's rating, top right above the Day target bar.
-## Idle it shows the star and "Rating 0". While a Turn resolves it shows Flavour x Mult, counting
+## Idle it shows the star and "Rating 0", or "- x N" when Meals on another Station left +Mult
+## waiting for the Station that cooks next (Next Station Meals, Plan B). While a Turn resolves it shows Flavour x Mult, counting
 ## up as cards trigger. Once every trigger is done the pair merges into the Turn total, which then
 ## counts down to 0 while the target bar fills. Look lives in rating_panel.tscn.
 
@@ -124,6 +125,9 @@ func _ready() -> void:
 	EventBus.hour_score_presentation_requested.connect(_on_hour_score_presentation_requested)
 	EventBus.round_score_commit_animation_requested.connect(_on_round_score_commit_animation_requested)
 	EventBus.run_state_loaded.connect(_show_idle)
+	EventBus.next_station_gifts_changed.connect(_refresh_waiting)
+	EventBus.turn_started.connect(_refresh_waiting)
+	EventBus.card_played.connect(_on_card_played)
 
 	_show_idle()
 
@@ -178,6 +182,7 @@ func _show_idle() -> void:
 	_reset_control(value_label)
 	value_label.visible = true
 	_reset_star()
+	_refresh_waiting()
 
 
 ## Flavour x Mult from "-" x 1.
@@ -185,8 +190,10 @@ func _show_formula() -> void:
 	_kill_fx()
 	_clear_pending()
 	_shown_values = [0, 1]
+	var waiting := _waiting_mult()
+	_shown_values = [0, waiting]
 	_flavour_counter.snap_to(0)
-	_mult_counter.snap_to(1)
+	_mult_counter.snap_to(waiting)
 	for control: Control in [formula, flavour_label, times_label, mult_label]:
 		_reset_control(control)
 	formula.visible = true
@@ -407,6 +414,40 @@ func _show_idle_keeping_star() -> void:
 	formula.visible = false
 	_reset_control(value_label)
 	value_label.visible = true
+	_refresh_waiting()
+
+#endregion
+
+
+#region Waiting Mult
+
+## Mult the Station that cooks next starts its Turn with: 1 plus +Mult other Stations left for it.
+func _waiting_mult() -> int:
+	var map := get_tree().get_first_node_in_group("hex_map_group") as HexTileMap if is_inside_tree() else null
+	if map == null or not map.is_node_ready():
+		return 1
+	return CountingNumber.combined_display_mult(
+		1.0 + MealRules.waiting_station_mult(map, map.get_cooking_segment()), 1.0
+	)
+
+
+## While idle, "- x N" when Mult is waiting, else "Rating 0".
+func _refresh_waiting() -> void:
+	if _accepting:
+		return
+	var waiting := _waiting_mult()
+	var show_waiting := waiting > 1
+	formula.visible = show_waiting
+	value_label.visible = not show_waiting
+	if show_waiting:
+		_shown_values = [0, waiting]
+		_flavour_counter.snap_to(0)
+		_mult_counter.snap_to(waiting)
+		formula.queue_sort()
+
+
+func _on_card_played(_card_ui: CardUI) -> void:
+	_refresh_waiting()
 
 #endregion
 

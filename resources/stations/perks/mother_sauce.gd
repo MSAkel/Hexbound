@@ -1,11 +1,11 @@
 extends StationPerk
 
-## Mother Sauce: the first Sauce & Dip meal served here each Hour Garnishes one Meal on each station
+## Mother Sauce: the first Next Station Meal served here each Hour Garnishes one Meal on each station
 ## on either side.
 
 
 func on_meal_served(seg: int, meal_seg: int, tile: Hex, meal: MealCard) -> void:
-	if meal_seg != seg or not StationManager.meal_counts_as(meal, tile, MealCard.MealCategory.SAUCE):
+	if meal_seg != seg or not StationManager.meal_gives_to_next_station(meal):
 		return
 	var state := StationManager.get_state(seg)
 	if state.get("hour_mother_sauce", false):

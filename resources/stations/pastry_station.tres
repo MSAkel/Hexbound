@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://rpgwnpjas3xh" path="res://scripts/resources/station_type.gd" id="1_type"]
 [ext_resource type="Script" uid="uid://dsqcvvw2je1ns" path="res://scripts/resources/station_perk.gd" id="2_perk"]
-[ext_resource type="Texture2D" uid="uid://bnoo2clovtw5" path="res://assets/icons/food/meals/dishes/chocolate_cake.png" id="6_eqdh8"]
+[ext_resource type="Texture2D" uid="uid://bnoo2clovtw5" path="res://assets/icons/food/meals/desserts/chocolate_cake.png" id="6_eqdh8"]
 [ext_resource type="Script" uid="uid://tbte6bmt8p0j" path="res://resources/stations/perks/cafe.gd" id="s_cafe"]
 [ext_resource type="Script" uid="uid://cau5jid5wtwv1" path="res://resources/stations/perks/level_spill.gd" id="s_level_spill"]
 [ext_resource type="Script" uid="uid://duocnc0h8osaj" path="res://resources/stations/perks/morning_bake.gd" id="s_morning_bake"]
@@ -21,14 +21,14 @@ target_tags = Array[StringName]([&"fruit"])
 [sub_resource type="Resource" id="choice_0"]
 script = ExtResource("s_morning_bake")
 description = "Morning Bake: Desserts on this station start each Day at x2 output and lose x0.2 each Turn"
-target_meal_categories = Array[int]([5])
+target_meal_courses = Array[int]([5])
 output_scale = 2.0
 
 [sub_resource type="Resource" id="choice_1"]
 script = ExtResource("s_serve_bonus")
 bonus_gold = 1
 description = "Desserts served on this station give +1 Gold"
-target_meal_categories = Array[int]([5])
+target_meal_courses = Array[int]([5])
 
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("2_perk")
@@ -68,6 +68,7 @@ flat_flavour = 25
 
 [resource]
 script = ExtResource("1_type")
+home_families = Array[int]([5])
 id = "pastry_station"
 display_name = "Pastry Station"
 icon = ExtResource("6_eqdh8")
