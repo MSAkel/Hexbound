@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3 uid="uid://dyvji5hg5uv1m"]
+
+[ext_resource type="Texture2D" uid="uid://dcm8nl60vir00" path="res://assets/icons/food/meals/sides/grilled_corn.png" id="1_l78nv"]
+[ext_resource type="Script" uid="uid://bnr06xmhwjnlb" path="res://resources/cards/meals/sides/grilled_corn/grilled_corn.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+meal_category = 6
+recipe_seasoning_count = 1
+recipe_required_card_ids = Array[String](["corn"])
+base_production_amount = 1
+type = 2
+product = 1
+ingredient_tags = Array[StringName]([&"dish"])
+id = "grilled_corn"
+name = "Grilled Corn"
+icon = ExtResource("1_l78nv")
+description = "+1 {mult}.
++10 {flavour} for each Kitchenware on its Station."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3 uid="uid://chu5s0iw8qgb"]
+
+[ext_resource type="Texture2D" uid="uid://kbpivuusmg3" path="res://assets/icons/food/meals/appetizers/tapenade.png" id="1_ccrl5"]
+[ext_resource type="Script" uid="uid://cg61w38oe1tgv" path="res://resources/cards/meals/appetizers/tapenade/tapenade.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+meal_category = 7
+recipe_seasoning_count = 1
+recipe_required_card_ids = Array[String](["olive"])
+base_production_amount = 1
+type = 2
+product = 2
+ingredient_tags = Array[StringName]([&"dish"])
+id = "tapenade"
+name = "Tapenade"
+icon = ExtResource("1_ccrl5")
+description = "+1 {mult}.
++1 {mult} for each time an Olive on its Station {triggered} this Turn."
+metadata/_custom_type_script = "uid://d4h7dishcrd01"

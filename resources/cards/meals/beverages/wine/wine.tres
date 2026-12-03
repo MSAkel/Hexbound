@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="MealCard" format=3 uid="uid://18mjb03n6h2f"]
 
-[ext_resource type="Texture2D" uid="uid://cgjt0sceg6g1b" path="res://assets/icons/food/meals/beverage/red_wine.png" id="1_icon"]
+[ext_resource type="Texture2D" uid="uid://cgjt0sceg6g1b" path="res://assets/icons/food/meals/beverages/red_wine.png" id="1_icon"]
 [ext_resource type="Script" path="res://resources/cards/meals/beverages/wine/wine.gd" id="2_script"]
 
 [resource]
