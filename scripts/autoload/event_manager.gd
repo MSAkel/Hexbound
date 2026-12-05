@@ -391,18 +391,6 @@ func is_card_blocked(hex: Hex) -> bool:
 	return false
 
 
-func get_out_of_stock_kinds() -> Array[StringName]:
-	return _out_of_stock_kinds.duplicate()
-
-
-func get_eighty_sixed_ids() -> Array[String]:
-	return _eighty_sixed_ids.duplicate()
-
-
-func get_halved_segment_index() -> int:
-	return _halved_segment_index
-
-
 func _on_turn_started() -> void:
 	match active_event:
 		Type.BLACKOUT:

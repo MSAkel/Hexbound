@@ -48,8 +48,6 @@ signal total_round_score_changed()
 signal hour_results_changed(segment_index: int, flavour: int, mult: float, gold: int)
 ## Hour totals were cleared at the start of turn resolution.
 signal hour_results_reset()
-## Natural pass finished for this segment. Retriggers into it are now blocked.
-signal segment_resolved(segment_index: int)
 ## Every trigger fired. The rating panel merges Flavour x Mult into the Turn total.
 signal hour_score_presentation_requested(flavour: int, mult: float, score: int)
 ## The rating panel finished showing the merged Turn total.
@@ -115,7 +113,6 @@ signal staff_roster_changed
 signal staff_added(slot: int)
 ## A staff member moved from one slot to another. An occupied target means the two swapped.
 signal staff_moved(from_slot: int, to_slot: int)
-signal staff_sold(slot: int)
 ## The staff member in this slot applied its effect.
 signal staff_effect_triggered(slot: int)
 signal staff_drag_started(slot: int)

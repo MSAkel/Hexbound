@@ -8,7 +8,6 @@ extends Resource
 ## Prefix for a deck entry that draws a random eligible card instead of a fixed one.
 ## "random:kitchenware", "random:ingredient" or "random:<ingredient tag>" such as "random:fruit".
 const RANDOM_PREFIX := "random:"
-const RANDOM_INGREDIENT := "ingredient"
 ## deck_stations choice that means "any Station type not used yet".
 const ANY_STATION := "any"
 

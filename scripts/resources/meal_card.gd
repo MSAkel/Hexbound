@@ -270,33 +270,6 @@ func is_recipe_ready(tile: Hex) -> bool:
 	return _missing_ingredient_count(tile) <= get_waived_ingredient_slots()
 
 
-## Cards the station still needs before this Meal is ready. 0 means ready.
-func get_missing_card_count(tile: Hex) -> int:
-	if get_recipe_size() <= 0:
-		return 0
-	if tile == null or tile.map == null:
-		return get_recipe_size()
-	var cards := _station_cards(tile)
-	var missing := 0
-	for card_id: String in recipe_required_card_ids:
-		if not cards.any(func(card: TileCard) -> bool: return card.id == card_id):
-			missing += 1
-	missing += _missing_for_tag(cards, TAG_KITCHENWARE)
-	missing += maxi(0, _missing_ingredient_count(tile) - get_waived_ingredient_slots())
-	return missing
-
-
-## Inspect copy for the hover panel. Lists the requirements only.
-func get_inspect_recipe_text(_tile: Hex = null) -> String:
-	var bag := _recipe_bag_text()
-	if bag.is_empty():
-		return ""
-	var waived := get_waived_ingredient_slots()
-	if waived > 0:
-		bag = "%s (any %d Ingredient optional)" % [bag, waived]
-	return "Recipe: %s" % bag
-
-
 ## One entry per requirement, in inspect text order, with how many of it the Meal's station
 ## already holds (same counting as is_recipe_ready, waived slots not applied). A null tile has none.
 func get_recipe_requirements(tile: Hex) -> Array[StationType.Requirement]:
@@ -479,18 +452,6 @@ func _missing_ingredient_count(tile: Hex) -> int:
 	for tag: StringName in RECIPE_INGREDIENT_TAGS:
 		missing += _missing_for_tag(cards, tag)
 	return missing
-
-
-func _recipe_bag_text() -> String:
-	var parts: PackedStringArray = []
-	for card_id: String in recipe_required_card_ids:
-		var template := GameManager.get_tile_card_by_id(card_id)
-		parts.append(template.name if template != null else card_id.capitalize())
-	var counts := _recipe_slot_counts()
-	for tag: StringName in counts:
-		for _i in int(counts[tag]):
-			parts.append(any_slot_label(tag))
-	return ", ".join(parts)
 #endregion --- Requirements ---
 
 
@@ -750,59 +711,4 @@ func _deep_fryer_triggers(tile: Hex, preview: bool) -> int:
 		else:
 			total += card.hour_prepared_count
 	return total
-
-
-## Meat or Seafood family. Player text names both, never "Protein".
-func is_meat_or_seafood() -> bool:
-	return family in [Family.MEAT, Family.SEAFOOD]
-
-
-## Meals seated on the stations either side of this one. serving_only skips Failed Meals and Meals
-## idle in a locked slot, so chips and payouts agree whatever order the stations fire in.
-func _neighbour_station_meals(tile: Hex, serving_only: bool = false) -> Array[MealCard]:
-	var meals: Array[MealCard] = []
-	if tile == null or tile.map == null:
-		return meals
-	var segment_index := _get_segment_index(tile)
-	for side_index: int in [segment_index - 1, segment_index + 1]:
-		if side_index < 0 or side_index >= _get_segment_count(tile):
-			continue
-		for hex: Hex in tile.map.get_hexes_in_segment(side_index):
-			var meal := hex.active_tile_card as MealCard
-			if meal == null:
-				continue
-			if serving_only and not meal.is_serving(hex):
-				continue
-			meals.append(meal)
-	return meals
-
-
-## Cards on this Meal's station, plus cards on Bars next to it whose Pairing perk shares their
-## Beverages. Meals that check "a Beverage on its station" read this.
-func _cards_on_beverage_stations(tile: Hex) -> Array[TileCard]:
-	var cards: Array[TileCard] = []
-	if tile == null or tile.map == null:
-		return cards
-	for seg: int in StationManager.beverage_source_segments(_get_segment_index(tile)):
-		for hex: Hex in tile.map.get_hexes_in_segment(seg):
-			if hex.active_tile_card != null:
-				cards.append(hex.active_tile_card)
-	return cards
-
-
-## Meals being served anywhere on the board, this one included.
-func _serving_meals_on_board(tile: Hex) -> Array[MealCard]:
-	var meals: Array[MealCard] = []
-	for card: TileCard in _get_all_placed_tile_cards(tile, TileCardType.MEAL):
-		var meal := card as MealCard
-		if meal != null and meal.is_serving(_hex_for(tile, card)):
-			meals.append(meal)
-	return meals
-
-
-func _meals_as_tile_cards(meals: Array[MealCard]) -> Array[TileCard]:
-	var cards: Array[TileCard] = []
-	for meal: MealCard in meals:
-		cards.append(meal)
-	return cards
 #endregion --- Station reads for dish formulas ---

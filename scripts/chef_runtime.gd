@@ -16,14 +16,6 @@ func bind(chef: ChefDefinition) -> void:
 	_state = {}
 
 
-func get_chef() -> ChefDefinition:
-	return _chef
-
-
-func get_id() -> String:
-	return _chef.id if _chef != null else ""
-
-
 func _perk() -> ChefPerk:
 	return _chef.perk if _chef != null else null
 

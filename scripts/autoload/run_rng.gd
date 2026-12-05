@@ -202,14 +202,6 @@ func pick_random(array: Array) -> Variant:
 	return array[randi_range(0, array.size() - 1)]
 
 
-func pick_random_tile_card(candidates: Array[TileCard]) -> TileCard:
-	var sorted := candidates.duplicate()
-	sorted.sort_custom(func(a: TileCard, b: TileCard) -> bool:
-		return a.id < b.id
-	)
-	return pick_random(sorted) as TileCard
-
-
 func capture_run_state() -> Dictionary:
 	var state := {
 		"display_seed": _display_seed,

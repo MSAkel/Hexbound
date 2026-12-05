@@ -160,8 +160,6 @@ var is_garnished: bool:
 			garnish_stacks = 0
 ## Short-lived condiment fuses sitting on this placed instance.
 var condiment_fuses: Array[Dictionary] = []
-# One-shot output scale (from _try_scale_tile_card; no card uses it since Skillet and Deep Fryer became retriggers). Consumed by the next activation, cleared at Hour end.
-var pending_output_scale: float = 1.0
 # Scales all card output during this activation: the product of Garnish, chef, Station, star,
 # neighbour and queued scales. Flavour and +Mult take it whole. xMult takes it as
 # 1 + (factor - 1) x scale, so only the part above x1 grows. Gold takes it without the Garnish part.
@@ -595,10 +593,6 @@ func activate_tile_card(tile: Hex, activation_scale: float = 1.0) -> void:
 		output_scale *= station_scale
 	var star_scale := star_output_scale()
 	output_scale *= star_scale
-	if not is_equal_approx(pending_output_scale, 1.0):
-		output_scale *= pending_output_scale
-		queued_scale *= pending_output_scale
-		pending_output_scale = 1.0
 
 	_activation_output_scale = output_scale
 	HourLedger.push_activation(id, [_activation_garnish_scale, star_scale, chef_scale, station_scale, queued_scale])
@@ -801,12 +795,6 @@ func _try_garnish_tile_card(source_tile: Hex, target: TileCard) -> int:
 	return landed
 
 
-# A newly created card joins the deck, shuffled into the draw pile.
-func _add_generated_card_to_hand(card: Card) -> void:
-	if card is TileCard:
-		DeckManager.gain_card(card as TileCard, DeckManager.Source.COPY)
-
-
 func _create_floating_text(
 	tile: Hex,
 	text: String,
@@ -921,20 +909,14 @@ func add_garnish() -> bool:
 	return true
 
 
-## Clears Garnish stacks and any unspent one-shot scale. Runs at the end of the Day.
+## Clears Garnish stacks. Runs at the end of the Day.
 func clear_garnish() -> void:
-	pending_output_scale = 1.0
 	garnish_hours_left = 0
 	if garnish_stacks <= 0:
 		return
 
 	garnish_stacks = 0
 	EventBus.tile_card_garnish_cleared.emit(self)
-
-
-## Hour end: unspent one-shot scale goes. A waiting Garnish stays until the card triggers.
-func clear_hour_scale() -> void:
-	pending_output_scale = 1.0
 
 ## Scale this seated card lends to another card on its station whenever that card fires.
 ## StationManager multiplies these into the activation scale and the board chip. Grape lifts Beverages.
@@ -969,20 +951,6 @@ func apply_board_prep(_tile: Hex, _board: HexBoardQuery) -> void:
 	pass
 
 
-## "Garnished if next to X" cards. Garnishes this card mid-activation so the current fire
-## already pays the Garnish boost. Later fires this Hour read the stack as usual.
-func _garnish_self_now() -> bool:
-	if garnish_stacks > 0:
-		return false
-	if not add_garnish():
-		return false
-	var boost := garnish_scale_for(garnish_stacks)
-	_activation_output_scale *= boost
-	_activation_garnish_scale *= boost
-	_activation_was_garnished = true
-	return true
-
-
 ## Garnishes each target that can take another stack, floating the Garnish icon for each.
 ## Shows Failed when none of them took it. Returns the Garnish stacks that landed, which
 ## Whisk and Kitchen Torch count as prepared Ingredients for their Mult.
@@ -996,14 +964,6 @@ func _garnish_targets(tile: Hex, targets: Array[TileCard]) -> int:
 	if landed <= 0:
 		failed_tile_card_text(tile)
 	return landed
-
-
-## Stacks a one-shot output scale on a later card (unused since Skillet and Deep Fryer became retriggers).
-func _try_scale_tile_card(source_tile: Hex, target: TileCard, factor: float) -> bool:
-	if not _is_triggerable_tile_card(source_tile, target):
-		return false
-	target.pending_output_scale *= factor
-	return true
 
 
 #region --- Map query helpers ---
@@ -1037,23 +997,6 @@ func _get_next_tile_cards_in_trigger_order(
 	if board == null:
 		return []
 	return board.cards_relative_to_trigger_order(tile, count, false, filter_type)
-
-
-## Fire-order seats right before this one.
-func _get_immediately_previous_hexes(tile: Hex, count: int) -> Array[Hex]:
-	var board := _board(tile)
-	if board == null:
-		return []
-	return board.immediately_previous_hexes(tile, count)
-
-
-func _get_tile_cards_on_immediately_previous_hexes(tile: Hex, count: int) -> Array[TileCard]:
-	var result: Array[TileCard] = []
-	for hex: Hex in _get_immediately_previous_hexes(tile, count):
-		if hex.active_tile_card == null:
-			continue
-		result.append(hex.active_tile_card)
-	return result
 
 
 ## Clears Hour Flavour and Mult snapshots before this Hour's fire order starts.
@@ -1091,12 +1034,6 @@ func _get_all_tile_cards_on_same_segment(tile: Hex, filter_type: Variant = null)
 	return board.cards_on_same_segment(tile, filter_type)
 
 
-func _get_segment_trigger_count_this_turn(tile: Hex) -> int:
-	if tile == null or tile.map == null:
-		return 0
-	return tile.map.get_segment_turn_trigger_count(_get_segment_index(tile))
-
-
 func _cards_by_kind(tile: Hex, filter_kind: Variant, scope: QueryScope) -> Array[TileCard]:
 	var board := _board(tile)
 	if board == null:
@@ -1130,23 +1067,4 @@ func _hex_for(tile: Hex, card: TileCard) -> Hex:
 	return board.get_hex_for_card(card)
 
 #endregion --- Map query helpers ---
-
-
-## Destroy a placed card. Returns false when a Ward saved it.
-func _destroy_placed_tile_card(source_tile: Hex, tile_card: TileCard) -> bool:
-	return CondimentBoardEffects.destroy_placed_at(source_tile, tile_card)
-
-
-## Destroy a placed card after its queued chained triggers finish resolving.
-## on_done receives false when a Ward saved the card.
-func _destroy_placed_tile_card_after_queued_triggers(
-	source_tile: Hex,
-	tile_card: TileCard,
-	on_done: Callable = Callable(),
-) -> void:
-	var destroy := func() -> void:
-		var destroyed := _destroy_placed_tile_card(source_tile, tile_card)
-		if on_done.is_valid():
-			on_done.call(destroyed)
-	source_tile.map.run_after_trigger_link(source_tile, destroy)
 #endregion --- Spot card destruction helpers ---

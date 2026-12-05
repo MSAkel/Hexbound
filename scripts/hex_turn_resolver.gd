@@ -638,7 +638,6 @@ func _clear_hour_garnish() -> void:
 		var card := tile.active_tile_card
 		if card == null:
 			continue
-		card.clear_hour_scale()
 		card.end_hour_garnish()
 		if card.is_garnished:
 			tile.start_garnish_badge(card.garnish_stacks)

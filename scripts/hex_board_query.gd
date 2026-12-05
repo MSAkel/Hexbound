@@ -215,22 +215,6 @@ func cards_on_same_segment(tile: Hex, filter_type: Variant = null) -> Array[Tile
 	return cards_on_segment(_map.get_segment_index(tile.coordinates), filter_type)
 
 
-## Contiguous previous seats, including empties. Gaps are not skipped.
-func immediately_previous_hexes(tile: Hex, count: int) -> Array[Hex]:
-	var result: Array[Hex] = []
-	if tile == null or count <= 0:
-		return result
-	var self_index := trigger_index(tile)
-	if self_index < 0:
-		return result
-	for i in range(1, count + 1):
-		var prev_index := self_index - i
-		if prev_index < 0:
-			break
-		result.append(_hexes_in_order[prev_index])
-	return result
-
-
 func cards_relative_to_trigger_order(
 	tile: Hex,
 	count: int,

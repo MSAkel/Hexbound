@@ -39,7 +39,6 @@ const PRIORITY_CHAIN := 100
 const PRIORITY_URGENT := 90
 const PRIORITY_PANEL := 80
 const PRIORITY_NORMAL := 50
-const PRIORITY_LOW := 30
 
 const HIGHLIGHT_COLOR := Color("#ffd166")
 ## Lighter than the card glossary green so keywords read on the dark callout.

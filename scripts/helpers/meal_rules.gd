@@ -27,16 +27,6 @@ const COURSES: Array[int] = [
 	MealCard.Course.BEVERAGE,
 ]
 
-const FAMILIES: Array[int] = [
-	MealCard.Family.MEAT,
-	MealCard.Family.SEAFOOD,
-	MealCard.Family.VEGETABLE,
-	MealCard.Family.FRUIT,
-	MealCard.Family.SWEET,
-	MealCard.Family.DAIRY,
-	MealCard.Family.GRAIN,
-]
-
 
 #region --- Labels and text ---
 static func course_label(course: int) -> String:
