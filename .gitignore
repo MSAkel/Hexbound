@@ -20,6 +20,7 @@ __pycache__/
 
 # Temp copies the editor makes of loaded GDExtension libraries
 ~*.dll
+~*.dll~*.TMP
 
 # CI check logs (.github/scripts/godot_checks.sh)
 ci-logs/
