@@ -1,6 +1,6 @@
 # Flavour Pass
 
-Godot 4.7 (Forward Plus) roguelike deckbuilder on a hex board. GitHub: MSAkel/Hexbound.
+Godot 4.7 (Forward Plus) roguelike deckbuilder. GitHub: MSAkel/Hexbound.
 
 ## Running Godot from the command line
 

@@ -4,11 +4,6 @@ extends HBoxContainer
 ## The hand on screen. DeckManager owns the cards: this shows what it draws and frees the cards
 ## it discards. Plays go back to DeckManager, which ends the Hour after its plays are used up.
 
-## Plays this Hour (DeckManager.plays_this_hour).
-var cards_played: int:
-	get:
-		return DeckManager.plays_this_hour
-
 const CARD_UI_SCENE = preload("uid://dt0t3awb0mejg")
 ## Slide the hand off-screen between turns. Only the visual pose moves, so layout is untouched.
 const HAND_SLIDE_DURATION := 0.35

@@ -174,17 +174,6 @@ func get_requirements_text(separator: String = " · ") -> String:
 	return separator.join(parts)
 
 
-## Every perk a station of this type can hold: default, level perks, level 3 and level 6 options.
-func all_perks() -> Array[StationPerk]:
-	var perks: Array[StationPerk] = []
-	if default_perk != null:
-		perks.append(default_perk)
-	perks.append_array(level_perks)
-	perks.append_array(choice_options)
-	perks.append_array(capstone_options)
-	return perks
-
-
 ## Perk for a level, or null below level 1.
 func perk_for_level(level: int) -> StationPerk:
 	if level <= 0 or level_perks.is_empty():

@@ -118,7 +118,6 @@ func sell_staff(slot: int) -> int:
 	slots[slot] = null
 	_hour_state[slot] = {}
 	EconomyManager.add(value)
-	EventBus.staff_sold.emit(slot)
 	_notify_roster_changed()
 	return value
 

@@ -79,10 +79,6 @@ func is_sold() -> bool:
 	return _sold
 
 
-func is_merchant_locked() -> bool:
-	return _locked
-
-
 ## Locked bottles survive rerolls and stay stocked into the next day.
 func set_merchant_locked(locked: bool) -> void:
 	_locked = locked

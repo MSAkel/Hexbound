@@ -523,17 +523,6 @@ func gets_extra_fryer_trigger(tile: Hex, card: TileCard) -> bool:
 	return false
 
 
-## Rows whose Beverages count as served on segment_index: its own, plus Bars that share theirs.
-func beverage_source_segments(segment_index: int) -> Array[int]:
-	var result: Array[int] = [segment_index]
-	for side: int in adjacent_segments(segment_index):
-		for perk: StationPerk in get_active_perks(side):
-			if perk.shares_beverages_with(side, segment_index):
-				result.append(side)
-				break
-	return result
-
-
 ## Garnishes target from a card's activation, with the usual float. Returns false at the cap.
 ## extra adds more stacks on top (Sunday Roast, Sauce level 3 option B).
 func garnish_from(source_tile: Hex, source_card: TileCard, target: TileCard, stacks: int = 1) -> bool:

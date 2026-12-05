@@ -130,18 +130,6 @@ func is_live() -> bool:
 	return DisplayServer.get_name() != "headless" and not GameManager.skip_presentation
 
 
-func is_showing() -> bool:
-	return _active_id != &""
-
-
-func get_active_id() -> StringName:
-	return _active_id
-
-
-func get_queue() -> Array[StringName]:
-	return _queue.duplicate()
-
-
 ## Queue a hint, or a chain's first unseen step. No-op when seen, disabled, or already queued.
 func request(id: StringName) -> void:
 	if not hints_enabled:

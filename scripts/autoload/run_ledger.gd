@@ -213,12 +213,6 @@ func different_meals_today() -> int:
 	return meal_serves_today.size()
 
 
-## Meals served so far this Day.
-func get_dishes_plated_today() -> int:
-	_sync_plated_day()
-	return dishes_plated_today
-
-
 func _sync_plated_day() -> void:
 	if dishes_plated_day == GameManager.current_round:
 		return

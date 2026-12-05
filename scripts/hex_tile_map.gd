@@ -878,7 +878,6 @@ func build_segments() -> Array[Array]:
 func mark_segment_resolved(segment_index: int) -> bool:
 	if not _layout.mark_segment_resolved(segment_index):
 		return false
-	EventBus.segment_resolved.emit(segment_index)
 	return true
 
 
@@ -969,16 +968,6 @@ func add_turn_gold_for_tile(tile: Hex, amount: int) -> void:
 	if amount == 0:
 		return
 	var segment_index := get_segment_index(tile.coordinates)
-	_layout.add_segment_turn_gold(segment_index, amount)
-	HourLedger.record("g", segment_index, amount)
-	EconomyManager.add(amount)
-	_emit_hour_results_changed(segment_index)
-
-
-## Records gold on a segment by index. Used when a drink relays gold to the next segment.
-func add_turn_gold_for_segment(segment_index: int, amount: int) -> void:
-	if amount == 0:
-		return
 	_layout.add_segment_turn_gold(segment_index, amount)
 	HourLedger.record("g", segment_index, amount)
 	EconomyManager.add(amount)
@@ -1229,7 +1218,7 @@ func run_after_trigger_link(source_hex: Hex, callback: Callable) -> void:
 	turn_resolver.run_after_trigger_link(source_hex, callback)
 
 
-#region Staff column anchors
+#region Technique seat anchors
 
 ## Screen positions of the staff hexes, pushed by the staff column UI. Empty on headless boards.
 func set_staff_screen_centers(centers: Array[Vector2], float_points: Array[Vector2] = []) -> void:
@@ -1461,7 +1450,6 @@ func capture_playtest_snapshot() -> Dictionary:
 			"state": state,
 			"hour_flavour": tile_card.hour_flavour_produced,
 			"hour_additive_mult": tile_card.hour_additive_mult_produced,
-			"pending_output_scale": tile_card.pending_output_scale,
 		}
 	return {
 		"cards": cards,
@@ -1484,7 +1472,6 @@ func restore_playtest_snapshot(snapshot: Dictionary) -> void:
 		_apply_placed_tile_card_state(wanted, entry["state"])
 		wanted.hour_flavour_produced = int(entry["hour_flavour"])
 		wanted.hour_additive_mult_produced = float(entry["hour_additive_mult"])
-		wanted.pending_output_scale = float(entry["pending_output_scale"])
 	_layout.apply_turn_results(snapshot.get("segment_turn_results", {}))
 
 #endregion

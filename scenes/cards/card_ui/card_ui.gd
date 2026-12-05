@@ -696,10 +696,6 @@ func is_sold() -> bool:
 	return _is_sold
 
 
-func is_merchant_locked() -> bool:
-	return _merchant_locked
-
-
 ## Locked shelf cards survive rerolls and stay stocked into the next day.
 func set_merchant_locked(locked: bool) -> void:
 	_merchant_locked = locked

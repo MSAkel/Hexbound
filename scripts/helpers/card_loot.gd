@@ -41,17 +41,6 @@ static func roll_rarity(
 	return Card.Rarity.COMMON
 
 
-## Draw `count` spot cards uniformly from pool (the whole pool when empty).
-## Pass rng to isolate this draft from gameplay rolls. Same rng seed always yields the same ids.
-static func card_draw(
-	count: int,
-	pool: Array[TileCard] = [],
-	unique: bool = true,
-	rng: RandomNumberGenerator = null
-) -> Array[TileCard]:
-	return draw_filtered(count, pool, null, null, unique, rng)
-
-
 #region Draft lanes
 
 ## Card picks fill each slot from a lane: the slot first rolls a card type, then draws one card of

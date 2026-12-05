@@ -85,7 +85,6 @@ const GHOST_PICKUP_DURATION := 0.14
 const GHOST_SNAP_DURATION := 0.10
 # Flight back to the hand after a cancel, and into the sell panel after a sale.
 const GHOST_RETURN_DURATION := 0.16
-const GHOST_SELL_DURATION := 0.2
 const GHOST_EXIT_SCALE := 0.35
 # Vertical lift while dragging. Negative Y floats the ghost above the board.
 const GHOST_LIFT_OFFSET := -7.0

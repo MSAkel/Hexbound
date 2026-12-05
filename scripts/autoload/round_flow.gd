@@ -54,12 +54,6 @@ func has_armed_event_reveal() -> bool:
 	return _event_reveal_armed
 
 
-## Event of the round that just finished, or -1 when it had none.
-## Only meaningful while a transition is running.
-func get_outgoing_event() -> int:
-	return _outgoing_event
-
-
 ## True between the round advancing and the day intro. The HUD keeps showing the old day.
 func is_day_reveal_pending() -> bool:
 	return (_step == Step.CARD_PICK or _step == Step.MERCHANT) and not _advance_round_after_merchant
