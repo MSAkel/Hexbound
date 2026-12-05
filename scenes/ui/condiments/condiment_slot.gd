@@ -2,7 +2,8 @@ class_name CondimentSlot
 extends Control
 
 ## Square belt cell. Shows a grey placeholder when empty, or the condiment icon.
-## The look lives in condiment_slot.tscn: size, box art, placeholder and the idle and selected wells.
+## The look lives in condiment_slot.tscn: size, box art, placeholder, the idle and selected wells and
+## the count (shown on the Bin It slot, CondimentManager.BIN_IT_SLOT).
 
 signal drag_started(slot_index: int)
 ## Pressed and released before a drag began. CondimentBelt opens the Sell button.
@@ -12,6 +13,8 @@ const HOLD_SELECT_SEC := 0.18
 const DRAG_START_THRESHOLD_PX := 8.0
 ## Hover text of an empty slot, numbered from 1.
 const EMPTY_TOOLTIP := "Condiment slot %d"
+const BIN_IT_EMPTY_TOOLTIP := "Bin It
+None left. The Merchant always sells them."
 const CONTROLLER_FOCUS_SCALE := Vector2(1.04, 1.04)
 
 @export var slot_index: int = 0
@@ -21,6 +24,7 @@ const CONTROLLER_FOCUS_SCALE := Vector2(1.04, 1.04)
 @onready var _well: PanelContainer = %Well
 @onready var _empty_icon: TextureRect = %EmptyIcon
 @onready var _icon: TextureRect = %Icon
+@onready var _count: Label = %Count
 
 var condiment: Condiment = null
 var targeting := false
@@ -44,6 +48,11 @@ func _ready() -> void:
 func set_condiment(new_condiment: Condiment) -> void:
 	condiment = new_condiment
 	_refresh()
+
+
+## True for the Bin It slot below the belt.
+func is_bin_it_slot() -> bool:
+	return slot_index == CondimentManager.BIN_IT_SLOT
 
 
 func set_targeting(active: bool) -> void:
@@ -100,6 +109,8 @@ func _refresh() -> void:
 	var filled := condiment != null
 	_empty_icon.visible = not filled
 	_icon.visible = filled and not _lifted
+	_count.visible = is_bin_it_slot() and filled
+	_count.text = "x%d" % CondimentManager.bin_it_count
 	scale = CONTROLLER_FOCUS_SCALE if controller_focused else Vector2.ONE
 	if not filled:
 		return
@@ -166,12 +177,23 @@ func _on_mouse_entered() -> void:
 	AudioManager.play_condiment_hover()
 	EventBus.toggle_tooltip.emit(
 		true,
-		condiment.get_tooltip_text(),
+		get_slot_tooltip_text(),
 		get_global_rect()
 	)
 
 
+## The condiment's tooltip; Bin It adds how many are held.
+func get_slot_tooltip_text() -> String:
+	if condiment == null:
+		return get_empty_tooltip_text()
+	if is_bin_it_slot():
+		return "%s (%d left)" % [condiment.get_tooltip_text(), CondimentManager.bin_it_count]
+	return condiment.get_tooltip_text()
+
+
 func get_empty_tooltip_text() -> String:
+	if is_bin_it_slot():
+		return BIN_IT_EMPTY_TOOLTIP
 	return EMPTY_TOOLTIP % (slot_index + 1)
 
 

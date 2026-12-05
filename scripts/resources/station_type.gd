@@ -1,8 +1,9 @@
 class_name StationType
 extends Resource
 
-## A station specialisation. A base station turns into this type the first time its regular
-## spots hold the required cards. Perks grow with the station level. Levels 3 and 6 offer a choice.
+## A station specialisation. A base station turns into this type when its regular spots hold the
+## required cards (StationManager: forming, broken setups and switching). The default perk works as
+## soon as it forms; the flat level perks grow with the station level. Levels 3 and 6 offer a choice.
 
 ## Tag counted by required_counts that matches any Ingredient (Fry Station). Listed in distinct_tags,
 ## it counts different kinds of Ingredient (Vegetable, Meat, Seasoning...) instead of different cards.
@@ -24,10 +25,13 @@ const INGREDIENT_KIND_TAGS: Array[StringName] = [
 @export var distinct_tags: Array[StringName] = []
 ## Specific cards the station needs, by id (Fry Station needs a Deep Fryer).
 @export var required_card_ids: Array[String] = []
-## Meal families (MealCard.Family values) whose family rule works on this Station: their home.
-## Provisional (Plan B, Dec 2026); the Station rework will change it, probably two families each.
-## Grain has no home: its rule works on every Station (MealRules.is_family_rule_active).
-@export var home_families: Array[int] = []
+## "N cards from these kinds": pooled_count cards in all that carry any of pooled_tags (Bar: 4 from
+## Fruit and Sweet). Tags also listed in required_counts still need their own count ("at least 1 of
+## each"); the pool counts those cards too. 0 for no pool.
+@export var pooled_tags: Array[StringName] = []
+@export var pooled_count: int = 0
+## Works from the moment the Station forms, on top of the level perk and the picks (Stations PR 1).
+@export var default_perk: StationPerk
 ## Perk active at levels 1 to 6. Index 0 is level 1. Each one replaces the previous level's perk.
 @export var level_perks: Array[StationPerk] = []
 ## Two options offered at level 3. The pick stays for the rest of the run, on top of the level perk.
@@ -41,7 +45,12 @@ func is_satisfied_by(cards: Array[TileCard]) -> bool:
 	return missing_counts(cards).is_empty()
 
 
+## Key missing_counts uses for the pooled requirement.
+const POOL_KEY := &"pool"
+
+
 ## Tag (or card id) -> how many more cards the station needs. Empty when the requirements are met.
+## The pooled requirement shows under POOL_KEY.
 func missing_counts(cards: Array[TileCard]) -> Dictionary:
 	var missing := {}
 	var left: Array[TileCard] = cards.duplicate()
@@ -60,7 +69,30 @@ func missing_counts(cards: Array[TileCard]) -> Dictionary:
 		var have := _count_for_tag(left, tag)
 		if have < needed:
 			missing[tag] = needed - have
+	if pooled_count > 0:
+		var pooled := _count_pooled(left)
+		if pooled < pooled_count:
+			missing[POOL_KEY] = pooled_count - pooled
 	return missing
+
+
+## Cards carrying any of pooled_tags.
+func _count_pooled(cards: Array[TileCard]) -> int:
+	var count := 0
+	for card: TileCard in cards:
+		for tag: StringName in pooled_tags:
+			if TileCard.matches_kind_filter(card, tag, false):
+				count += 1
+				break
+	return count
+
+
+## Cards the pool needs beyond the kinds' own counts ("2 more Fruits or Sweets").
+func _pool_extra_needed() -> int:
+	var own := 0
+	for tag: StringName in pooled_tags:
+		own += int(required_counts.get(tag, 0))
+	return maxi(pooled_count - own, 0)
 
 
 ## Kind labels that read the same in the plural ("2 Seafood").
@@ -108,7 +140,30 @@ func get_requirements(covered_by: Array[TileCard] = []) -> Array[Requirement]:
 		if tag != TAG_ANY_INGREDIENT:
 			kind_icon = FeastStatIcons.get_ingredient_kind_icon(tag)
 		out.append(Requirement.new("%d %s" % [count, label], kind_icon, count, count - int(missing.get(tag, 0))))
+	var extra := _pool_extra_needed()
+	if pooled_count > 0 and extra > 0:
+		var covered := 0
+		for tag: StringName in pooled_tags:
+			covered += mini(_count_for_tag(covered_by, tag), int(required_counts.get(tag, 0)))
+		var have := clampi(_count_pooled(covered_by) - covered, 0, extra)
+		var pool_icon: Texture2D = null
+		if not pooled_tags.is_empty():
+			pool_icon = FeastStatIcons.get_ingredient_kind_icon(pooled_tags[0])
+		out.append(Requirement.new("%d more %s" % [extra, pool_label(extra)], pool_icon, extra, have))
 	return out
+
+
+## "Fruits or Sweets": the pool's kinds, plural when count is above 1.
+func pool_label(count: int) -> String:
+	var labels: PackedStringArray = []
+	for tag: StringName in pooled_tags:
+		var label := GameTerms.get_ingredient_kind_label(tag)
+		if label.is_empty():
+			label = String(tag).capitalize()
+		if count > 1 and not label in UNCOUNTABLE_LABELS:
+			label += "s"
+		labels.append(label)
+	return " or ".join(labels)
 
 
 ## Player-facing requirements, e.g. "2 different Vegetables · 1 Fruit · 1 Kitchenware".
@@ -117,6 +172,17 @@ func get_requirements_text(separator: String = " · ") -> String:
 	for requirement: Requirement in get_requirements():
 		parts.append(requirement.text)
 	return separator.join(parts)
+
+
+## Every perk a station of this type can hold: default, level perks, level 3 and level 6 options.
+func all_perks() -> Array[StationPerk]:
+	var perks: Array[StationPerk] = []
+	if default_perk != null:
+		perks.append(default_perk)
+	perks.append_array(level_perks)
+	perks.append_array(choice_options)
+	perks.append_array(capstone_options)
+	return perks
 
 
 ## Perk for a level, or null below level 1.

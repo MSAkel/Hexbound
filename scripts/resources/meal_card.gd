@@ -22,10 +22,10 @@ enum Course {
 	MAIN = 10,
 }
 
-## The Ingredient kind the Meal is built on. Sets its home Station (StationType.home_families) and
-## its family rule (MealRules), which works only there; Grain works anywhere. Separate from
-## ingredient_tags on purpose: kind queries such as "per Meat on its Station" read those tags and
-## must not count Meals. Saved as ints: append only.
+## The Ingredient kind the Meal is built on. Family rules were dropped (Stations PR 1, Dec 2026); Station
+## perks, chefs and Meal abilities still read the family. Separate from ingredient_tags on purpose:
+## kind queries such as "per Meat on its Station" read those tags and must not count Meals.
+## Saved as ints: append only.
 enum Family {
 	NONE = 0,
 	MEAT = 1,
@@ -57,9 +57,6 @@ enum Family {
 ## Named Ingredients that must sit on the station, by id. One per entry, in recipe order.
 @export var recipe_required_card_ids: Array[String] = []
 
-## Fresh (Fruit family) repeats queued and not yet resolved, so a Fresh repeat does not repeat itself.
-var _fresh_repeats_pending := 0
-
 
 ## Card faces and the inspect panel show "<Family> <Course>", such as Seafood Appetizer, instead of
 ## the Dish or Beverage tag. Falls back to the tags when neither is set.
@@ -68,10 +65,6 @@ func get_distinct_recipe_tag_label() -> String:
 	if label.is_empty():
 		return super.get_distinct_recipe_tag_label()
 	return label
-
-
-func is_family_rule_active(tile: Hex) -> bool:
-	return MealRules.is_family_rule_active(self, tile)
 
 
 ## What one fire of this Meal produces. multiplicative_mult of 1.0 means none.
@@ -88,9 +81,6 @@ class Output:
 
 
 func _on_activate_tile_card(tile: Hex) -> void:
-	var is_fresh_repeat := _fresh_repeats_pending > 0
-	if is_fresh_repeat:
-		_fresh_repeats_pending -= 1
 	if not is_recipe_ready(tile):
 		failed_tile_card_text(tile)
 		EventBus.meal_fired.emit(self, false)
@@ -106,24 +96,14 @@ func _on_activate_tile_card(tile: Hex) -> void:
 	if output.has_multiplicative_mult():
 		multiply_multiplicative_mult(tile, output.multiplicative_mult)
 	_serve(tile)
-	_after_served(tile, is_fresh_repeat)
+	_after_served(tile)
 
 
-## Family rules that act on a serve (Sweet Gold, Fruit's Fresh repeat) and the Meal's own gift to
-## the next Station. A retrigger is a trigger, so every serve does this again.
-func _after_served(tile: Hex, is_fresh_repeat: bool) -> void:
+## The Meal's own effect and its gift to the next Station. A retrigger is a trigger, so every serve
+## does this again.
+func _after_served(tile: Hex) -> void:
 	if tile == null or tile.map == null:
 		return
-	if is_family_rule_active(tile):
-		match family:
-			Family.SWEET:
-				_add_quiet_gold(tile, MealRules.SWEET_GOLD)
-			Family.FRUIT:
-				var cook_turn := MealRules.cook_turn_for_segment(tile.map, _get_segment_index(tile))
-				if not is_fresh_repeat and cook_turn >= 1 and cook_turn <= MealRules.FRUIT_FRESH_LAST_TURN:
-					var again: Array[TileCard] = [self]
-					if tile.map.queue_tile_card_triggers(again, [], tile) > 0:
-						_fresh_repeats_pending += 1
 	_on_served(tile)
 	var target := MealRules.next_station(tile.map, _get_segment_index(tile))
 	if target >= 0:
@@ -141,11 +121,6 @@ func on_station_card_triggered(_meal_tile: Hex, _card_tile: Hex, _card: TileCard
 	pass
 
 
-func reset_hour_product_snapshot() -> void:
-	super.reset_hour_product_snapshot()
-	_fresh_repeats_pending = 0
-
-
 ## Meal output for this fire. preview is true for chips, false when paying.
 ## Keys: flavour (int), additive_mult (float), multiplicative_mult (float, 1.0 = none).
 func _meal_outputs(_tile: Hex, _preview: bool) -> Dictionary:
@@ -161,8 +136,8 @@ func _read_output(tile: Hex, preview: bool, scale: float, star_scale: float = 1.
 	var output := Output.new()
 	var flavour := float(raw.get("flavour", 0)) + _rule_flavour(tile, preview)
 	output.flavour = int(round(flavour * total_scale))
-	# The chef's Meal bonus (Pitmaster), the Sweets on the station (kind rule), the family and course
-	# rules and the +Mult other Meals give this one join the Meal's own +Mult before every
+	# The chef's Meal bonus (Pitmaster), the Sweets on the station (kind rule), the course rules,
+	# Station perks (StationPerk.meal_additive_mult) and the +Mult other Meals give this one join the Meal's own +Mult before every
 	# multiplier, so its Garnish and stars boost them too.
 	var additive := float(raw.get("additive_mult", 0.0)) + GameManager.chef.meal_extra_mult(tile, self)
 	additive += IngredientKindRules.sweet_meal_mult(self, tile)
@@ -519,25 +494,13 @@ func _recipe_bag_text() -> String:
 #endregion --- Requirements ---
 
 
-#region --- Family and course rules ---
-## Flavour this Meal's family rule adds to its own output, before its scales.
+#region --- Course rules and Station perks ---
+## Flavour Station perks give this Meal's own output, before its scales (Grilling, Cold).
 func _rule_flavour(tile: Hex, preview: bool) -> float:
-	if tile == null or tile.map == null or not is_family_rule_active(tile):
-		return 0.0
-	match family:
-		Family.MEAT:
-			var own := _own_station_cards(tile)
-			var total := 0
-			for card: TileCard in claimed_recipe_cards(tile):
-				if card in own:
-					total += _card_flavour(tile, card, preview)
-			return MealRules.MEAT_RECIPE_FLAVOUR_SHARE * float(total)
-		Family.VEGETABLE:
-			return MealRules.VEGETABLE_FLAVOUR_PER_KIND * float(_station_ingredient_kinds(tile).size())
-	return 0.0
+	return StationManager.meal_flavour_for(tile, self, preview)
 
 
-## +Mult this Meal's course rule and family rule add to its own output, before its scales.
+## +Mult this Meal's course rule and its Station's perks add to its own output, before its scales.
 func _rule_additive_mult(tile: Hex, preview: bool) -> float:
 	var mult := 0.0
 	match course:
@@ -545,16 +508,7 @@ func _rule_additive_mult(tile: Hex, preview: bool) -> float:
 			mult += MealRules.APPETIZER_MULT * appetizer_bonus_scale(tile)
 		Course.DESSERT:
 			mult += MealRules.DESSERT_MULT_PER_COURSE * float(_courses_on_board(tile).size())
-	if tile == null or tile.map == null or not is_family_rule_active(tile):
-		return mult
-	match family:
-		Family.SEAFOOD:
-			mult += MealRules.SEAFOOD_MULT_PER_GARNISH * float(_station_garnish_stacks(tile))
-		Family.DAIRY:
-			mult += MealRules.DAIRY_MULT_PER_KITCHENWARE_TRIGGER * float(_station_kitchenware_triggers(tile, preview))
-		Family.GRAIN:
-			mult += MealRules.GRAIN_MULT * floorf(float(_station_star_levels(tile)) / float(MealRules.GRAIN_STARS_PER_MULT))
-	return mult
+	return mult + StationManager.meal_additive_mult_for(tile, self, preview)
 
 
 ## +Mult other Meals give this one: the Side bonus of a Side on its Station, Appetizers served earlier
@@ -665,7 +619,7 @@ func _served_earlier_today(filter: Callable) -> int:
 
 func _served_earlier_today_by_id(meal_id: String) -> int:
 	return _served_earlier_today(func(entry: Dictionary) -> bool: return str(entry.get("id", "")) == meal_id)
-#endregion --- Family and course rules ---
+#endregion --- Course rules and Station perks ---
 
 
 #region --- Recipe claims ---
@@ -764,28 +718,6 @@ func _station_garnish_stacks(tile: Hex) -> int:
 	var total := 0
 	for card: TileCard in _get_all_tile_cards_on_same_segment(tile):
 		total += card.garnish_stacks
-	return total
-
-
-## Star levels above the first on every card of this Meal's station, Meals included.
-func _station_star_levels(tile: Hex) -> int:
-	var total := 0
-	for card: TileCard in _get_all_tile_cards_on_same_segment(tile):
-		total += maxi(card.star_level - 1, 0)
-	return total
-
-
-## Times a Kitchenware triggered a card on this Meal's station this Turn. Before any has, a preview
-## counts what the Kitchenware there would do.
-func _station_kitchenware_triggers(tile: Hex, preview: bool) -> int:
-	var total := 0
-	var planned := 0
-	for card: TileCard in _own_station_cards(tile):
-		total += card.hour_times_prepared
-		if card.type == TileCardType.KITCHENWARE and card.hour_prepared_count == 0:
-			planned += card.get_planned_preparations(_hex_for(tile, card))
-	if preview and total == 0:
-		return planned
 	return total
 
 

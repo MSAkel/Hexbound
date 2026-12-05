@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://resources/stations/perks/salad_growth.gd" id="s_salad_growth"]
 [ext_resource type="Script" path="res://resources/stations/perks/adjacent_type_scale.gd" id="s_adjacent_type_scale"]
 [ext_resource type="Script" path="res://resources/stations/perks/amuse_bouche.gd" id="s_amuse_bouche"]
+[ext_resource type="Script" path="res://resources/stations/perks/default/cold_default.gd" id="s_default"]
 
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("2_perk")
@@ -65,9 +66,12 @@ output_scale = 2.0
 script = ExtResource("s_amuse_bouche")
 description = "Amuse-bouche: at the start of each Turn, the first Meal on the next station gets a {garnish}"
 
+[sub_resource type="Resource" id="default_perk"]
+script = ExtResource("s_default")
+description = "Meals here gain +10 {flavour} for each different Ingredient kind on this Station."
+
 [resource]
 script = ExtResource("1_type")
-home_families = Array[int]([3])
 id = "cold_station"
 display_name = "Cold Station"
 icon = ExtResource("3_icon")
@@ -75,10 +79,11 @@ color = Color(0.45, 0.82, 1, 1)
 required_counts = {
 &"vegetable": 2,
 &"fruit": 1,
-&"kitchenware": 1
+&"dairy": 1
 }
-distinct_tags = Array[StringName]([&"vegetable"])
+distinct_tags = Array[StringName]([])
 required_card_ids = Array[String]([])
+default_perk = SubResource("default_perk")
 level_perks = Array[ExtResource("2_perk")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5"), SubResource("level_6")])
 choice_options = Array[ExtResource("2_perk")]([SubResource("choice_0"), SubResource("choice_1")])
 capstone_options = Array[ExtResource("2_perk")]([SubResource("capstone_0"), SubResource("capstone_1")])

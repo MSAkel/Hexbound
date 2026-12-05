@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/station_menu/station_menu_breakdown_row.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bj51j82ccwf0g" path="res://assets/gui/menu/leader_dot.png" id="2_dot"]
+
+[node name="StationMenuBreakdownRow" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1_script")
+
+[node name="Source" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.212, 0.149, 0.125, 1)
+theme_override_font_sizes/font_size = 15
+text = "Default perk"
+
+[node name="Leader" type="TextureRect" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 4)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Amount" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.478, 0.29, 0.157, 1)
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+text = "[right]+30 Flavour[/right]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0

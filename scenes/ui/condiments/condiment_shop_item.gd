@@ -27,6 +27,8 @@ const HOVER_DURATION := 0.1
 
 var condiment: Condiment
 var price: int = 0
+## Bin It (CondimentManager): never sells out or locks, and is not limited by the belt.
+var is_bin_it := false
 var _sold := false
 var _locked := false
 var _chosen := false
@@ -56,6 +58,21 @@ func configure(new_condiment: Condiment) -> void:
 	if condiment != null:
 		price = condiment.get_shop_price()
 	_refresh()
+
+
+## Bin It on the shelf, at price.
+func configure_bin_it(bin_it: Condiment, bin_it_price: int) -> void:
+	is_bin_it = true
+	condiment = bin_it
+	price = bin_it_price
+	_purchase_tray.set_lock_visible(false)
+	_refresh()
+
+
+func set_price(new_price: int) -> void:
+	price = new_price
+	_refresh()
+	refresh_purchase_tray()
 
 
 func is_sold() -> bool:
@@ -120,7 +137,7 @@ func _update_layout_height() -> void:
 
 
 func refresh_purchase_tray() -> void:
-	var belt_full := not CondimentManager.can_add()
+	var belt_full := not is_bin_it and not CondimentManager.can_add()
 	var gold_enabled := not _sold and not belt_full and EconomyManager.can_afford(price)
 	_purchase_tray.set_gold_enabled(gold_enabled)
 

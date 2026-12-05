@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://resources/stations/perks/lemon_wedge.gd" id="s_lemon_wedge"]
 [ext_resource type="Script" path="res://resources/stations/perks/round_for_the_kitchen.gd" id="s_round_for_the_kitchen"]
 [ext_resource type="Script" path="res://resources/stations/perks/digestif.gd" id="s_digestif"]
+[ext_resource type="Script" path="res://resources/stations/perks/default/bar_default.gd" id="s_default"]
 
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("2_perk")
@@ -61,20 +62,25 @@ description = "Round for the Kitchen: the first Beverage served here each Turn g
 script = ExtResource("s_digestif")
 description = "Digestif: when a Dessert is served on an adjacent station, a Beverage here gets a {garnish}"
 
+[sub_resource type="Resource" id="default_perk"]
+script = ExtResource("s_default")
+description = "On Turn 1 or 2, Fruits here {trigger} again."
+
 [resource]
 script = ExtResource("1_type")
-home_families = Array[int]([4])
 id = "bar_station"
 display_name = "Bar"
 icon = ExtResource("3_icon")
 color = Color(0.62, 0.3, 0.55, 1)
 required_counts = {
-&"fruit": 2,
-&"sweet": 1,
-&"kitchenware": 1
+&"fruit": 1,
+&"sweet": 1
 }
-distinct_tags = Array[StringName]([&"fruit"])
+distinct_tags = Array[StringName]([])
 required_card_ids = Array[String]([])
+pooled_tags = Array[StringName]([&"fruit", &"sweet"])
+pooled_count = 4
+default_perk = SubResource("default_perk")
 level_perks = Array[ExtResource("2_perk")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5"), SubResource("level_6")])
 choice_options = Array[ExtResource("2_perk")]([SubResource("choice_0"), SubResource("choice_1")])
 capstone_options = Array[ExtResource("2_perk")]([SubResource("capstone_0"), SubResource("capstone_1")])

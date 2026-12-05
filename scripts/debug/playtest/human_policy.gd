@@ -966,6 +966,16 @@ func shop(visit: RefCounted) -> void:
 			break
 		visit.reroll()
 		rerolls += 1
+	_maybe_buy_bin_it(visit, reserve)
+
+
+## Keeps one Bin It in hand when gold is spare (untuned).
+func _maybe_buy_bin_it(visit: RefCounted, reserve: int) -> void:
+	if not runner.use_condiments or CondimentManager.bin_it_count > 0:
+		return
+	if EconomyManager.amount - reserve - GOLD_COMFORT < int(visit.bin_it_price()):
+		return
+	visit.buy_bin_it()
 
 
 ## Takes the weakest deck cards out while the deck is big and gold allows. The weakest card is the
@@ -1188,7 +1198,7 @@ func _condiment_value(condiment: Condiment) -> float:
 			return condiment.effect_value * MINT_SIP_TRIGGERS * 2.0 * _gold_value()
 		Condiment.EffectType.STAR_UP, Condiment.EffectType.DUPLICATE_ORDER:
 			return _market * 0.5
-		Condiment.EffectType.SWAP_SPOTS, Condiment.EffectType.THROW_OUT:
+		Condiment.EffectType.SWAP_SPOTS, Condiment.EffectType.BIN_IT:
 			return _market * 0.15
 	return 0.0
 
@@ -1204,8 +1214,9 @@ func before_resolve() -> void:
 			return
 		await _refresh_baseline()
 		var drank := false
-		for slot in CondimentManager.BELT_SIZE:
-			var condiment: Condiment = CondimentManager.belt[slot]
+		# The belt, then Bin It below it.
+		for slot in CondimentManager.BELT_SIZE + 1:
+			var condiment: Condiment = CondimentManager.get_slot(slot)
 			if condiment != null and await _try_drink(slot, condiment):
 				drank = true
 				break
@@ -1254,8 +1265,9 @@ func _try_drink(slot: int, condiment: Condiment) -> bool:
 			if starred.is_empty():
 				return false
 			return runner.drink_condiment(slot, starred[0])
-		Condiment.EffectType.THROW_OUT:
-			if CondimentManager.empty_slot_count() > 0 and runner.board_has_room():
+		Condiment.EffectType.BIN_IT:
+			# Bin It takes no belt slot: only bin a card to make room on a full board.
+			if runner.board_has_room():
 				return false
 			var weakest := _weakest_card(false)
 			return weakest != null and runner.drink_condiment(slot, weakest)

@@ -12,7 +12,8 @@ enum EffectType {
 	NEXT_TRIGGER_ENERGY,
 	MINT_SIP,
 	NEXT_TRIGGER_MULT,
-	THROW_OUT,
+	## Bin It (resources/bin_it): destroys a board card. Not a condiment in the catalog.
+	BIN_IT,
 	STAR_UP,
 	DUPLICATE_ORDER,
 	SWAP_SPOTS,
@@ -86,7 +87,7 @@ func _get_fuse_summary_source() -> String:
 			return "+%d {mult} · next {trigger}" % int(round(effect_value))
 		EffectType.MINT_SIP:
 			return "Mint Sip"
-		EffectType.THROW_OUT:
+		EffectType.BIN_IT:
 			return "{destroy} seated card"
 		EffectType.STAR_UP:
 			return "+%d star on seated card" % maxi(1, int(effect_value))

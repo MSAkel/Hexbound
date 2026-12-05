@@ -1,8 +1,9 @@
 class_name StationUpgradeChoice
 extends Control
 
-## Level 3 and level 6 perk pick for a typed station. Opens over the board when StationManager asks
-## for it, blocks play until the player picks, and keeps any Hour in progress waiting meanwhile.
+## Level 3 and level 6 perk pick for a typed station, or a Station type choice (two setups met, or a
+## switch offer with "keep current" first). Opens over the board when StationManager asks for it,
+## blocks play until the player picks, and keeps any Hour in progress waiting meanwhile.
 ## For a chef who takes every pick (Chef de Cuisine) it only announces both perks, with a Close button.
 
 const ACTIVE_BADGE_SCENE := preload("res://scenes/ui/station_upgrade_choice/active_perk_badge.tscn")
@@ -24,6 +25,8 @@ var _all_perks_footer: Control
 var _close_button: Button
 ## True while the popup announces perks instead of asking for one.
 var _announcing := false
+## True while the popup asks for a Station type instead of a perk.
+var _type_choice := false
 var _board_view_button: Button
 ## True while the options are hidden so the player can inspect the board.
 var _board_view := false
@@ -99,12 +102,19 @@ func _build() -> void:
 
 func _on_station_choice_requested(segment_index: int) -> void:
 	var station_type := StationManager.get_station_type(segment_index)
-	if station_type == null or StationManager.get_choice_options(segment_index).is_empty():
+	_type_choice = StationManager.is_type_choice_pending(segment_index)
+	if _type_choice:
+		if StationManager.get_type_options(segment_index).is_empty():
+			return
+	elif station_type == null or StationManager.get_choice_options(segment_index).is_empty():
 		return
 	_segment_index = segment_index
 	_picking = false
-	_announcing = GameManager.chef.takes_every_station_pick()
-	_populate(station_type)
+	_announcing = not _type_choice and GameManager.chef.takes_every_station_pick()
+	if _type_choice:
+		_populate_types()
+	else:
+		_populate(station_type)
 	# Never steal the card pick or merchant. Sit on top of them instead.
 	if UiManager.active_panel == null or not UiManager.active_panel.visible:
 		UiManager.show_panel(self)
@@ -149,7 +159,39 @@ func _populate(station_type: StationType) -> void:
 		_option_panels.append(panel)
 
 
-func _make_option(perk: StationPerk, station_type: StationType, index: int) -> PanelContainer:
+## Type choice: one option per Station type, showing its default perk. With keep, the first option
+## is the current type and says so.
+func _populate_types() -> void:
+	for panel: PanelContainer in _option_panels:
+		panel.queue_free()
+	_option_panels.clear()
+	_focus_index = -1
+	var keep := StationManager.is_type_choice_keep(_segment_index)
+	var options := StationManager.get_type_options(_segment_index)
+	if keep:
+		var current := options[0]
+		_title.text = current.display_name
+		_title.add_theme_color_override("font_color", current.color)
+		_subtitle.text = "Another setup is complete. Switching costs 1 level and its perks start next Day."
+	else:
+		_title.text = "Choose a Station"
+		_title.add_theme_color_override("font_color", SUBTITLE_COLOR)
+		_subtitle.text = "This Station meets more than one setup. Choose its type."
+	for i in options.size():
+		var heading := options[i].display_name
+		if keep:
+			heading = "Keep %s" % heading if i == 0 else "Switch to %s" % heading
+		var text := "[b]%s[/b]" % heading
+		if options[i].default_perk != null:
+			text += "
+" + CardKeywordGlossary.to_bbcode(options[i].default_perk.description)
+		var panel := _make_option(null, options[i], i, text)
+		_options_row.add_child(panel)
+		_option_panels.append(panel)
+
+
+## perk is null for a type choice option; body_bbcode then replaces the perk text.
+func _make_option(perk: StationPerk, station_type: StationType, index: int, body_bbcode: String = "") -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = OPTION_SIZE
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -189,7 +231,8 @@ func _make_option(perk: StationPerk, station_type: StationType, index: int) -> P
 	text.custom_minimum_size = Vector2(OPTION_SIZE.x - 36, 0)
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_size_override("normal_font_size", 20)
-	text.text = "[center]%s[/center]" % CardKeywordGlossary.to_bbcode(perk.description)
+	var body := body_bbcode if perk == null else CardKeywordGlossary.to_bbcode(perk.description)
+	text.text = "[center]%s[/center]" % body
 	column.add_child(text)
 
 	if _announcing:
@@ -303,7 +346,10 @@ func _finish_pick(index: int) -> void:
 	modulate.a = 1.0
 	var segment_index := _segment_index
 	_segment_index = -1
-	StationManager.resolve_choice(segment_index, index)
+	if _type_choice:
+		StationManager.resolve_type_choice(segment_index, index)
+	else:
+		StationManager.resolve_choice(segment_index, index)
 
 
 func _play_intro() -> void:

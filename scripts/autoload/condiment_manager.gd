@@ -5,6 +5,9 @@ const _CondimentScript := preload("res://scripts/resources/condiment.gd")
 const _CondimentCatalogScript := preload("res://scripts/helpers/condiment_catalog.gd")
 
 ## Run-long condiment belt, targeting, and fuses applied to placed cards.
+## Also owns Bin It (Stations PR 1): a separate item, not a condiment. Bin Its have no carry limit,
+## sit below the belt in the virtual slot BIN_IT_SLOT and destroy a board card. The Merchant always
+## sells them. They never count as a condiment use (Techniques, ledger, Collection).
 
 const BELT_SIZE := 3
 ## Condiments on the merchant shelf. Cut from 3 when packs got their own row (untuned).
@@ -12,6 +15,14 @@ const SHOP_STOCK := 2
 const PACK_GRANT_COUNT := 3
 const TWO_TURN_FUSE := 2
 const HEX_MAP_GROUP := "hex_map_group"
+## Slot index Bin It uses in targeting and the belt UI (one past the belt).
+const BIN_IT_SLOT := BELT_SIZE
+const BIN_IT_PATH := "res://resources/bin_it/bin_it.tres"
+## Bin Its each run starts with. Untuned.
+const BIN_IT_START_COUNT := 2
+## Merchant price: base, +1 for each one bought in the same visit. Untuned.
+const BIN_IT_BASE_PRICE := 2
+const BIN_IT_PRICE_STEP := 1
 
 ## Belt slots. Null means empty.
 var belt: Array[Condiment] = []
@@ -21,10 +32,14 @@ var _pack_use_count := 0
 var _consuming := false
 ## First hex chosen for a two-tile condiment such as Swap Spots.
 var _pending_target_hex: Hex = null
+## Bin Its held. No limit.
+var bin_it_count := 0
+var bin_it: Condiment = null
 
 
 func _ready() -> void:
 	belt.resize(BELT_SIZE)
+	bin_it = load(BIN_IT_PATH) as Condiment
 	CondimentCatalog.ensure_loaded()
 	EventBus.turn_started.connect(_on_turn_started)
 
@@ -36,6 +51,7 @@ func reset_for_new_run() -> void:
 	_pack_use_count = 0
 	_consuming = false
 	_pending_target_hex = null
+	bin_it_count = BIN_IT_START_COUNT
 	EventBus.condiment_belt_changed.emit()
 	EventBus.condiment_fuses_changed.emit()
 
@@ -50,6 +66,37 @@ func empty_slot_count() -> int:
 
 func can_add() -> bool:
 	return empty_slot_count() > 0
+
+
+## What a slot holds: a belt condiment, or Bin It at BIN_IT_SLOT while any are held. Null when empty.
+func get_slot(index: int) -> Condiment:
+	if index == BIN_IT_SLOT:
+		return bin_it if bin_it_count > 0 else null
+	if index < 0 or index >= BELT_SIZE:
+		return null
+	return belt[index]
+
+
+func is_bin_it(condiment: Condiment) -> bool:
+	return condiment != null and condiment == bin_it
+
+
+func add_bin_it(count: int = 1) -> void:
+	bin_it_count += maxi(count, 0)
+	EventBus.condiment_belt_changed.emit()
+
+
+## Merchant price after bought_this_visit Bin Its were already bought in this visit.
+static func bin_it_price(bought_this_visit: int) -> int:
+	return BIN_IT_BASE_PRICE + BIN_IT_PRICE_STEP * maxi(bought_this_visit, 0)
+
+
+## Uses up whatever the slot holds: one Bin It, or the belt condiment.
+func _take_slot(index: int) -> void:
+	if index == BIN_IT_SLOT:
+		bin_it_count = maxi(bin_it_count - 1, 0)
+	elif index >= 0 and index < BELT_SIZE:
+		belt[index] = null
 
 
 func add_condiment(condiment: Condiment) -> bool:
@@ -95,9 +142,7 @@ func can_sell_now() -> bool:
 
 
 func get_targeting_condiment() -> Condiment:
-	if targeting_slot < 0 or targeting_slot >= BELT_SIZE:
-		return null
-	return belt[targeting_slot]
+	return get_slot(targeting_slot)
 
 
 func can_drink_now() -> bool:
@@ -116,9 +161,7 @@ func can_use(condiment: Condiment) -> bool:
 
 
 func request_use_slot(index: int) -> void:
-	if index < 0 or index >= BELT_SIZE:
-		return
-	var condiment := belt[index]
+	var condiment := get_slot(index)
 	if condiment == null:
 		return
 	if not can_use(condiment):
@@ -132,9 +175,7 @@ func request_use_slot(index: int) -> void:
 
 ## Headless playtests apply belt drinks immediately with no animation await.
 func headless_use_slot(index: int, hex: Hex = null, hex_b: Hex = null) -> bool:
-	if index < 0 or index >= BELT_SIZE:
-		return false
-	var condiment := belt[index]
+	var condiment := get_slot(index)
 	if condiment == null or not can_use(condiment):
 		return false
 	if condiment.needs_two_tile_target():
@@ -144,19 +185,20 @@ func headless_use_slot(index: int, hex: Hex = null, hex_b: Hex = null) -> bool:
 			return false
 		if not _is_valid_tile_target(hex, condiment) or not _is_valid_tile_target(hex_b, condiment):
 			return false
-		belt[index] = null
+		_take_slot(index)
 		cancel_targeting()
 		_apply_board_effect(condiment, hex, hex_b)
 	elif condiment.needs_tile_target():
 		if hex == null or hex.active_tile_card == null or not _is_valid_tile_target(hex, condiment):
 			return false
-		belt[index] = null
+		_take_slot(index)
 		cancel_targeting()
 		_apply_board_effect(condiment, hex)
 	else:
-		belt[index] = null
+		_take_slot(index)
 		_apply_instant(condiment)
-	StaffManager.after_condiment_used(condiment)
+	if not is_bin_it(condiment):
+		StaffManager.after_condiment_used(condiment)
 	EventBus.condiment_belt_changed.emit()
 	EventBus.condiment_fuses_changed.emit()
 	return true
@@ -357,6 +399,7 @@ func capture_run_state() -> Dictionary:
 	return {
 		"belt": slot_ids,
 		"pack_use_count": _pack_use_count,
+		"bin_it": bin_it_count,
 	}
 
 
@@ -371,6 +414,7 @@ func apply_run_state(state: Dictionary) -> void:
 			continue
 		belt[i] = CondimentCatalog.get_by_id(condiment_id)
 	_pack_use_count = int(state.get("pack_use_count", 0))
+	bin_it_count = int(state.get("bin_it", BIN_IT_START_COUNT))
 	EventBus.condiment_belt_changed.emit()
 	EventBus.condiment_fuses_changed.emit()
 
@@ -382,18 +426,18 @@ func _begin_targeting(index: int) -> void:
 
 
 func _consume_instant(index: int) -> void:
-	var condiment := belt[index]
+	var condiment := get_slot(index)
 	if condiment == null:
 		return
 	_consuming = true
 	EventBus.condiment_consume_started.emit(index, condiment)
 	AudioManager.play_sfx(UISounds.CONSUME_CONDIMENT)
 	await _await_consume_animation()
-	if belt[index] != condiment:
+	if get_slot(index) != condiment:
 		_consuming = false
 		_restore_board_hover_after_drink()
 		return
-	belt[index] = null
+	_take_slot(index)
 	_apply_instant(condiment)
 	StaffManager.after_condiment_used(condiment)
 	EventBus.condiment_belt_changed.emit()
@@ -408,13 +452,14 @@ func _consume_targeted(index: int, condiment: Condiment, hex: Hex) -> void:
 	EventBus.condiment_consume_started.emit(index, condiment)
 	AudioManager.play_sfx(UISounds.CONSUME_CONDIMENT)
 	await _await_consume_animation()
-	if belt[index] != condiment:
+	if get_slot(index) != condiment:
 		_consuming = false
 		_restore_board_hover_after_drink()
 		return
-	belt[index] = null
+	_take_slot(index)
 	_apply_board_effect(condiment, hex)
-	StaffManager.after_condiment_used(condiment)
+	if not is_bin_it(condiment):
+		StaffManager.after_condiment_used(condiment)
 	if hex.card_icon_ui != null and condiment.effect_type in _fuse_effect_types():
 		hex.card_icon_ui.play_condiment_splash(condiment.liquid_color)
 	EventBus.condiment_belt_changed.emit()
@@ -430,11 +475,11 @@ func _consume_two_tile(index: int, condiment: Condiment, hex_a: Hex, hex_b: Hex)
 	EventBus.condiment_consume_started.emit(index, condiment)
 	AudioManager.play_sfx(UISounds.CONSUME_CONDIMENT)
 	await _await_consume_animation()
-	if belt[index] != condiment:
+	if get_slot(index) != condiment:
 		_consuming = false
 		_restore_board_hover_after_drink()
 		return
-	belt[index] = null
+	_take_slot(index)
 	_apply_board_effect(condiment, hex_a, hex_b)
 	StaffManager.after_condiment_used(condiment)
 	EventBus.condiment_belt_changed.emit()
@@ -481,10 +526,14 @@ func _apply_to_card(condiment: Condiment, hex: Hex) -> void:
 
 
 func _apply_board_effect(condiment: Condiment, hex: Hex, hex_b: Hex = null) -> void:
+	if is_bin_it(condiment):
+		CondimentBoardEffects.bin_it(hex)
+		var tile_map := _tile_map()
+		if tile_map != null:
+			tile_map.refresh_board_output_chips()
+		return
 	_record_condiment_used()
 	match condiment.effect_type:
-		Condiment.EffectType.THROW_OUT:
-			CondimentBoardEffects.throw_out(hex, _board_effect_rng(condiment, hex))
 		Condiment.EffectType.STAR_UP:
 			CondimentBoardEffects.star_up_placed_at(hex, maxi(1, int(condiment.effect_value)))
 		Condiment.EffectType.DUPLICATE_ORDER:
@@ -501,12 +550,6 @@ func _record_condiment_used() -> void:
 	var tile_map := _tile_map()
 	if tile_map != null:
 		tile_map.refresh_board_output_chips()
-
-
-func _board_effect_rng(condiment: Condiment, hex: Hex) -> RandomNumberGenerator:
-	return RunRng.create_rng(
-		"condiment:%s:r%d:%s" % [condiment.id, GameManager.current_round, str(hex.coordinates)]
-	)
 
 
 func _fuse_effect_types() -> Array:

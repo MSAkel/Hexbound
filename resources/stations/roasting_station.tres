@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://resources/stations/perks/serve_bonus.gd" id="s_serve_bonus"]
 [ext_resource type="Script" path="res://resources/stations/perks/sunday_roast.gd" id="s_sunday_roast"]
 [ext_resource type="Script" path="res://resources/stations/perks/roast_dinner.gd" id="s_roast_dinner"]
+[ext_resource type="Script" path="res://resources/stations/perks/default/roasting_default.gd" id="s_default"]
 
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("s_per_hour_flat")
@@ -66,6 +67,10 @@ script = ExtResource("s_roast_dinner")
 description = "Roast Dinner: while a Meat Meal is being served here, Sides on the next station gain x2 output"
 output_scale = 2.0
 
+[sub_resource type="Resource" id="default_perk"]
+script = ExtResource("s_default")
+description = "Meals here gain +2 {mult} for each Turn before this Station cooks."
+
 [resource]
 script = ExtResource("1_type")
 id = "roasting_station"
@@ -75,11 +80,12 @@ color = Color(0.78, 0.45, 0.25, 1)
 required_counts = {
 &"meat": 1,
 &"vegetable": 1,
-&"seasoning": 1,
-&"kitchenware": 1
+&"grain": 1,
+&"seafood": 1
 }
 distinct_tags = Array[StringName]([])
 required_card_ids = Array[String]([])
+default_perk = SubResource("default_perk")
 level_perks = Array[ExtResource("2_perk")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5"), SubResource("level_6")])
 choice_options = Array[ExtResource("2_perk")]([SubResource("choice_0"), SubResource("choice_1")])
 capstone_options = Array[ExtResource("2_perk")]([SubResource("capstone_0"), SubResource("capstone_1")])

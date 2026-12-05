@@ -20,11 +20,6 @@ theme_override_constants/separation = 8
 alignment = 2
 script = ExtResource("1_panel")
 
-[node name="FamilyTooltip" parent="." unique_id=1826505065 instance=ExtResource("2_tooltip")]
-layout_mode = 2
-mouse_filter = 2
-bind_event_bus = false
-
 [node name="CourseTooltip" parent="." unique_id=2105450367 instance=ExtResource("2_tooltip")]
 layout_mode = 2
 mouse_filter = 2

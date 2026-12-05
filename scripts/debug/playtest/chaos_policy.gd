@@ -64,8 +64,8 @@ func choose_hand_action(hand: Array[TileCard]) -> Dictionary:
 func before_resolve() -> void:
 	if not runner.use_condiments:
 		return
-	for slot in CondimentManager.BELT_SIZE:
-		var condiment: Condiment = CondimentManager.belt[slot]
+	for slot in CondimentManager.BELT_SIZE + 1:
+		var condiment: Condiment = CondimentManager.get_slot(slot)
 		if condiment == null or _rng().randf() > 0.4:
 			continue
 		var occupied: Array[Hex] = []
@@ -120,12 +120,18 @@ func shop(visit: RefCounted) -> void:
 					if not contents.is_empty() and _rng().randf() < 0.85:
 						var kept: Card = contents[_rng().randi_range(0, contents.size() - 1)]
 						visit.keep_from_pack(kept, StaffManager.first_free_slot())
+	if runner.use_condiments and _rng().randf() < 0.3:
+		visit.buy_bin_it()
 	# Now and then use the removal service on a random deck card.
 	if _rng().randf() < 0.3 and DeckManager.can_remove_card():
 		var deck := DeckManager.all_cards()
 		visit.remove_deck_card(deck[_rng().randi_range(0, deck.size() - 1)])
 	if EconomyManager.can_afford(visit.next_reroll_cost()) and _rng().randf() < 0.3:
 		visit.reroll()
+
+
+func choose_station_type(segment_index: int) -> int:
+	return _rng().randi_range(0, maxi(0, StationManager.get_type_options(segment_index).size() - 1))
 
 
 func choose_station_perk(segment_index: int) -> int:

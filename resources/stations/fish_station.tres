@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://resources/stations/perks/serve_bonus.gd" id="s_serve_bonus"]
 [ext_resource type="Script" path="res://resources/stations/perks/leche_de_tigre.gd" id="s_leche_de_tigre"]
 [ext_resource type="Script" path="res://resources/stations/perks/surf_and_turf.gd" id="s_surf_and_turf"]
+[ext_resource type="Script" path="res://resources/stations/perks/default/fish_default.gd" id="s_default"]
 
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("2_perk")
@@ -68,9 +69,12 @@ script = ExtResource("s_surf_and_turf")
 description = "Surf & Turf: Seafood Meals on this station gain x1.5 output while a Meat Meal is being served on a Grilling Station"
 output_scale = 1.5
 
+[sub_resource type="Resource" id="default_perk"]
+script = ExtResource("s_default")
+description = "Meals here gain +1 {mult} for each {garnish} stack on this Station."
+
 [resource]
 script = ExtResource("1_type")
-home_families = Array[int]([2])
 id = "fish_station"
 display_name = "Fish Station"
 icon = ExtResource("3_icon")
@@ -78,10 +82,11 @@ color = Color(0.2, 0.62, 0.86, 1)
 required_counts = {
 &"seafood": 2,
 &"seasoning": 1,
-&"kitchenware": 1
+&"grain": 1
 }
 distinct_tags = Array[StringName]([&"seafood"])
 required_card_ids = Array[String]([])
+default_perk = SubResource("default_perk")
 level_perks = Array[ExtResource("2_perk")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5"), SubResource("level_6")])
 choice_options = Array[ExtResource("2_perk")]([SubResource("choice_0"), SubResource("choice_1")])
 capstone_options = Array[ExtResource("2_perk")]([SubResource("capstone_0"), SubResource("capstone_1")])

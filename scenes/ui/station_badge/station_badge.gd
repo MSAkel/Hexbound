@@ -7,6 +7,8 @@ extends Control
 ## and take tones of the Station's color here.
 
 const BASE_COLOR := Color(0.78, 0.72, 0.66, 1)
+## How far a Station whose perks are off fades toward BASE_COLOR.
+const PERKS_OFF_FADE := 0.6
 ## How far each part is darkened from the Station's color, and how far the text is lightened.
 const FILL_DARKEN := 0.8
 const ICON_BOX_DARKEN := 0.65
@@ -164,9 +166,15 @@ func _append_punch(tween: Tween, target: Control, peak: float) -> void:
 	tween.tween_property(target, "scale", Vector2.ONE, 0.2 / _speed()).set_trans(Tween.TRANS_SINE)
 
 
+## The type's colour, faded toward the base colour while its perks are off (broken setup, or
+## waiting a Day after a switch).
 func _station_color() -> Color:
 	var station_type := StationManager.get_station_type(segment_index)
-	return station_type.color if station_type != null else BASE_COLOR
+	if station_type == null:
+		return BASE_COLOR
+	if not StationManager.are_perks_on(segment_index):
+		return station_type.color.lerp(BASE_COLOR, PERKS_OFF_FADE)
+	return station_type.color
 
 
 func _speed() -> float:

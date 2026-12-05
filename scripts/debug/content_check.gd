@@ -20,6 +20,7 @@ func _ready() -> void:
 	_check_chef_rewards()
 	_check_unlock_all()
 	_check_kit_card_ids()
+	_check_stations()
 	if _failures > 0:
 		print("[content] FAILED: %d check(s)" % _failures)
 	else:
@@ -52,6 +53,27 @@ func _check_kit_card_ids() -> void:
 				problems.append("%s kit_swaps: %s" % [chef.id, swap])
 	_check("Kit card ids", problems.is_empty(),
 		"every kit and kit swap names a real card" if problems.is_empty() else ", ".join(problems))
+
+
+## Stations PR 1: every Station type has a default perk and a setup that names real cards, Bin It
+## loads, and Throw Out is no longer a condiment.
+func _check_stations() -> void:
+	var problems: Array[String] = []
+	for station_type: StationType in StationManager.get_station_types():
+		if station_type.default_perk == null:
+			problems.append("%s has no default perk" % station_type.id)
+		for card_id: String in station_type.required_card_ids:
+			if GameManager.get_tile_card_by_id(card_id) == null:
+				problems.append("%s needs unknown card %s" % [station_type.id, card_id])
+		if station_type.get_requirements().is_empty():
+			problems.append("%s has no setup" % station_type.id)
+	if CondimentManager.bin_it == null:
+		problems.append("Bin It did not load")
+	if CondimentCatalog.get_by_id("throw_out") != null:
+		problems.append("Throw Out is still a condiment")
+	_check("Stations", problems.is_empty(),
+		"%d Station types with default perks, Bin It loaded" % StationManager.get_station_types().size()
+		if problems.is_empty() else ", ".join(problems))
 
 
 func _is_known_kit_entry(card_id: String) -> bool:

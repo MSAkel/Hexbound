@@ -232,6 +232,7 @@ MEALS.forEach((m) => {
 STATIONS.forEach((s) => s.setup.forEach((sl) => {
   if (sl.card) { const t = N["card:" + sl.card]; if (t) E.push({ a: s.id, b: t.id, type: "stnamed", n: sl.count || 1, cat: t.cat }); }
   else if (CAT[sl.kind]) E.push({ a: s.id, b: "cat:" + sl.kind, type: "station", n: sl.count, cat: sl.kind, distinct: !!sl.distinct });
+  else if (Array.isArray(sl.pool)) sl.pool.forEach((k) => { if (CAT[k]) E.push({ a: s.id, b: "cat:" + k, type: "station", n: sl.count, cat: k, distinct: false }); });
 }));
 
 // effect text mentions
@@ -249,7 +250,7 @@ function mentionsIn(text, selfId) {
     else out.add("cat:" + cat); } });
   return [...out];
 }
-const textOf = (n) => n.kind === "station" ? [...(n.raw.level_perks || []), ...(n.raw.choices || []), ...(n.raw.capstones || [])].map((p) => p.plain).join(" ")
+const textOf = (n) => n.kind === "station" ? [...(n.raw.default_perk && n.raw.default_perk.plain ? [n.raw.default_perk] : []), ...(n.raw.level_perks || []), ...(n.raw.choices || []), ...(n.raw.capstones || [])].map((p) => p.plain).join(" ")
   : n.kind === "chef" ? n.raw.speciality.plain : n.raw.description.plain;
 Object.values(N).filter((n) => n.kind !== "cat").forEach((n) => mentionsIn(textOf(n), n.id).forEach((t) => E.push({ a: n.id, b: t, type: "mention", n: 1 })));
 E.forEach((e, i) => e.i = i);
@@ -506,6 +507,7 @@ function detail(id) {
       <div class="stats">${stat(n.setup.reduce((s, x) => s + (x.count || 1), 0), "slots")}${stat(n.setup.length, "parts")}${ALL ? stat(meals.length, "meals share") : stat(fits.size, "cards fit")}</div>
       ${sec("Needs", (needs.length || named.length ? chipList([...named.map((e) => e.b), ...needs.map((e) => e.b)], (x) => x.startsWith("cat:") ? fitLabel(id, N[x].cat) : "named") : "")
         + (n.anyKinds ? `<div class="hint">and ${n.anyKinds.count} ${n.anyKinds.distinct ? "different kinds of Ingredient" : "Ingredients of any kind"}</div>` : ""))}
+      ${n.raw.default_perk && n.raw.default_perk.plain ? sec("Default perk", `<div class="hint">${esc(n.raw.default_perk.plain)}</div>`) : ""}
       ${sec("Level perks", `<div class="hint">${(n.raw.level_perks || []).map((c, i) => `Lv ${i + 1}: ${esc(c.plain)}`).join("<br>")}</div>`)}
       ${picks("Level 3 choice", n.raw.choices)}${picks("Level 6 choice", n.raw.capstones)}
       ${ALL ? sec("Meals using these kinds", chipList(meals)) : ""}${sec("Its perks mention", chipList(mentionsOut))}`;

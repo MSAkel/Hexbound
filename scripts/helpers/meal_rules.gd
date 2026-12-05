@@ -1,25 +1,15 @@
 class_name MealRules
 extends RefCounted
 
-## Meal family and course rules (Plan B, Dec 2026). Every Meal has one family (the Ingredient kind it
-## is built on, MealCard.Family) and one course (when it is served, MealCard.Course).
-## A family rule works only while the Meal sits on its home Station (StationType.home_families);
-## Grain has no home and works anywhere. Course rules work on every Station.
+## Meal course rules (Plan B, Dec 2026). Every Meal has one family (the Ingredient kind it is built
+## on, MealCard.Family) and one course (when it is served, MealCard.Course). Course rules work on every
+## Station. Family rules were dropped in Stations PR 1: their effects moved to the Station default
+## perks; the family stays for labels, perks and abilities.
 ## The rules themselves are paid by MealCard; this file holds their numbers, the player text and the
 ## board reads they share. Player text: the "Player-Facing Text (Meals Rework)" project doc.
 ## All numbers untuned.
 
 #region --- Numbers ---
-const MEAT_RECIPE_FLAVOUR_SHARE := 0.5
-const SEAFOOD_MULT_PER_GARNISH := 1.0
-const VEGETABLE_FLAVOUR_PER_KIND := 10.0
-## Fruit triggers again when its Station cooks on one of the first FRUIT_FRESH_LAST_TURN Turns.
-const FRUIT_FRESH_LAST_TURN := 2
-const SWEET_GOLD := 1
-const DAIRY_MULT_PER_KITCHENWARE_TRIGGER := 1.0
-const GRAIN_STARS_PER_MULT := 3
-const GRAIN_MULT := 1.0
-
 const APPETIZER_MULT := 2.0
 const APPETIZER_MAIN_MULT := 1.0
 const MAIN_INGREDIENT_FLAVOUR := 10.0
@@ -97,38 +87,6 @@ static func header_label(meal: MealCard) -> String:
 	return " ".join(parts)
 
 
-static func family_rule_text(family: int) -> String:
-	match family:
-		MealCard.Family.MEAT:
-			return "Gains half the {flavour} of the Ingredients in its recipe."
-		MealCard.Family.SEAFOOD:
-			return "+%d {mult} for each {garnish} stack on its Station." % int(SEAFOOD_MULT_PER_GARNISH)
-		MealCard.Family.VEGETABLE:
-			return "+%d {flavour} for each different Ingredient kind on its Station." % int(VEGETABLE_FLAVOUR_PER_KIND)
-		MealCard.Family.FRUIT:
-			return "Triggers again if its Station cooks on Turn 1 or 2."
-		MealCard.Family.SWEET:
-			return "+%d Gold when served." % SWEET_GOLD
-		MealCard.Family.DAIRY:
-			return "+%d {mult} each time a Kitchenware triggers a card on its Station this Turn." % int(DAIRY_MULT_PER_KITCHENWARE_TRIGGER)
-		MealCard.Family.GRAIN:
-			return "+%d {mult} for every %d star levels on its Station." % [int(GRAIN_MULT), GRAIN_STARS_PER_MULT]
-	return ""
-
-
-## "Works on a Grilling Station." Read from the Stations' home_families, so it follows the data.
-static func family_home_text(family: int) -> String:
-	if family == MealCard.Family.GRAIN:
-		return "Works on any Station."
-	var names: PackedStringArray = []
-	for station_type: StationType in StationManager.get_station_types():
-		if family in station_type.home_families:
-			names.append("a %s" % station_type.display_name)
-	if names.is_empty():
-		return "Has no home Station."
-	return "Works on %s." % " or ".join(names)
-
-
 static func course_rule_text(course: int) -> String:
 	match course:
 		MealCard.Course.APPETIZER:
@@ -148,26 +106,10 @@ static func course_rule_text(course: int) -> String:
 static func side_bonus_text() -> String:
 	return "The other Meal on its Station gains +%d {mult}, or +%d {mult} if it is a Main." % [int(SIDE_MULT), int(SIDE_MAIN_MULT)]
 
-
-static func family_status_text(meal: MealCard, tile: Hex) -> String:
-	return "Active" if is_family_rule_active(meal, tile) else "Not on its home Station"
 #endregion --- Labels and text ---
 
 
 #region --- Board reads ---
-## True when the Meal's family rule works where it sits: its Station is one of the family's homes.
-## Grain works everywhere. Off the board (hand, Merchant) a non-Grain rule is not active.
-static func is_family_rule_active(meal: MealCard, tile: Hex) -> bool:
-	if meal == null or meal.family == MealCard.Family.NONE:
-		return false
-	if meal.family == MealCard.Family.GRAIN:
-		return true
-	if tile == null or tile.map == null:
-		return false
-	var station_type := StationManager.get_station_type(tile.map.get_segment_index(tile.coordinates))
-	return station_type != null and meal.family in station_type.home_families
-
-
 ## The Turn (1-based) on which the Station at segment cooks today: cook order, so Reverse Service
 ## counts too. -1 when it does not cook today.
 static func cook_turn_for_segment(map: HexTileMap, segment: int) -> int:

@@ -6,6 +6,9 @@ extends Resource
 ## Perks with more behaviour (level 3 and level 6 picks) extend this script and override the hooks.
 ## seg is always the row of the station that owns the perk. StationManager calls every hook.
 
+## State key (hour_ prefixed, so it clears every Turn) for give_station_mult.
+const STATION_MULT_STATE_KEY := "hour_station_mult_%d"
+
 @export_multiline var description: String = ""
 ## Matches cards carrying any of these tags. TAG_KITCHENWARE matches by card type.
 @export var target_tags: Array[StringName] = []
@@ -122,5 +125,38 @@ func gets_extra_fryer_trigger(_seg: int, _card: TileCard) -> bool:
 ## True when Beverages on this station also count as served on the station at other_seg (Pairing).
 func shares_beverages_with(_seg: int, _other_seg: int) -> bool:
 	return false
+
+
+## Flavour a Meal on this station adds to its own output, before its scales (Grilling, Cold).
+## preview is true for chips and the Station menu, false when paying.
+func meal_flavour(_seg: int, _tile: Hex, _meal: MealCard, _preview: bool) -> float:
+	return 0.0
+
+
+## +Mult a Meal on this station adds to its own output, before its scales (Fish, Roasting).
+func meal_additive_mult(_seg: int, _tile: Hex, _meal: MealCard, _preview: bool) -> float:
+	return 0.0
+
+
+## A card on this station was just triggered again by something (a retrigger), after it paid.
+func on_card_retriggered(_seg: int, _tile: Hex, _card: TileCard) -> void:
+	pass
+
+
+## Extra +Mult this perk gave the Station itself this Turn (Fry), for the Station menu breakdown.
+func station_mult_this_turn(seg: int) -> float:
+	return float(StationManager.get_state(seg).get(STATION_MULT_STATE_KEY % get_instance_id(), 0.0))
+
+
+## Adds +Mult to the cooking Station (not Garnished, like Next Station gifts) and remembers it for
+## the Station menu breakdown.
+func give_station_mult(seg: int, tile: Hex, amount: float) -> void:
+	if tile == null or tile.map == null or is_zero_approx(amount):
+		return
+	tile.map.add_turn_additive_mult_for_segment(seg, amount)
+	var state := StationManager.get_state(seg)
+	var key := STATION_MULT_STATE_KEY % get_instance_id()
+	state[key] = float(state.get(key, 0.0)) + amount
+
 
 #endregion --- Hooks ---

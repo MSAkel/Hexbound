@@ -279,6 +279,9 @@ func _activate_tile_card_on_tile(
 	_resolving_staff_trigger = staff_slot >= 0
 	tile.apply_tile_card_activation(activation_scale)
 	_resolving_staff_trigger = false
+	# A retrigger is a trigger; Station perks that count retriggers hear about it (Fry).
+	if from_trigger and tile.active_tile_card != null:
+		StationManager.on_card_retriggered(tile, tile.active_tile_card)
 
 
 func is_resolving_staff_trigger() -> bool:
