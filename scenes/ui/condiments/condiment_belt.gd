@@ -1,7 +1,9 @@
 class_name CondimentBelt
 extends Control
 
-## Three square slots on the right. Drag a condiment out to drink it. Click one to open its Sell button.
+## Three square slots on the right, and the Bin It slot below them (CondimentManager.BIN_IT_SLOT).
+## Drag a condiment out to drink it. Click one to open its Sell button. Bin It is dragged onto a board
+## card the same way and has no Sell button.
 ## Slot cells come from condiment_slot.tscn. The drag ghost and Sell button are authored in this scene.
 ## Sits after the merchant in the tree, and takes the merchant's z_index while the shop is open,
 ## so the belt is drawn on the shop's layer and stays usable there.
@@ -25,7 +27,7 @@ var _drag_press_position := Vector2.ZERO
 
 
 func _ready() -> void:
-	for i in CondimentManager.BELT_SIZE:
+	for i in CondimentManager.BELT_SIZE + 1:
 		var slot: CondimentSlot = SLOT_SCENE.instantiate()
 		slot.slot_index = i
 		slot.drag_started.connect(_on_slot_drag_started)
@@ -72,7 +74,7 @@ func _input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	for i in _slots.size():
-		_slots[i].set_condiment(CondimentManager.belt[i])
+		_slots[i].set_condiment(CondimentManager.get_slot(i))
 		_slots[i].set_targeting(CondimentManager.targeting_slot == i)
 		_slots[i].set_lifted(_drag_index == i)
 	_apply_controller_focus_visual()
@@ -82,7 +84,7 @@ func _on_slot_drag_started(index: int) -> void:
 	# A condiment that can't be drunk right now (e.g. an event blocks it) can still be sold.
 	if _drag_index >= 0 or not CondimentManager.can_sell_now():
 		return
-	var condiment := CondimentManager.belt[index]
+	var condiment := CondimentManager.get_slot(index)
 	if condiment == null:
 		return
 	_drag_index = index
@@ -154,8 +156,8 @@ func _on_slot_clicked(index: int) -> void:
 
 
 func _toggle_sell_prompt(index: int) -> void:
-	var condiment := CondimentManager.belt[index]
-	if condiment == null:
+	var condiment := CondimentManager.get_slot(index)
+	if condiment == null or index == CondimentManager.BIN_IT_SLOT:
 		return
 	if _sell_prompt.shown_index() == index:
 		_sell_prompt.close()
@@ -231,7 +233,7 @@ func _finish_drop() -> void:
 	if _drag_index < 0 or _awaiting_consume:
 		return
 	var index := _drag_index
-	var condiment := CondimentManager.belt[index]
+	var condiment := CondimentManager.get_slot(index)
 	var mouse := get_global_mouse_position()
 	# Releasing over the rack puts the bottle back. Same as a right-click cancel.
 	if get_global_rect().has_point(mouse):
@@ -330,7 +332,7 @@ func _announce_controller_slot(slot: CondimentSlot) -> void:
 		AudioManager.play_condiment_hover()
 		EventBus.toggle_tooltip.emit(
 			true,
-			slot.condiment.get_tooltip_text(),
+			slot.get_slot_tooltip_text(),
 			slot.get_global_rect()
 		)
 		return

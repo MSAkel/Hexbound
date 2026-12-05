@@ -104,8 +104,6 @@ func _cards() -> Array:
 			entry["course"] = MealRules.course_label(meal.course)
 			entry["family"] = MealRules.family_label(meal.family)
 			entry["header"] = MealRules.header_label(meal)
-			entry["family_rule"] = _text(MealRules.family_rule_text(meal.family))
-			entry["family_home"] = _text(MealRules.family_home_text(meal.family))
 			entry["course_rule"] = _text(MealRules.course_rule_text(meal.course))
 		result.append(entry)
 	return result
@@ -191,6 +189,16 @@ func _stations() -> Array:
 			var count := int(station.required_counts[key])
 			needs[label] = count
 			setup.append({"kind": kind, "count": count, "distinct": distinct})
+		# Pool (Bar: 4 from Fruit and Sweet): the cards beyond the kinds' own counts, any of these kinds.
+		var pool_extra := station.pooled_count
+		for tag: StringName in station.pooled_tags:
+			pool_extra -= int(station.required_counts.get(tag, 0))
+		if station.pooled_count > 0 and pool_extra > 0:
+			var pool_kinds: Array = []
+			for tag: StringName in station.pooled_tags:
+				pool_kinds.append(GameTerms.get_ingredient_kind_label(tag))
+			needs["more " + station.pool_label(pool_extra)] = pool_extra
+			setup.append({"pool": pool_kinds, "count": pool_extra, "label": "more " + station.pool_label(pool_extra)})
 		result.append({
 			"id": station.id,
 			"name": station.display_name,
@@ -198,6 +206,7 @@ func _stations() -> Array:
 			"needs": needs,
 			"setup": setup,
 			"setup_text": station.get_requirements_text(),
+			"default_perk": _text(station.default_perk.description) if station.default_perk != null else {},
 			"level_perks": _perks(station.level_perks),
 			"choices": _perks(station.choice_options),
 			"capstones": _perks(station.capstone_options),

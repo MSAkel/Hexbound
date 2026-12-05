@@ -58,6 +58,12 @@ func shop(_visit: RefCounted) -> void:
 	pass
 
 
+## Index into StationManager.get_type_options for a type choice. 0 keeps the current type, or takes
+## the first type offered (untuned).
+func choose_station_type(_segment_index: int) -> int:
+	return 0
+
+
 ## Level 3 station pick. Called mid-Hour, so it must not await.
 func choose_station_perk(_segment_index: int) -> int:
 	return 0

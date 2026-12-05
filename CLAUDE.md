@@ -101,7 +101,7 @@ After gameplay or balance changes, run at least `--runs=2` and a `--fuzz` pass b
 ## Push checks (CI)
 
 `.github/workflows/checks.yml` runs on every push to `main` and every pull request:
-import, boot, a content check (`scenes/debug/content_check.tscn`: fails when the Technique or condiment catalog or a card category loads empty, which raises no error, or when a Station kit or chef `kit_swaps` names a card id that doesn't exist, which deck building skips silently), a deck flow check on the real run screen (`scenes/debug/deck_flow_check.tscn`: draw, plays, picks, End Hour, Skip, the Day reshuffle, the removal service, save and Continue), 1 bot playtest per chef and 8 fuzz runs per chef (8 chefs, ~8 min). It fails on any
+import, boot, a content check (`scenes/debug/content_check.tscn`: fails when the Technique or condiment catalog or a card category loads empty, which raises no error, or when a Station kit or chef `kit_swaps` names a card id that doesn't exist, which deck building skips silently, or when a Station type has no default perk or Bin It fails to load), a deck flow check on the real run screen (`scenes/debug/deck_flow_check.tscn`: draw, plays, picks, End Hour, Skip, the Day reshuffle, the removal service, save and Continue), 1 bot playtest per chef and 8 fuzz runs per chef (8 chefs, ~8 min). It fails on any
 `SCRIPT ERROR` / `Parse Error` / `ERROR:` line, since Godot often exits 0 when scripts fail to
 compile. Run the same checks locally (Git Bash on Windows) with:
 
@@ -224,8 +224,8 @@ and played pile. Design: the project doc `claude/deck-and-draw-design.md`. All n
   `UNIQUE_MEALS_PER_GOLD` (2) different Meals on the board, rounded down. The Day Complete screen shows each part. Untuned.
 - Techniques cost 4/6/8 by rarity (`StaffCard.BASE_PRICE_BY_RARITY`); a Technique's `price_override`
   above 0 replaces that (Leftovers, a Common at 2).
-- Discard (move to the discard pile) and destroy (remove completely) are different words: Throw Out
-  destroys the board card only, the Merchant removal service
+- Discard (move to the discard pile) and destroy (remove completely) are different words: Bin It
+  (see Stations) destroys the board card only, the Merchant removal service
   (3 Gold, +1 per use in a visit) destroys a deck card. The service is paid up front
   (`DeckManager.pay_for_removal`); skipping the pick keeps the Gold spent. The deck can't go below
   `MIN_DECK_SIZE` (10).
@@ -368,9 +368,9 @@ Meals rework player text doc and wins on wording. All numbers untuned unless the
 - Every Meal has a `course` (`MealCard.Course`: Appetizer, Main, Side, Dessert, Beverage) and a `family`
   (`MealCard.Family`: Meat, Seafood, Vegetable, Fruit, Sweet, Dairy, Grain). Course values are saved as
   ints in the `.tres`: append only (1, 2, 3, 4 and 7 are retired old categories).
-- Family rules (`MealCard`, "Family and course rules" region; text in `MealRules`) work only while the
-  Meal sits on a home Station (`StationType.home_families`); Grain has no home and works anywhere.
-  Course rules work on any Station. A Main's recipe Ingredients gain +10 Flavour, once per Main: Meals
+- Family rules were dropped in Stations PR 1: the family stays (labels, perks, chefs and Meal abilities
+  read it) but does nothing by itself. Course rules (`MealCard`, "Course rules and Station perks"
+  region; text in `MealRules`) work on any Station. A Main's recipe Ingredients gain +10 Flavour, once per Main: Meals
   claim recipe cards in slot order (`MealCard.claimed_recipe_cards`). Beverages get x1.10 at serve.
   Side bonus: the other Meal on a Side's Station gains +2 Mult (+4 if it is a Main).
 - Mult given to a Meal is Garnished with that Meal; Mult given to a Station is not. Next Station Meals
@@ -382,12 +382,53 @@ Meals rework player text doc and wins on wording. All numbers untuned unless the
   today" Meal effects (Beurre Blanc Cod counts stars added anywhere this Day).
 - Hover UI: the recipe tooltip shows only "Recipe" and the recipe with "Any X" slots (family and
   course are on the card and in `MealRulePanel`);
-  `MealRulePanel` (bottom right, `EventBus.meal_rules_hovered`) shows the family rule (Active / Not on
-  its home Station) above the course rule. `CardIconUI` marks Ingredients a Main counts with a MAIN
+  `MealRulePanel` (bottom right, `EventBus.meal_rules_hovered`) shows the course rule. `CardIconUI` marks Ingredients a Main counts with a MAIN
   badge (trial).
 - Station perks target Meals by `target_meal_courses`, `target_meal_families` or
   `target_next_station_meals` (`StationPerk.matches_meal`).
-- The playtest bots don't know the family, course or Next Station rules yet.
+- The playtest bots don't know the course or Next Station rules yet.
+
+## Stations
+
+Design: the project doc "Flavour Pass: Stations PR 1 Spec" (PR 2 will cover the level 3 and 6 choices
+and how they use courses). All numbers untuned.
+
+- Setups (`StationType`: `required_counts`, `distinct_tags`, `required_card_ids`, and a pool
+  `pooled_tags`/`pooled_count` for "N cards from these kinds"): Grilling 2 different Meats, 1 Seasoning,
+  1 Kitchenware; Fish 2 different Seafood, 1 Seasoning, 1 Grain; Cold 2 Vegetables, 1 Fruit, 1 Dairy;
+  Roasting 1 Meat, 1 Vegetable, 1 Grain, 1 Seafood; Pastry 1 Sweet, 1 Dairy, Flour; Bar 4 from Fruit and
+  Sweet, at least 1 of each; Sauce 2 different Seasonings, 1 Dairy, 1 Kitchenware; Fry Deep Fryer and 3
+  different Ingredient kinds. Kitchenware is needed only where listed.
+- Default perks (`StationType.default_perk`, scripts in `resources/stations/perks/default/`) work as
+  soon as a Station forms, on top of the flat level perks and the level 3 and 6 picks: Grilling, Meals
+  gain half the Flavour of their recipe Ingredients; Cold, Meals +10 Flavour per different Ingredient
+  kind on the Station; Fish, Meals +1 Mult per Garnish stack on the Station; Pastry, +1 Gold per Meal
+  served; Sauce, the first Kitchenware to trigger each Turn Garnishes a Meal on the next Station; Roasting,
+  Meals +2 Mult per Turn before the Station cooks; Bar, on Turn 1 or 2 Fruit Ingredients trigger again;
+  Fry, each retrigger on the Station gives the Station +1 Mult. Meal Flavour and +Mult from perks go
+  through `StationPerk.meal_flavour` / `meal_additive_mult` (via `StationManager.meal_flavour_for`),
+  retriggers through `StationPerk.on_card_retriggered` (from `HexTurnResolver`).
+- Forming and switching (`StationManager`): a base Station takes the one type it meets; when it meets
+  two or more at once the player chooses (a type choice, queued with the level picks in
+  `_pending_choices`, shown by `StationUpgradeChoice`; `resolve_type_choice`). A type is kept for good.
+  A broken setup turns all its perks off at once (`setup_met`; badge fades, Station menu says so) and
+  stops levelling; rebuilding the same setup costs nothing. When another type's setup becomes met (one
+  not met at the last evaluation, `known_valid`), the player is offered a switch with "keep current"
+  first (the default; bots and skipped presentation take option 0). Switching costs 1 level (served set
+  to that level's threshold), the picks for the levels kept are made again, and the new perks wait until
+  the next Day (`perks_from_day`); the Station still cooks. `segments_of_type` and `is_type_adjacent`
+  count only Stations whose setup is met.
+- Station menu (badge hover): default perk first in House Specials, a status line for a broken setup
+  or waiting perks, and "Extra Flavour and Mult": `StationManager.get_bonus_breakdown` lists each
+  source (default perk, level bonus, each pick, other Stations, the Station above) with its Flavour
+  (before multipliers), +Mult and output scales right now.
+- Bin It (`CondimentManager`, `resources/bin_it/bin_it.tres`): a separate item, not a condiment. It
+  destroys a board card, has no carry limit, each run starts with 2 (`BIN_IT_START_COUNT`), and sits in
+  the belt's fourth slot (`BIN_IT_SLOT`, with a count). The Merchant always sells it after the
+  condiments: 2 Gold, +1 for each one bought in the same visit. It never counts as a condiment use.
+  Throw Out was removed. The bots buy one when they have none and gold to spare, and bin their weakest
+  card when the board is full. Type choices are logged in `details.type_choices`
+  (`day:segment:offered>chosen`).
 
 ## Events
 

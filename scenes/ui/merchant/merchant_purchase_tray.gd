@@ -18,6 +18,11 @@ func _on_lock_button_toggled(locked: bool) -> void:
 	lock_toggled.emit(locked)
 
 
+## Items that cannot be locked (Bin It) hide the lock button.
+func set_lock_visible(lock_visible: bool) -> void:
+	_lock_button.visible = lock_visible
+
+
 ## Mirrors the shelf item's lock state without re-emitting lock_toggled.
 func set_locked(locked: bool) -> void:
 	_lock_button.set_pressed_no_signal(locked)
@@ -50,7 +55,7 @@ func set_focusable(enabled: bool) -> void:
 func focus_first_enabled() -> bool:
 	if _gold_button.focus_mode == Control.FOCUS_NONE:
 		return false
-	if _gold_button.disabled:
+	if _gold_button.disabled and _lock_button.visible:
 		_lock_button.grab_focus()
 	else:
 		_gold_button.grab_focus()

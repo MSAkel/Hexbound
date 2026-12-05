@@ -138,10 +138,13 @@ static func _static_init() -> void:
 	_add(&"condiments", CATEGORY_MERCHANT, "Using %s" % GameTerms.CONDIMENTS,
 		"**Drag** a Condiment out to use it. Some need a target. Click one to **sell** it.",
 		Context.HOUR, [&"condiment_belt"], PRIORITY_NORMAL)
+	_add(&"bin_it", CATEGORY_MERCHANT, "Bin It",
+		"**Drag** a **Bin It** onto a card on the board to {destroy} it. You start with **%d**. The Merchant always sells more." % _CondimentManagerScript.BIN_IT_START_COUNT,
+		Context.HOUR, [&"condiment_belt"], PRIORITY_NORMAL)
 
 	# Stations.
 	_add(&"station_type", CATEGORY_KITCHEN, "Station type",
-		"This Station has a **type** now. Lose the cards it needs and it loses the type and its level.",
+		"This Station has a **type** and its **perks** work now. Break its setup and the perks switch off until you rebuild it. Complete another type's setup to **switch**: it costs **1 level** and the new perks start next Day.",
 		Context.HOUR, [&"typed_station"], PRIORITY_NORMAL)
 	_add(&"station_level", CATEGORY_KITCHEN, "Station level",
 		"Serving **%ss** levels up a Station. At levels **%d** and **%d** you choose a **perk**." % [
@@ -164,7 +167,7 @@ static func _static_init() -> void:
 
 
 static func _station_types_body() -> String:
-	return "The right cards on a Station's 6 spots give it a **type** and a bonus."
+	return "The right cards on a Station's 6 spots give it a **type** and its **perk**. Hover the Station's badge to see every setup."
 
 
 static func _add(

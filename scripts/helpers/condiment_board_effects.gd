@@ -4,15 +4,15 @@ extends RefCounted
 ## Instant board edits that used to live on Utility hand cards.
 
 
-## Destroys the placed card and gives nothing back. Its deck card is not touched, so it still comes
-## back with the Day reshuffle. Counts as a destroy (Zero Waste, Deglaze) and a Ward stops it.
-static func throw_out(tile: Hex, _rng: RandomNumberGenerator = null) -> bool:
+## Bin It: destroys the placed card and gives nothing back. Its deck card is not touched, so it still
+## comes back with the Day reshuffle. Counts as a destroy (Zero Waste, Deglaze) and a Ward stops it.
+static func bin_it(tile: Hex) -> bool:
 	var target := tile.active_tile_card
 	if target == null:
 		return false
 	if not destroy_placed_at(tile, target):
 		return false
-	_show_text(tile, "Thrown out")
+	_show_text(tile, "Binned")
 	return true
 
 

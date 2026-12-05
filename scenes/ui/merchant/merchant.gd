@@ -22,6 +22,10 @@ const BASE_REROLL_COST := 5
 
 var _displayed_cards: Array[CardUI] = []
 var _displayed_condiments: Array[CondimentShopItem] = []
+## Bin It, always on the condiment shelf after the stock. Never sells out.
+var _bin_it_item: CondimentShopItem = null
+## Bin Its bought this visit: each one raises the next one's price (CondimentManager.bin_it_price).
+var _bin_its_bought := 0
 var _displayed_packs: Array[PackShopItem] = []
 var _selected_card_ui: CardUI = null
 var _selected_condiment_ui: CondimentShopItem = null
@@ -111,8 +115,10 @@ func open() -> void:
 			if pack_kind >= 0:
 				restored_packs.append(pack_kind)
 		pending_pack = _restore_state.get("pending_pack", {})
+		_bin_its_bought = int(_restore_state.get("bin_its_bought", 0))
 		_restore_state.clear()
 	else:
+		_bin_its_bought = 0
 		_stock_reroll_count = 0
 		_reroll_cost = BASE_REROLL_COST
 		_free_rerolls_left = GameManager.chef.free_merchant_rerolls()
@@ -481,6 +487,11 @@ func _display_merchant_condiments(stock: Array[Condiment]) -> void:
 		item.lock_toggle_requested.connect(_on_stock_condiment_lock_toggled)
 		item.set_merchant_locked(_locked_condiments.has(_displayed_condiments.size()))
 		_displayed_condiments.append(item)
+	_bin_it_item = CONDIMENT_ITEM_SCENE.instantiate()
+	condiments_grid.add_child(_bin_it_item)
+	_bin_it_item.configure_bin_it(CondimentManager.bin_it, CondimentManager.bin_it_price(_bin_its_bought))
+	_bin_it_item.selected.connect(_on_stock_condiment_selected)
+	_bin_it_item.gold_purchase_requested.connect(_on_stock_condiment_gold_purchase_requested)
 
 
 func _on_stock_card_selected(card_ui: CardUI) -> void:
@@ -701,6 +712,9 @@ func _after_pack_closed() -> void:
 func _complete_condiment_purchase() -> void:
 	if _selected_condiment_ui == null or _selected_condiment_ui.is_sold():
 		return
+	if _selected_condiment_ui == _bin_it_item:
+		_complete_bin_it_purchase()
+		return
 	if not CondimentManager.can_add():
 		return
 	var gold_price := _selected_condiment_ui.price
@@ -717,6 +731,31 @@ func _complete_condiment_purchase() -> void:
 	_update_reroll_button()
 	# The bought bottle left the focus chain, so hand the ring to the next shelf item.
 	_queue_focus()
+
+
+## Bin It stays on the shelf: pay, gain one, and the next one costs more this visit.
+func _complete_bin_it_purchase() -> void:
+	var gold_price := _bin_it_item.price
+	if not EconomyManager.can_afford(gold_price):
+		return
+	EconomyManager.remove(gold_price)
+	_bin_its_bought += 1
+	CondimentManager.add_bin_it(1)
+	_bin_it_item.set_price(CondimentManager.bin_it_price(_bin_its_bought))
+	AudioManager.play_sfx(UISounds.MERCHANT_CARD_PURCHASED)
+	_refresh_selected_purchase_tray()
+	RunSaveManager.request_autosave()
+
+
+## Bin Its the bot buys: true when one was bought.
+func buy_bin_it() -> bool:
+	if _bin_it_item == null:
+		return false
+	_on_stock_condiment_selected(_bin_it_item)
+	var before := CondimentManager.bin_it_count
+	_complete_purchase()
+	_clear_selection()
+	return CondimentManager.bin_it_count > before
 
 
 func _on_reroll_button_pressed() -> void:
@@ -755,6 +794,8 @@ func _on_currency_changed(_new_amount: int = 0) -> void:
 		card_ui.refresh_affordability()
 	for condiment_ui in _displayed_condiments:
 		condiment_ui.refresh_affordability()
+	if _bin_it_item != null and is_instance_valid(_bin_it_item):
+		_bin_it_item.refresh_affordability()
 	for pack_ui in _displayed_packs:
 		pack_ui.refresh_affordability()
 	_update_reroll_button()
@@ -775,6 +816,8 @@ func _hide_selected_tooltips() -> void:
 		return
 	var others: Array[Control] = []
 	others.append_array(_displayed_condiments)
+	if _bin_it_item != null and is_instance_valid(_bin_it_item):
+		others.append(_bin_it_item)
 	others.append_array(_displayed_packs)
 	for other in others:
 		if other == selected_item or not other.is_visible_in_tree():
@@ -899,6 +942,7 @@ func capture_shop_state() -> Dictionary:
 		"locked_condiments": locked_condiments,
 		"locked_packs": locked_packs,
 		"pending_pack": _pending_pack.duplicate(true),
+		"bin_its_bought": _bin_its_bought,
 	}
 
 

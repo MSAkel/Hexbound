@@ -113,6 +113,8 @@ func show_station(station_type: StationType) -> void:
 		var row := REQUIREMENT_ROW_SCENE.instantiate() as CollectionRequirementRow
 		requires.add_row(row)
 		row.setup(requirement["icon"] as Texture2D, String(requirement["text"]))
+	if station_type.default_perk != null:
+		_add_kitchen("Default perk", _effect_bbcode(station_type.default_perk.description), false)
 	var levels := _add_rows_section("Levels")
 	for level: int in range(StationManager.START_LEVEL, StationManager.MAX_LEVEL + 1):
 		var row := LEVEL_ROW_SCENE.instantiate() as CollectionLevelRow
@@ -299,27 +301,11 @@ func _recipe_slots(meal: MealCard) -> Array[Dictionary]:
 ## the kind icon (placeholders for now), "any Ingredient" the placeholder icon.
 func _station_requirements(station_type: StationType) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
-	for card_id: String in station_type.required_card_ids:
-		var template := GameManager.get_tile_card_by_id(card_id)
+	for requirement: StationType.Requirement in station_type.get_requirements():
 		rows.append({
-			"icon": template.icon if template != null and template.icon != null else FeastStatIcons.PLACEHOLDER,
-			"text": template.name if template != null else card_id.capitalize(),
+			"icon": requirement.icon if requirement.icon != null else FeastStatIcons.PLACEHOLDER,
+			"text": requirement.text,
 		})
-	for tag: StringName in station_type.required_counts:
-		var count := int(station_type.required_counts[tag])
-		var text := ""
-		var icon_texture: Texture2D = FeastStatIcons.PLACEHOLDER
-		if tag == StationType.TAG_ANY_INGREDIENT:
-			text = "%d kinds of %s" % [count, GameTerms.INGREDIENT] if tag in station_type.distinct_tags else "%d any %s" % [count, GameTerms.INGREDIENT]
-		else:
-			var label := GameTerms.get_ingredient_kind_label(tag)
-			if label.is_empty():
-				label = String(tag).capitalize()
-			if count > 1 and not label in StationType.UNCOUNTABLE_LABELS:
-				label += "s"
-			text = "%d %s" % [count, label]
-			icon_texture = FeastStatIcons.get_ingredient_kind_icon(tag)
-		rows.append({"icon": icon_texture, "text": text})
 	return rows
 
 

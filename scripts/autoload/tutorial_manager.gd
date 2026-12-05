@@ -295,8 +295,10 @@ func _on_active_panel_changed(panel: Control) -> void:
 		"Merchant":
 			request(&"merchant")
 		"StationUpgradeChoice":
-			# The hint asks for a pick, which a chef who takes every perk never makes.
-			if not GameManager.chef.takes_every_station_pick():
+			# The hint asks for a perk pick, which a chef who takes every perk never makes, and which
+			# a Station type choice is not.
+			var choosing_type := StationManager.is_type_choice_pending(StationManager.get_pending_choice_segment())
+			if not GameManager.chef.takes_every_station_pick() and not choosing_type:
 				request(&"station_perk")
 
 
@@ -322,6 +324,9 @@ func _check_state_hints() -> void:
 		request(&"staff")
 	if _belt_has_condiment():
 		request(&"condiments")
+	# Bin It: once a board card could be binned, from the first Day the run has one.
+	if CondimentManager.bin_it_count > 0 and board != null and not board.get_all_hexes_with_runes().is_empty():
+		request(&"bin_it")
 	if board != null:
 		for segment in board.get_segment_count():
 			if StationManager.get_station_type(segment) != null:

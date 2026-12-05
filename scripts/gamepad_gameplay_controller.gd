@@ -395,7 +395,7 @@ func _sell_target() -> Dictionary:
 	match _area:
 		Area.CONDIMENTS:
 			var slot := condiment_belt.get_controller_focus_index()
-			var condiment: Condiment = CondimentManager.belt[slot] if slot >= 0 else null
+			var condiment: Condiment = CondimentManager.get_slot(slot) if slot >= 0 and slot < CondimentManager.BELT_SIZE else null
 			if condiment != null and CondimentManager.can_sell_now():
 				return {
 					"kind": Area.CONDIMENTS,

@@ -324,7 +324,7 @@ const T = Object.fromEntries(TECH.map((t) => [t.id, t]));
 const ITEMS = [
   ...DATA.cards.map((c) => ({ id: c.id, name: c.name, icon: c.icon, what: c.type, text: c.description.plain, tags: c.tags, type: c.type, category: c.category, family: c.family, recipe: (c.recipe_cards || []).length || Object.keys(c.recipe || {}).length })),
   ...DATA.stations.map((s) => ({ id: s.id, name: s.name, icon: s.icon, what: "Station", station: true,
-    text: [...(s.level_perks || []), ...(s.choices || []), ...(s.capstones || [])].map((p) => p.plain).join(". "),
+    text: [...(s.default_perk && s.default_perk.plain ? [s.default_perk] : []), ...(s.level_perks || []), ...(s.choices || []), ...(s.capstones || [])].map((p) => p.plain).join(". "),
     // Kinds the setup asks for; older exports only have `needs` keyed by label.
     needs: Array.isArray(s.setup) ? Object.fromEntries(s.setup.filter((x) => x.kind).map((x) => [x.kind, x.count])) : s.needs,
     variety: Array.isArray(s.setup) ? s.setup.some((x) => x.distinct) : Object.keys(s.needs || {}).some((k) => /different/i.test(k)) })),

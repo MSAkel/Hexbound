@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cau5jid5wtwv1" path="res://resources/stations/perks/level_spill.gd" id="s_level_spill"]
 [ext_resource type="Script" uid="uid://duocnc0h8osaj" path="res://resources/stations/perks/morning_bake.gd" id="s_morning_bake"]
 [ext_resource type="Script" uid="uid://b7r1y5uvte50v" path="res://resources/stations/perks/serve_bonus.gd" id="s_serve_bonus"]
+[ext_resource type="Script" path="res://resources/stations/perks/default/pastry_default.gd" id="s_default"]
 
 [sub_resource type="Resource" id="capstone_0"]
 script = ExtResource("s_cafe")
@@ -66,19 +67,23 @@ description = "Sweets on this station gain +25 {flavour}."
 target_tags = Array[StringName]([&"sweet"])
 flat_flavour = 25
 
+[sub_resource type="Resource" id="default_perk"]
+script = ExtResource("s_default")
+description = "Each Meal served here gives +1 Gold."
+
 [resource]
 script = ExtResource("1_type")
-home_families = Array[int]([5])
 id = "pastry_station"
 display_name = "Pastry Station"
 icon = ExtResource("6_eqdh8")
 color = Color(1, 0.55, 0.78, 1)
 required_counts = {
-&"dairy": 1,
-&"kitchenware": 1,
-&"sweet": 2
+&"sweet": 1,
+&"dairy": 1
 }
-distinct_tags = Array[StringName]([&"sweet"])
+distinct_tags = Array[StringName]([])
+required_card_ids = Array[String](["flour"])
+default_perk = SubResource("default_perk")
 level_perks = Array[ExtResource("2_perk")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3"), SubResource("level_4"), SubResource("level_5"), SubResource("level_6")])
 choice_options = Array[ExtResource("2_perk")]([SubResource("choice_0"), SubResource("choice_1")])
 capstone_options = Array[ExtResource("2_perk")]([SubResource("capstone_0"), SubResource("capstone_1")])

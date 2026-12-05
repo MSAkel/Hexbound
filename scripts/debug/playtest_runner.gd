@@ -70,6 +70,8 @@ class MerchantVisit:
 	var reroll_cost := Merchant.BASE_REROLL_COST
 	## Rerolls this visit that cost nothing (Restaurateur), as on the Merchant panel.
 	var free_rerolls := 0
+	## Bin Its bought this visit (each raises the next price, as on the Merchant panel).
+	var bin_its_bought := 0
 	var _runner: Node
 	var _reroll_count := 0
 
@@ -192,6 +194,20 @@ class MerchantVisit:
 		condiments[index] = null
 		CondimentManager.add_condiment(condiment)
 		_runner.note_buy("condiment:", condiment.id, price)
+		return true
+
+	func bin_it_price() -> int:
+		return CondimentManager.bin_it_price(bin_its_bought)
+
+	## Bin It is always on the shelf and never sells out.
+	func buy_bin_it() -> bool:
+		var price := bin_it_price()
+		if not EconomyManager.can_afford(price):
+			return false
+		EconomyManager.remove(price)
+		bin_its_bought += 1
+		CondimentManager.add_bin_it(1)
+		_runner.note_buy("bin_it:", "bin_it", price)
 		return true
 
 	## Gold the next reroll costs. 0 while a free reroll is left.
@@ -631,6 +647,8 @@ func _begin_run(chef_id: String, seed_text: String) -> void:
 		"hour_ledger": [],
 		# One record per Level 3 or 6 station pick: station, level, every option and what was taken.
 		"station_picks": [],
+		# Station type choices (two setups met, or a switch offer): day:segment:offered>chosen.
+		"type_choices": [],
 		"rerolls": 0,
 		# "round@price" for each card-pick reroll paid with Gold.
 		"paid_rerolls": [],
@@ -948,6 +966,9 @@ func _on_game_ended() -> void:
 
 
 func _on_station_choice_requested(segment_index: int) -> void:
+	if StationManager.is_type_choice_pending(segment_index):
+		_answer_type_choice(segment_index)
+		return
 	# Read the pick before it resolves: which station, which level, what was on offer and on the board.
 	# A chef who takes every pick only closes the announcement. There is nothing to choose or log.
 	if GameManager.chef.takes_every_station_pick():
@@ -985,6 +1006,19 @@ func _on_station_choice_requested(segment_index: int) -> void:
 			"chosen": choice,
 			"cards": seated,
 		})
+
+
+## Type choice: the bot keeps the current type, or takes the first one offered (untuned).
+func _answer_type_choice(segment_index: int) -> void:
+	var offered: Array[String] = []
+	for station_type: StationType in StationManager.get_type_options(segment_index):
+		offered.append(station_type.id)
+	var choice: int = policy.choose_station_type(segment_index) if policy != null else 0
+	StationManager.resolve_type_choice(segment_index, choice)
+	if not sim.is_simulating:
+		(_log["type_choices"] as Array).append("%d:%d:%s>%d" % [
+			GameManager.current_round, segment_index, "|".join(offered), choice,
+		])
 
 #endregion
 
@@ -1038,8 +1072,9 @@ func board_has_room() -> bool:
 	return false
 
 
+## slot may be CondimentManager.BIN_IT_SLOT (Bin It).
 func drink_condiment(slot: int, hex: Hex = null, hex_b: Hex = null) -> bool:
-	var condiment: Condiment = CondimentManager.belt[slot]
+	var condiment: Condiment = CondimentManager.get_slot(slot)
 	if condiment == null or not CondimentManager.headless_use_slot(slot, hex, hex_b):
 		return false
 	_log["drinks"].append("%d:%s" % [GameManager.current_round, condiment.id])
