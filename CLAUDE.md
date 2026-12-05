@@ -380,7 +380,8 @@ Meals rework player text doc and wins on wording. All numbers untuned unless the
   Station badge (`NextStationChip`) and on the idle `RatingPanel`.
 - `RunLedger.serves_today` (course, family, segment, Turn) and `stars_added_today` back the "earlier
   today" Meal effects (Beurre Blanc Cod counts stars added anywhere this Day).
-- Hover UI: the recipe tooltip shows "<Family> <Course>", then the recipe with "Any X" slots;
+- Hover UI: the recipe tooltip shows only "Recipe" and the recipe with "Any X" slots (family and
+  course are on the card and in `MealRulePanel`);
   `MealRulePanel` (bottom right, `EventBus.meal_rules_hovered`) shows the family rule (Active / Not on
   its home Station) above the course rule. `CardIconUI` marks Ingredients a Main counts with a MAIN
   badge (trial).

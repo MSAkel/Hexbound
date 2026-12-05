@@ -91,6 +91,7 @@ const DISH_RECIPE_GOLD_MODULATE := Color(1.35, 1.05, 0.25, 1.0)
 const SEGMENT_CREDIT_FLASH_DURATION := 0.5
 ## Gap between a station's last spot and its badge, in map pixels.
 const STATION_BADGE_GAP := 18.0
+const STATION_BADGE_SCENE := preload("res://scenes/ui/station_badge/station_badge.tscn")
 
 # Occupied-tile inspect overlay from get_trigger_preview_coords.
 var _inspect_highlight_coords: Array[Vector2i] = []
@@ -378,7 +379,7 @@ func _ensure_station_badges() -> void:
 	if segment_count <= 0:
 		return
 	while _station_badges.size() < segment_count:
-		var badge := StationBadge.new()
+		var badge := STATION_BADGE_SCENE.instantiate() as StationBadge
 		badge.name = "StationBadge%d" % _station_badges.size()
 		add_child(badge)
 		badge.setup(self, _station_badges.size())

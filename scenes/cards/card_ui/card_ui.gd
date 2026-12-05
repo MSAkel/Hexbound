@@ -790,6 +790,13 @@ func set_merchant_selected(selected: bool) -> void:
 		refresh_purchase_tray()
 	# Buy buttons only enter the focus chain while their tray is on screen.
 	_purchase_tray.set_focusable(_purchase_tray.visible)
+	if not selected and not is_mouse_over():
+		# The click that selected the card focused it, and focus keeps the tooltips up after the
+		# mouse leaves. A gamepad keeps its focus ring (and tips) on the card.
+		if not has_focus():
+			_hide_keyword_tooltips()
+		elif not InputManager.is_using_gamepad():
+			release_focus()
 	_animate_hover_pose(true)
 
 
@@ -807,9 +814,29 @@ func _show_keyword_tooltips() -> void:
 	# Always emit a hover claim so an empty keyword list closes the previous card's tips.
 	var entries := CardKeywordGlossary.tooltip_entries(card.get_description_text())
 	var anchor_rect := get_keyword_tooltip_anchor_rect()
-	EventBus.toggle_keyword_tooltips.emit(true, entries, anchor_rect, self)
 	EventBus.meal_rules_hovered.emit(card as MealCard, null, self)
-	_show_recipe_tooltip(anchor_rect)
+	var meal := card as MealCard
+	if meal == null or _recipe_tooltip == null or not _is_merchant_mode():
+		EventBus.toggle_keyword_tooltips.emit(true, entries, anchor_rect, self)
+		_show_recipe_tooltip(anchor_rect)
+		return
+	# Merchant shelf: the recipe sits right of the card, clear of the buy row, and the keyword
+	# tips stack under it. Claim the keyword slot now so the previous card's tips close.
+	EventBus.toggle_keyword_tooltips.emit(true, [], anchor_rect, self)
+	await _recipe_tooltip.show_beside(meal, anchor_rect)
+	if entries.is_empty():
+		return
+	if not _recipe_tooltip.visible:
+		# Hover ended while the recipe was placed; a recipe-less Meal still shows its tips.
+		if meal.get_recipe_tooltip_bbcode(_recipe_tooltip.icon_size).is_empty() and is_mouse_over():
+			EventBus.toggle_keyword_tooltips.emit(true, entries, anchor_rect, self)
+		return
+	var recipe_rect := _recipe_tooltip.get_global_rect()
+	var below_recipe := Rect2(
+		Vector2(anchor_rect.position.x, recipe_rect.end.y + RecipeTooltip.GAP),
+		anchor_rect.size
+	)
+	EventBus.toggle_keyword_tooltips.emit(true, entries, below_recipe, self)
 
 
 func _show_recipe_tooltip(anchor_rect: Rect2) -> void:
@@ -849,6 +876,11 @@ func _visual_global_rect_for(pose_offset: Vector2, pose_scale: Vector2) -> Rect2
 		min_p = min_p.min(global)
 		max_p = max_p.max(global)
 	return Rect2(min_p, max_p - min_p)
+
+
+## Closes this card's keyword tips and recipe tooltip (merchant right-click deselect).
+func hide_tooltips() -> void:
+	_hide_keyword_tooltips()
 
 
 func _hide_keyword_tooltips() -> void:

@@ -1,19 +1,19 @@
-[gd_resource type="Resource" script_class="ChefDefinition" format=3]
+[gd_resource type="Resource" script_class="ChefDefinition" format=3 uid="uid://duw3si00uj81f"]
 
+[ext_resource type="Texture2D" uid="uid://ckluv1ff31gbw" path="res://assets/characters/pastry_chef.png" id="1_5wn2a"]
 [ext_resource type="Script" uid="uid://dxnk4xyhv1vai" path="res://scripts/resources/chef_definition.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/characters/the_encircler.png" id="2_icon"]
-[ext_resource type="Script" path="res://resources/chefs/perks/pastry_chef.gd" id="4_perk"]
+[ext_resource type="Texture2D" uid="uid://vyrmafhd3hjc" path="res://assets/characters/pastry_chef_ingame.png" id="2_1el0t"]
+[ext_resource type="Script" uid="uid://ckagmylhu1i4y" path="res://resources/chefs/perks/pastry_chef.gd" id="4_perk"]
 
 [sub_resource type="Resource" id="Perk"]
 script = ExtResource("4_perk")
-meal_course = 5
-target_tag = &"sweet"
 
 [resource]
 script = ExtResource("1_script")
 id = "pastry_chef"
 display_name = "Pastry Chef"
-icon = ExtResource("2_icon")
+icon = ExtResource("1_5wn2a")
+ingame_portrait = ExtResource("2_1el0t")
 speciality_description = "Each Dessert served {garnishes} a random Sweet on its Station."
 perk = SubResource("Perk")
 deck_stations = Array[String](["pastry_station:full", "bar_station:small"])

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://df05dexlnxi1o"
-path="res://.godot/imported/the_surveyor.png-28d1a3f6e26f5dc981f26a416861c3dd.ctex"
+uid="uid://dii36ui1mhbqr"
+path="res://.godot/imported/restaurateur.png-1f8226346fb42ad327b11a5244d29b3a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/the_surveyor.png"
-dest_files=["res://.godot/imported/the_surveyor.png-28d1a3f6e26f5dc981f26a416861c3dd.ctex"]
+source_file="res://assets/characters/restaurateur.png"
+dest_files=["res://.godot/imported/restaurateur.png-1f8226346fb42ad327b11a5244d29b3a.ctex"]
 
 [params]
 

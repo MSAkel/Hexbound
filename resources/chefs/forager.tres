@@ -1,14 +1,12 @@
-[gd_resource type="Resource" script_class="ChefDefinition" format=3]
+[gd_resource type="Resource" script_class="ChefDefinition" format=3 uid="uid://bixwmd32nebic"]
 
 [ext_resource type="Script" uid="uid://dxnk4xyhv1vai" path="res://scripts/resources/chef_definition.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/characters/forager.png" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/characters/forager_ingame.png" id="3_ingame"]
-[ext_resource type="Script" path="res://resources/chefs/perks/forager.gd" id="4_perk"]
+[ext_resource type="Texture2D" uid="uid://c2rdajapa2l8c" path="res://assets/characters/forager.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://c4xl4qoo1xhl1" path="res://assets/characters/forager_ingame.png" id="3_ingame"]
+[ext_resource type="Script" uid="uid://bivilom6xjt0l" path="res://resources/chefs/perks/forager.gd" id="4_perk"]
 
 [sub_resource type="Resource" id="Perk"]
 script = ExtResource("4_perk")
-excluded_tags = Array[StringName]([&"meat", &"seafood"])
-excluded_meal_families = Array[int]([1, 2])
 
 [resource]
 script = ExtResource("1_script")

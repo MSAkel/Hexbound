@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sw31sp5kvjvm"
-path="res://.godot/imported/the_columnist.png-d6771e1a5d043c4ae4192a407803f041.ctex"
+uid="uid://vyrmafhd3hjc"
+path="res://.godot/imported/pastry_chef_ingame.png-ba53ec588905a573b88769d36296409e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/the_columnist.png"
-dest_files=["res://.godot/imported/the_columnist.png-d6771e1a5d043c4ae4192a407803f041.ctex"]
+source_file="res://assets/characters/pastry_chef_ingame.png"
+dest_files=["res://.godot/imported/pastry_chef_ingame.png-ba53ec588905a573b88769d36296409e.ctex"]
 
 [params]
 

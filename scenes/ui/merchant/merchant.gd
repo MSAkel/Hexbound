@@ -13,6 +13,8 @@ const BASE_REROLL_COST := 5
 @onready var packs_row: HBoxContainer = $ContainerPanel/ShopPanel/MarginContainer/MainVBox/Body/CardsCenter/MerchandiseColumn/ShelfRow/PacksShelf/PacksRow
 @onready var gold_amount_label: Label = $ContainerPanel/ShopPanel/MarginContainer/MainVBox/CurrencyRow/GoldAmount
 @onready var reroll_button: Button = $ContainerPanel/ShopPanel/MarginContainer/MainVBox/Body/MerchantSideFrame/MerchantSide/RerollButton
+## Removal service: opens the deck viewer to take a card out of the deck for Gold.
+@onready var _removal_button: Button = $ContainerPanel/ShopPanel/MarginContainer/MainVBox/Body/MerchantSideFrame/MerchantSide/RemovalButton
 @onready var leave_button: Button = $ContainerPanel/ShopPanel/MarginContainer/MainVBox/Body/MerchantSideFrame/MerchantSide/LeaveButton
 @onready var _content_panel: Panel = $ContainerPanel
 @onready var _show_board_button: Button = $ContainerPanel/ShowBoardButton
@@ -32,9 +34,6 @@ var _pending_pack: Dictionary = {}
 var _stock_reroll_count := 0
 ## Gold cost for the next merchant reroll. Climbs per reroll from difficulty Level 4. Resets when the shop opens.
 var _reroll_cost := BASE_REROLL_COST
-## Removal service: opens the deck viewer to take a card out of the deck for Gold. Built in code
-## from the reroll button so it matches the shop's style.
-var _removal_button: Button = null
 ## Rerolls left this visit that cost nothing (Restaurateur). Reset when the shop opens.
 var _free_rerolls_left := 0
 ## Pending shop snapshot applied the next time open() runs after a continue.
@@ -55,7 +54,8 @@ func _ready() -> void:
 	hide()
 	reroll_button.pressed.connect(_on_reroll_button_pressed)
 	leave_button.pressed.connect(_on_leave_button_pressed)
-	_build_removal_button()
+	_removal_button.pressed.connect(_on_removal_button_pressed)
+	DeckManager.piles_changed.connect(_update_removal_button)
 	_show_board_button.pressed.connect(_on_show_board_button_pressed)
 	_show_merchant_button.pressed.connect(_on_show_merchant_button_pressed)
 	_pack_opening = PackOpening.new()
@@ -149,6 +149,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton \
 			and event.pressed \
 			and event.button_index == MOUSE_BUTTON_RIGHT:
+		_hide_selected_tooltips()
 		_clear_selection()
 		get_viewport().set_input_as_handled()
 
@@ -760,6 +761,29 @@ func _on_currency_changed(_new_amount: int = 0) -> void:
 	_refresh_selected_purchase_tray()
 
 
+## Right-click deselect closes the selected item's tooltip, even with the mouse still over it.
+## Focus from the selecting click would otherwise keep it up after the mouse leaves.
+func _hide_selected_tooltips() -> void:
+	if _selected_card_ui != null:
+		_selected_card_ui.hide_tooltips()
+	# Condiments and packs share one tooltip. Leave it alone when another bottle or pack is
+	# under the mouse: the tooltip on screen is that one's.
+	var selected_item: Control = _selected_condiment_ui
+	if selected_item == null:
+		selected_item = _selected_pack_ui
+	if selected_item == null:
+		return
+	var others: Array[Control] = []
+	others.append_array(_displayed_condiments)
+	others.append_array(_displayed_packs)
+	for other in others:
+		if other == selected_item or not other.is_visible_in_tree():
+			continue
+		if other.get_global_rect().has_point(other.get_global_mouse_position()):
+			return
+	EventBus.toggle_tooltip.emit(false, "", Rect2())
+
+
 func _clear_selection() -> void:
 	_clear_card_selection()
 	_clear_condiment_selection()
@@ -803,24 +827,11 @@ func _update_reroll_button() -> void:
 		reroll_button.text = "REROLL - FREE"
 		reroll_button.disabled = false
 		return
-	reroll_button.text = "REROLL - %d" % _reroll_cost
+	reroll_button.text = "REROLL $%d" % _reroll_cost
 	reroll_button.disabled = not EconomyManager.can_afford(_reroll_cost)
 
 
-func _build_removal_button() -> void:
-	_removal_button = reroll_button.duplicate() as Button
-	_removal_button.name = "RemovalButton"
-	_removal_button.icon = null
-	var parent := reroll_button.get_parent()
-	parent.add_child(_removal_button)
-	parent.move_child(_removal_button, reroll_button.get_index() + 1)
-	_removal_button.pressed.connect(_on_removal_button_pressed)
-	DeckManager.piles_changed.connect(_update_removal_button)
-
-
 func _update_removal_button() -> void:
-	if _removal_button == null:
-		return
 	_removal_button.text = "REMOVE A CARD - %d" % DeckManager.removal_price()
 	_removal_button.disabled = (
 		not DeckManager.can_remove_card()

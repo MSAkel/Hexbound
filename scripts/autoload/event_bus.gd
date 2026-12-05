@@ -83,6 +83,9 @@ signal generated_hand_card(card: Card)
 signal toggle_tooltip(visible: bool, text: String, element_rect: Rect2)
 ## Shows the tooltip centered above element_rect. Hide it with toggle_tooltip.
 signal show_tooltip_above(text: String, element_rect: Rect2)
+## Shows the tooltip right of element_rect, top-aligned (left when there is no room), so it
+## clears whatever sits below the element. Hide it with toggle_tooltip.
+signal show_tooltip_beside(text: String, element_rect: Rect2)
 ## Opens the StationMenu beside element_rect. cards are the row's regular-spot cards.
 ## Hide it with toggle_tooltip.
 signal show_station_menu(segment_index: int, cards: Array[TileCard], element_rect: Rect2)

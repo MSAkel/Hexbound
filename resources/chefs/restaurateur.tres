@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="ChefDefinition" format=3 uid="uid://cmq7r7tdtlsp5"]
 
+[ext_resource type="Texture2D" uid="uid://dii36ui1mhbqr" path="res://assets/characters/restaurateur.png" id="1_2mdn6"]
 [ext_resource type="Script" uid="uid://dxnk4xyhv1vai" path="res://scripts/resources/chef_definition.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://sw31sp5kvjvm" path="res://assets/characters/the_columnist.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://17c6kmvlxjd4" path="res://assets/characters/restaurateur_ingame.png" id="2_ivtaa"]
 [ext_resource type="Script" uid="uid://db1f6pmtt0juj" path="res://resources/chefs/perks/restaurateur.gd" id="4_perk"]
 
 [sub_resource type="Resource" id="Perk"]
@@ -11,7 +12,8 @@ script = ExtResource("4_perk")
 script = ExtResource("1_script")
 id = "restaurateur"
 display_name = "Restaurateur"
-icon = ExtResource("2_icon")
+icon = ExtResource("1_2mdn6")
+ingame_portrait = ExtResource("2_ivtaa")
 speciality_description = "Start with 20 Gold and the first merchant reroll each visit is free."
 perk = SubResource("Perk")
 deck_stations = Array[String](["grilling_station|cold_station|fish_station|sauce_station|roasting_station|fry_station:full", "pastry_station|bar_station:small"])

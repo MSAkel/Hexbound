@@ -38,7 +38,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 2
 theme_override_fonts/font = SubResource("FontVariation_i0xcj")
 theme_override_font_sizes/font_size = 21
-text = "Day 1/9"
+text = "Day 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -83,7 +83,7 @@ layout_mode = 2
 texture = ExtResource("3_y7j43")
 expand_mode = 1
 
-[node name="MergeSparks" type="CPUParticles2D" parent="."]
+[node name="MergeSparks" type="CPUParticles2D" parent="." unique_id=1809219694]
 unique_name_in_owner = true
 z_index = 1
 emitting = false

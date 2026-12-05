@@ -109,6 +109,8 @@ func _run() -> void:
 	var viewer := get_tree().get_first_node_in_group("deck_viewer") as DeckViewer
 	_check(not selection.visible, "no card pick at the end of the Day")
 	_check(DeckManager.deck_size() == deck_before_day_end, "the Day's end added no card")
+	# Complete Day ended the Day mid-Hour with a full hand: it must still be put away.
+	_check_no_hand_at_merchant(hand, "after a Day ended mid-Hour")
 	_check(viewer != null, "the deck viewer exists")
 	if viewer != null:
 		viewer.open_removal()
@@ -156,6 +158,49 @@ func _run() -> void:
 	await _wait_until(func() -> bool: return RoundFlow.get_step() == RoundFlow.Step.MERCHANT, "the Day 2 Merchant")
 	_check(selection == null or not selection.visible, "no card pick at the end of Day 2")
 	_check(DeckManager.deck_size() == deck_before_day_2_end, "Day 2's end added no card")
+
+	# Continue at the Merchant from a save that still holds a hand (written before Day end emptied
+	# it): the cards go to the discard pile and the hand stays down, so nothing can be played there.
+	RunSaveManager.save_current_run()
+	var save_file := preload("res://scripts/helpers/atomic_save_file.gd")
+	var merchant_payload: Dictionary = save_file.read_json_dictionary(RunSaveManager.save_path())
+	var merchant_deck: Dictionary = merchant_payload.get("deck", {})
+	var draw: Array = merchant_deck.get("draw", [])
+	var stale_hand: Array = draw.slice(0, DeckManager.HOUR_DRAW)
+	merchant_deck["draw"] = draw.slice(DeckManager.HOUR_DRAW)
+	merchant_deck["hand"] = stale_hand
+	merchant_payload["deck"] = merchant_deck
+	var file := FileAccess.open(RunSaveManager.save_path(), FileAccess.WRITE)
+	file.store_string(JSON.stringify(merchant_payload))
+	file.close()
+	var deck_before_merchant_continue := DeckManager.deck_size()
+	_main.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	DeckManager.reset_for_new_run()
+	RunSaveManager.continue_run_pending = true
+	_main = (load(ScenePaths.MAIN) as PackedScene).instantiate()
+	get_tree().root.add_child(_main)
+	await get_tree().create_timer(2.0).timeout
+	hand = get_tree().get_first_node_in_group("run_hand") as Hand
+	_check(RoundFlow.get_step() == RoundFlow.Step.MERCHANT, "Continue resumed at the Merchant")
+	_check(DeckManager.deck_size() == deck_before_merchant_continue, "Continue at the Merchant kept every deck card")
+	_check_no_hand_at_merchant(hand, "after Continue at the Merchant")
+	var continued_merchant := get_tree().get_first_node_in_group("run_merchant")
+	if continued_merchant != null:
+		continued_merchant.set_board_view(true)
+		await get_tree().create_timer(0.5).timeout
+		_check_no_hand_at_merchant(hand, "in the Merchant's board view")
+
+
+## Between Days the hand is empty and down, so no card can be hovered, dragged or played.
+func _check_no_hand_at_merchant(hand: Hand, when: String) -> void:
+	if hand == null:
+		_fail("no hand %s" % when)
+		return
+	_check(DeckManager.hand.is_empty(), "the hand holds %d cards %s" % [DeckManager.hand.size(), when])
+	_check(hand.is_hand_hidden(), "the hand is up %s" % when)
+	_check(not hand.can_end_hour(), "End Hour is available %s" % when)
 
 
 func _play_one(hand: Hand) -> bool:

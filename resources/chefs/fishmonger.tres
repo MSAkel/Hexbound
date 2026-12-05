@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="ChefDefinition" format=3]
+[gd_resource type="Resource" script_class="ChefDefinition" format=3 uid="uid://cif40765b3sfe"]
 
 [ext_resource type="Script" uid="uid://dxnk4xyhv1vai" path="res://scripts/resources/chef_definition.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/characters/fishmonger.png" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/characters/fishmonger_ingame.png" id="3_ingame"]
-[ext_resource type="Script" path="res://resources/chefs/perks/fishmonger.gd" id="4_perk"]
+[ext_resource type="Texture2D" uid="uid://by04bss0r4of4" path="res://assets/characters/fishmonger.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://dxogmwuw45nnl" path="res://assets/characters/fishmonger_ingame.png" id="3_ingame"]
+[ext_resource type="Script" uid="uid://df1lf1e3ryada" path="res://resources/chefs/perks/fishmonger.gd" id="4_perk"]
 
 [sub_resource type="Resource" id="Perk"]
 script = ExtResource("4_perk")
-target_tag = &"seafood"
 
 [resource]
 script = ExtResource("1_script")

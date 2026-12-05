@@ -350,7 +350,7 @@ func get_recipe_requirements(tile: Hex) -> Array[StationType.Requirement]:
 
 
 ## Hover tooltip copy for a Meal card: one recipe slot per line, each with its icon on the left
-## ("Any Seafood" for an "any" slot). RecipeTooltip puts "<Family> <Course>" and "Recipe" above it.
+## ("Any Seafood" for an "any" slot). RecipeTooltip puts "Recipe" above it.
 func get_recipe_tooltip_bbcode(icon_size: int) -> String:
 	var lines := _recipe_icon_parts(icon_size)
 	if lines.is_empty():

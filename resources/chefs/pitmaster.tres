@@ -1,21 +1,19 @@
-[gd_resource type="Resource" script_class="ChefDefinition" format=3]
+[gd_resource type="Resource" script_class="ChefDefinition" format=3 uid="uid://bqm70tgoqvg5i"]
 
 [ext_resource type="Script" uid="uid://dxnk4xyhv1vai" path="res://scripts/resources/chef_definition.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/characters/the_surveyor.png" id="2_icon"]
-[ext_resource type="Script" path="res://resources/chefs/perks/pitmaster.gd" id="4_perk"]
+[ext_resource type="Texture2D" uid="uid://bkcksmm2ywsnk" path="res://assets/characters/pitmaster.png" id="1_y6kvw"]
+[ext_resource type="Texture2D" uid="uid://bpi747hscl7t" path="res://assets/characters/pitmaster_ingame.png" id="2_0am6l"]
+[ext_resource type="Script" uid="uid://b12glfec4j121" path="res://resources/chefs/perks/pitmaster.gd" id="4_perk"]
 
 [sub_resource type="Resource" id="Perk"]
 script = ExtResource("4_perk")
-station_type_id = "grilling_station"
-fast_thresholds = Array[int]([1, 3, 4, 6, 8])
-target_meal_families = Array[int]([1])
-mult_per_level = 1.0
 
 [resource]
 script = ExtResource("1_script")
 id = "pitmaster"
 display_name = "Pitmaster"
-icon = ExtResource("2_icon")
+icon = ExtResource("1_y6kvw")
+ingame_portrait = ExtResource("2_0am6l")
 speciality_description = "Grilling Stations level up faster. Meat Meals gain +1 {mult} for each level of their Station."
 perk = SubResource("Perk")
 deck_stations = Array[String](["grilling_station:full", "roasting_station:small"])

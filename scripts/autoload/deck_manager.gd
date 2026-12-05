@@ -65,6 +65,8 @@ var plays_this_hour := 0
 var discards_left := HAND_DISCARDS_PER_DAY
 ## True while discard_hand redraws, so the Hand flings the old cards instead of dropping them.
 var is_redrawing := false
+## True while end_day puts away a hand the last Hour did not discard, so the Hand slides it away.
+var is_ending_day := false
 ## Station kit ids the starting deck was built from (shown for random kitchens).
 var kitchen_station_ids: Array[String] = []
 ## Each shuffle or random insert uses its own keyed RNG, so saves and what-ifs replay the same.
@@ -156,6 +158,17 @@ func end_hour() -> void:
 	hand.clear()
 	piles_changed.emit()
 	hand_discarded.emit()
+
+
+## The Day is over: no card stays in the hand through the Day summary and the Merchant. The last
+## Hour's end has usually discarded it already; a Day ended another way (the sandbox's Complete
+## Day) still leaves cards, and they go to the discard pile here.
+func end_day() -> void:
+	if hand.is_empty():
+		return
+	is_ending_day = true
+	end_hour()
+	is_ending_day = false
 
 
 ## A hand card was played onto the board. Its deck card waits on the played pile until the Day ends.
@@ -431,10 +444,16 @@ func apply_run_state(state: Dictionary) -> void:
 	discards_left = int(state.get("discards_left", discards_per_day()))
 	kitchen_station_ids.assign(state.get("kitchen", []))
 	# Saves from when every Hour had a card pick: the Hour's draw waited for that pick. Draw it now.
-	if bool(state.get("draw_pending", false)) and hand.is_empty():
+	if bool(state.get("draw_pending", false)) and hand.is_empty() and not RoundFlow.is_transitioning():
 		begin_hour.call_deferred()
 	removals_this_visit = int(state.get("removals_this_visit", 0))
 	_run_active = bool(state.get("run_active", not state.is_empty()))
+	# RoundFlow restores first. A save taken between Days (summary, Merchant) that still holds a
+	# hand would let those cards be played there: they go to the discard pile, which the next Day
+	# reshuffles anyway.
+	if RoundFlow.is_transitioning() and not hand.is_empty():
+		discard_pile.append_array(hand)
+		hand.clear()
 	piles_changed.emit()
 
 

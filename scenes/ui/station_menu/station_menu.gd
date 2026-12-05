@@ -31,6 +31,7 @@ func _ready() -> void:
 	EventBus.show_station_menu.connect(_on_show_station_menu)
 	EventBus.toggle_tooltip.connect(_on_toggle_tooltip)
 	EventBus.show_tooltip_above.connect(_on_show_tooltip_above)
+	EventBus.show_tooltip_beside.connect(_on_show_tooltip_above)
 	hide()
 
 

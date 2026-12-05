@@ -1,37 +1,46 @@
 class_name StationBadge
-extends PanelContainer
+extends Control
 
 ## Station type, level and serving progress, seated in map space right of a station row.
 ## Hover opens the StationMenu: Meals served, active perks and every Station type.
+## The look lives in station_badge.tscn. Its frame, fill, icon box and level tab are white there
+## and take tones of the Station's color here.
 
-const BADGE_WIDTH := 132.0
 const BASE_COLOR := Color(0.78, 0.72, 0.66, 1)
-const PANEL_FILL := Color(0.13, 0.1, 0.12, 0.92)
-const TRACK_COLOR := Color(1, 1, 1, 0.16)
+## How far each part is darkened from the Station's color, and how far the text is lightened.
+const FILL_DARKEN := 0.8
+const ICON_BOX_DARKEN := 0.65
+const LEVEL_FILL_DARKEN := 0.5
+const TEXT_LIGHTEN := 0.3
 const PUNCH_SCALE := 1.16
 const LEVEL_PUNCH_SCALE := 1.4
 const LEVEL_FLASH_SCENE := preload("res://scenes/ui/station_badge/station_level_flash.tscn")
-const NEXT_STATION_CHIP_SCENE := preload("res://scenes/ui/station_badge/next_station_chip.tscn")
 
 var segment_index := -1
 var _level_flash: StationLevelFlash
 var _map: HexTileMap
-var _icon: TextureRect
-var _name_label: Label
-var _level_label: Label
-var _progress: ProgressBar
-var _progress_label: Label
-var _style: StyleBoxFlat
 var _progress_tween: Tween
 
+@onready var _frame: NinePatchRect = %Frame
+@onready var _fill: ColorRect = %Fill
+@onready var _icon_box: ColorRect = %IconBox
+@onready var _icon: TextureRect = %Icon
+@onready var _name_label: Label = %NameLabel
+@onready var _level_tab: Control = %LevelTab
+@onready var _level_border: NinePatchRect = %Border
+@onready var _level_fill: ColorRect = %LevelFill
+@onready var _level_label: Label = %LevelLabel
+@onready var _progress_row: Control = %ProgressRow
+@onready var _progress: ProgressBar = %Progress
+@onready var _progress_label: Label = %ProgressLabel
+@onready var _chip: NextStationChip = %NextStationChip
 
+
+## Call after the badge is in the tree.
 func setup(map: HexTileMap, index: int) -> void:
 	_map = map
 	segment_index = index
-	_build()
-	var chip := NEXT_STATION_CHIP_SCENE.instantiate() as NextStationChip
-	add_child(chip)
-	chip.setup(map, index)
+	_chip.setup(map, index)
 	mouse_entered.connect(show_tooltip)
 	mouse_exited.connect(hide_tooltip)
 	EventBus.station_state_changed.connect(_on_station_state_changed)
@@ -41,96 +50,20 @@ func setup(map: HexTileMap, index: int) -> void:
 	refresh(false)
 
 
-func _build() -> void:
-	custom_minimum_size = Vector2(BADGE_WIDTH, 0)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	_style = StyleBoxFlat.new()
-	_style.bg_color = PANEL_FILL
-	_style.set_corner_radius_all(10)
-	_style.set_border_width_all(2)
-	_style.content_margin_left = 8
-	_style.content_margin_right = 8
-	_style.content_margin_top = 6
-	_style.content_margin_bottom = 6
-	add_theme_stylebox_override("panel", _style)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
-
-	_icon = TextureRect.new()
-	_icon.custom_minimum_size = Vector2(34, 34)
-	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_icon)
-
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 2)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(column)
-
-	var title_row := HBoxContainer.new()
-	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(title_row)
-	_name_label = _make_label(15)
-	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(_name_label)
-	_level_label = _make_label(13)
-	title_row.add_child(_level_label)
-
-	var progress_row := HBoxContainer.new()
-	progress_row.add_theme_constant_override("separation", 4)
-	progress_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(progress_row)
-	_progress = ProgressBar.new()
-	_progress.max_value = 1.0
-	_progress.step = 0.0
-	_progress.show_percentage = false
-	_progress.custom_minimum_size = Vector2(0, 6)
-	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var track := StyleBoxFlat.new()
-	track.bg_color = TRACK_COLOR
-	track.set_corner_radius_all(3)
-	_progress.add_theme_stylebox_override("background", track)
-	var fill := StyleBoxFlat.new()
-	fill.set_corner_radius_all(3)
-	_progress.add_theme_stylebox_override("fill", fill)
-	progress_row.add_child(_progress)
-	_progress_label = _make_label(11)
-	progress_row.add_child(_progress_label)
-
-
-func _make_label(font_size: int) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
-
-
 ## Redraws from StationManager. animate_progress tweens the serving bar instead of snapping.
 func refresh(animate_progress: bool = true) -> void:
 	var station_type := StationManager.get_station_type(segment_index)
-	var color := _station_color()
-	var level := StationManager.get_level(segment_index)
+	_apply_colors(_station_color())
 	_icon.texture = station_type.icon if station_type != null else null
 	_icon.visible = station_type != null
 	_name_label.text = StationManager.get_station_name(segment_index)
-	_name_label.add_theme_color_override("font_color", color)
-	_level_label.text = "Lv %d" % level
-	_style.border_color = color.darkened(0.15)
+	_level_label.text = "Lv%d" % StationManager.get_level(segment_index)
 
 	# Base stations do not progress, so they show no serving bar.
-	_progress.get_parent().visible = station_type != null
+	_progress_row.visible = station_type != null
 	var served := StationManager.get_served(segment_index)
 	var next := StationManager.get_next_threshold(segment_index)
 	var floor_count := StationManager.get_current_threshold(segment_index)
-	var fill := _progress.get_theme_stylebox("fill") as StyleBoxFlat
-	fill.bg_color = color
 	if next < 0:
 		_progress_label.text = "MAX"
 		_set_progress(1.0, animate_progress)
@@ -138,6 +71,17 @@ func refresh(animate_progress: bool = true) -> void:
 		_progress_label.text = "%d/%d" % [served, next]
 		var span := maxi(next - floor_count, 1)
 		_set_progress(float(served - floor_count) / float(span), animate_progress)
+
+
+func _apply_colors(color: Color) -> void:
+	_frame.self_modulate = color
+	_level_border.self_modulate = color
+	_fill.color = color.darkened(FILL_DARKEN)
+	_icon_box.color = color.darkened(ICON_BOX_DARKEN)
+	_level_fill.color = color.darkened(LEVEL_FILL_DARKEN)
+	var text_color := color.lightened(TEXT_LIGHTEN)
+	_name_label.add_theme_color_override("font_color", text_color)
+	_level_label.add_theme_color_override("font_color", text_color)
 
 
 func _set_progress(ratio: float, animate: bool) -> void:
@@ -181,7 +125,7 @@ func _on_station_leveled_up(index: int, level: int) -> void:
 		return
 	AudioManager.play_sfx(UISounds.STATION_LEVEL_UP)
 	_append_punch(create_tween(), self, PUNCH_SCALE)
-	_append_punch(create_tween(), _level_label, LEVEL_PUNCH_SCALE)
+	_append_punch(create_tween(), _level_tab, LEVEL_PUNCH_SCALE)
 	_float_text("Level %d" % level, _station_color())
 	_play_level_flash()
 	if level == StationManager.MEAL_SLOT_UNLOCK_LEVEL and StationManager.has_meal_slot_lock(index):

@@ -17,12 +17,15 @@ const DEFAULT_MIN_WIDTH := 180.0
 var target_rect: Rect2 = Rect2()
 # Set by show_tooltip_above. Normal tooltips try below the element first.
 var _centered_above := false
+# Set by show_tooltip_beside.
+var _beside := false
 
 
 func _ready() -> void:
 	if bind_event_bus:
 		EventBus.toggle_tooltip.connect(_on_toggle_tooltip)
 		EventBus.show_tooltip_above.connect(_on_show_tooltip_above)
+		EventBus.show_tooltip_beside.connect(_on_show_tooltip_beside)
 		EventBus.tooltip_hover_refresh_requested.connect(_on_hover_refresh_requested)
 	hide()
 	# Make sure tooltip is on top
@@ -36,6 +39,8 @@ func _exit_tree() -> void:
 		EventBus.toggle_tooltip.disconnect(_on_toggle_tooltip)
 	if EventBus.show_tooltip_above.is_connected(_on_show_tooltip_above):
 		EventBus.show_tooltip_above.disconnect(_on_show_tooltip_above)
+	if EventBus.show_tooltip_beside.is_connected(_on_show_tooltip_beside):
+		EventBus.show_tooltip_beside.disconnect(_on_show_tooltip_beside)
 	if EventBus.tooltip_hover_refresh_requested.is_connected(_on_hover_refresh_requested):
 		EventBus.tooltip_hover_refresh_requested.disconnect(_on_hover_refresh_requested)
 
@@ -64,6 +69,7 @@ func _on_toggle_tooltip(
 	element_rect: Rect2 = Rect2()
 ) -> void:
 	_centered_above = false
+	_beside = false
 	if is_tooltip_visible and text != "":
 		target_rect = element_rect
 		_update_content(text)
@@ -74,6 +80,15 @@ func _on_toggle_tooltip(
 
 func _on_show_tooltip_above(text: String, element_rect: Rect2) -> void:
 	_centered_above = true
+	_beside = false
+	target_rect = element_rect
+	_update_content(text)
+	show()
+
+
+func _on_show_tooltip_beside(text: String, element_rect: Rect2) -> void:
+	_centered_above = false
+	_beside = true
 	target_rect = element_rect
 	_update_content(text)
 	show()
@@ -158,6 +173,13 @@ func _update_position() -> void:
 
 	var viewport_size = get_viewport().get_visible_rect().size
 	var tooltip_pos: Vector2
+
+	if _beside:
+		position = Vector2(target_rect.end.x + offset.x, target_rect.position.y)
+		if position.x + size.x > viewport_size.x:
+			position.x = target_rect.position.x - size.x - offset.x
+		_clamp_to_viewport()
+		return
 	
 	# Try to position tooltip below the element first (default)
 	tooltip_pos = Vector2(target_rect.position.x, target_rect.end.y + offset.y)

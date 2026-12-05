@@ -222,7 +222,7 @@ func _on_mouse_entered() -> void:
 		return
 	AudioManager.play_condiment_hover()
 	_apply_icon_scale(true)
-	EventBus.toggle_tooltip.emit(true, _tooltip_text(), get_global_rect())
+	EventBus.show_tooltip_beside.emit(_tooltip_text(), get_global_rect())
 
 
 func _on_mouse_exited() -> void:
@@ -238,7 +238,7 @@ func _on_focus_entered() -> void:
 		return
 	AudioManager.play_condiment_hover()
 	_apply_icon_scale(true)
-	EventBus.toggle_tooltip.emit(true, _tooltip_text(), get_global_rect())
+	EventBus.show_tooltip_beside.emit(_tooltip_text(), get_global_rect())
 
 
 func _on_focus_exited() -> void:

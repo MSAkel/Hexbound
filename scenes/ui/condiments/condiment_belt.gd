@@ -335,4 +335,4 @@ func _announce_controller_slot(slot: CondimentSlot) -> void:
 		)
 		return
 	AudioManager.play_ui_hover()
-	EventBus.toggle_tooltip.emit(true, "Empty slot", slot.get_global_rect())
+	EventBus.toggle_tooltip.emit(true, slot.get_empty_tooltip_text(), slot.get_global_rect())

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ha3y72ugqnr6"
-path="res://.godot/imported/the_encircler.png-4f79a06a7fb9b7d8ec0696d2297d7da1.ctex"
+uid="uid://bkcksmm2ywsnk"
+path="res://.godot/imported/pitmaster.png-e7c4173ec9b2e9a95aa3975121ec2fd6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/the_encircler.png"
-dest_files=["res://.godot/imported/the_encircler.png-4f79a06a7fb9b7d8ec0696d2297d7da1.ctex"]
+source_file="res://assets/characters/pitmaster.png"
+dest_files=["res://.godot/imported/pitmaster.png-e7c4173ec9b2e9a95aa3975121ec2fd6.ctex"]
 
 [params]
 

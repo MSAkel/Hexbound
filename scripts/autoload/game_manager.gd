@@ -250,6 +250,8 @@ func debug_meet_round_goal_and_complete() -> void:
 ## Hands the completed round to RoundFlow, which owns every step up to the next turn.
 ## The summary screen reads remaining turns and gold earned, so nothing advances until Continue.
 func _complete_current_round(skipped_turns: int = get_skipped_turns()) -> void:
+	# No hand between Days: nothing may be played at the summary or the Merchant.
+	DeckManager.end_day()
 	EconomyManager.apply_round_speed_rewards(skipped_turns)
 	StaffManager.on_day_ended()
 	StationManager.on_day_ended()

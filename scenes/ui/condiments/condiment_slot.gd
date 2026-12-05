@@ -2,22 +2,21 @@ class_name CondimentSlot
 extends Control
 
 ## Square belt cell. Shows a grey placeholder when empty, or the condiment icon.
-## Layout lives in condiment_slot.tscn.
+## The look lives in condiment_slot.tscn: size, box art, placeholder and the idle and selected wells.
 
 signal drag_started(slot_index: int)
 ## Pressed and released before a drag began. CondimentBelt opens the Sell button.
 signal clicked(slot_index: int)
 
-const SLOT_SIZE := Vector2(60, 60)
 const HOLD_SELECT_SEC := 0.18
 const DRAG_START_THRESHOLD_PX := 8.0
-const EMPTY_ICON := preload("res://assets/icons/condiments/mayonnaise.png")
-const EMPTY_ICON_TINT := Color(0.52, 0.52, 0.52, 0.45)
+## Hover text of an empty slot, numbered from 1.
+const EMPTY_TOOLTIP := "Condiment slot %d"
 const CONTROLLER_FOCUS_SCALE := Vector2(1.04, 1.04)
 
 @export var slot_index: int = 0
-@export var well_idle_style: StyleBoxFlat
-@export var well_selected_style: StyleBoxFlat
+@export var well_idle_style: StyleBox
+@export var well_selected_style: StyleBox
 
 @onready var _well: PanelContainer = %Well
 @onready var _empty_icon: TextureRect = %EmptyIcon
@@ -36,12 +35,6 @@ var _press_screen_pos := Vector2.ZERO
 
 
 func _ready() -> void:
-	custom_minimum_size = SLOT_SIZE
-	size = SLOT_SIZE
-	# Scale hover from the center of the square, not the top-left corner.
-	pivot_offset = SLOT_SIZE * 0.5
-	_empty_icon.texture = EMPTY_ICON
-	_empty_icon.modulate = EMPTY_ICON_TINT
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	gui_input.connect(_on_gui_input)
@@ -165,7 +158,10 @@ func _cancel_hold_drag() -> void:
 
 
 func _on_mouse_entered() -> void:
-	if condiment == null or _lifted:
+	if _lifted:
+		return
+	if condiment == null:
+		EventBus.toggle_tooltip.emit(true, get_empty_tooltip_text(), get_global_rect())
 		return
 	AudioManager.play_condiment_hover()
 	EventBus.toggle_tooltip.emit(
@@ -173,6 +169,10 @@ func _on_mouse_entered() -> void:
 		condiment.get_tooltip_text(),
 		get_global_rect()
 	)
+
+
+func get_empty_tooltip_text() -> String:
+	return EMPTY_TOOLTIP % (slot_index + 1)
 
 
 func _on_mouse_exited() -> void:

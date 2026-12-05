@@ -618,6 +618,9 @@ func _on_hand_discarded() -> void:
 	if DeckManager.is_redrawing:
 		_cancel_deal()
 		_fling_discarded_cards()
+	elif DeckManager.is_ending_day and not _hand_hidden:
+		# The Day ended without its Hour ending (no turn_ended): put the hand away here.
+		_hide_hand()
 
 
 ## Frees the cards the last Hour discarded. They are already gone from DeckManager.hand.
@@ -679,6 +682,11 @@ func play_intro_entrance() -> void:
 
 	## Cards rise from here on, so stop parking new ones below the screen.
 	_awaiting_intro = false
+
+	# A run loaded between Days (summary, Merchant) has no Hour to play: the hand stays down until
+	# the next Day's turn_started brings it up. Unhiding it here made it playable at the Merchant.
+	if RoundFlow.is_transitioning():
+		return
 
 	var cards: Array[CardUI] = []
 	for card in _get_hand_cards():
